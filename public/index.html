@@ -1739,7 +1739,7 @@ async function enterRoom(code, host){
   if(!r){ onMsg('Online oda için internet bağlantısı gerekiyor.'); return; }
   onMsg('Bağlanıyor…');
   try{ rm = await r.join('tp-'+code.toLowerCase()); }
-  catch(e){ rm=null; onMsg(e && e.code==='not_permitted' ? 'Bu görünümde odalara girilemiyor.' : 'Odaya bağlanılamadı. Tekrar dene.'); return; }
+  catch(e){ rm=null; onMsg(e && e.code==='not_permitted' ? 'Bu görünümde odalara girilemiyor.' : e && e.code==='already_here' ? 'Bu hesapla bu odada zaten varsın (başka bir telefonda ya da sekmede).' : 'Odaya bağlanılamadı. Tekrar dene.'); return; }
   // odadakiler 1-2 saniye içinde görünür
   let others=[];
   for(let k=0;k<6;k++){ await new Promise(res=>setTimeout(res,400)); others=onlinePeers().filter(p=>!p.sameTab); if(others.length && !host) break; }
@@ -1767,10 +1767,13 @@ function renderLobby(){
   const all=orderedPeers().filter(p=>p.sameTab || p.presence.st==='lobby' || p.presence.ph);
   const ps=all.filter(p=>p.sameTab || p.presence.st==='lobby');           // bekleme ekranında olanlar
   const away=all.filter(p=>!p.sameTab && p.presence.st!=='lobby');         // hâlâ önceki oyunun sonucuna bakanlar
+  // Odada tek kurucu olur. Kurucu bir süre görünmezse (ör. daveti paylaşırken uygulamadan çıktı) başka biri
+  // kurucu olabilir; eski kurucu geri gelince odaya önce giren kurucu kalır, diğeri sıradan oyuncuya döner.
+  if(amHost && rm){ const h0=hostPeer(); if(h0 && !h0.sameTab){ amHost=false; rm.presence({ role:'p' }).catch(()=>{}); } }
   let host=hostPeer();
   // kurucu odadan ayrıldıysa odada en uzun süredir bulunan oyuncu kurucu olur
   if(!host && rm && !amHost && Date.now()-joinedAt>3000 && ps.length && ps[0].sameTab){ amHost=true; rm.presence({ role:'host' }).catch(()=>{}); host=ps[0]; }
-  document.getElementById('lbRows').innerHTML = ps.concat(away).map((p,k)=>`<div${k>=ps.length?' style="opacity:.5"':''}><span><span class="dot" style="background:${PLAYER_BALL[k%PLAYER_BALL.length]}"></span>${esc(String(p.presence.nm).slice(0,14))}${tierHtml(num(p.presence.tb))}${p.sameTab?' <small>(sen)</small>':''}${k>=ps.length?' <small>(sonuç ekranında, başlatınca katılır)</small>':''}</span><b>${p.presence.role==='host'?'<span class="badge">kurucu</span>':''}</b></div>`).join('');
+  document.getElementById('lbRows').innerHTML = ps.concat(away).map((p,k)=>`<div${k>=ps.length?' style="opacity:.5"':''}><span><span class="dot" style="background:${PLAYER_BALL[k%PLAYER_BALL.length]}"></span>${esc(String(p.presence.nm).slice(0,14))}${tierHtml(num(p.presence.tb))}${p.sameTab?' <small>(sen)</small>':''}${k>=ps.length?' <small>(sonuç ekranında, başlatınca katılır)</small>':''}</span><b>${host && p.peer===host.peer?'<span class="badge">kurucu</span>':''}</b></div>`).join('');
   const go=document.getElementById('btnGo'), wait=document.getElementById('lbWait');
   go.style.display = amHost ? '' : 'none';
   const nAll=ps.length+away.length;

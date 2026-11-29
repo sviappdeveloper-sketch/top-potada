@@ -36,6 +36,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-11-29: Lobide iki kurucu hatası düzeltildi: kurucu daveti paylaşırken uygulamadan çıkınca 20 sn sonra diğeri kurucu oluyordu, geri dönünce ikisi de kurucu görünüyordu. Artık odaya önce giren kurucu kalır, diğeri sıradan oyuncuya döner. Aynı hesap aynı odaya ikinci cihaz/sekmeden giremez. Not: uygulama ile tarayıcı ayrı oyuncu sayılır; kendi davet bağlantını tarayıcıda açıp Katıl'a basarsan ikinci oyuncu olarak girersin.
 - 2026-11-29: Online oda (Android 1.0.27, iOS 1.0.5):
   - Kasma: skor tablosu her karede yeniden hesaplanıyordu (150 ms önbellek), izleme kaydı her karede çözülüyordu; ekran yoğunluğu en fazla 2 kat, oyun sırasında kareler yavaşsa kendiliğinden düşer (telefonda `atmaya-devam-dprcap` olarak hatırlanır); gökyüzü geçişi önbellekte.
   - Tekrar oyunda kurucu tek başına başlıyordu (diğeri sonuç ekranındayken) → artık Başlat herkesi dahil eder, sonuç ekranındakiler otomatik katılır. Oyuncunun `pg` alanı hangi oyunda olduğunu gösterir; eski oyunun skoru sayılmaz.

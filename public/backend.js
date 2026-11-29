@@ -205,6 +205,10 @@ async function initFirebase(){
     linkDown(){ const d=Date.now()-this.ok; return d > 2*HB_MS+1000 ? d : 0; }
     write(){ return F.setDoc(this.ref, { p:clean(this.p), seen:Date.now(), t:this.t }).then(()=>this.alive()); }
     async start(){
+      // aynı hesap odada başka bir cihazda/sekmede canlıysa ikinci kez girmez (ikisi aynı kaydı paylaşırdı)
+      try{ const ex=await F.getDoc(this.ref); const v=ex.exists() ? ex.data()||{} : null;
+        if(v && v.p && v.p.nm && Date.now()-(v.seen||0) < GONE_MS) throw Object.assign(new Error('already_here'), { code:'already_here' }); }
+      catch(e){ if(e && e.code==='already_here') throw e; }
       await F.setDoc(this.ref, { p:{}, seen:Date.now(), t:this.t });
       this.alive();
       this.listen();
