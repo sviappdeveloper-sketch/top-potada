@@ -15,7 +15,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - **Bu dosyayı güncel tut:** Her oturumun sonunda yaptığın işi tarihiyle "Son işlemler" bölümünün en üstüne ekle, "Bekleyen işler" bölümünü güncelle, sonra commit'leyip push'la.
 
 ## Uygulama durumu
-- Basketbol oyunu, Android'de WebView olarak çalışıyor. Sürümler: Android **1.0.26**, iOS **1.0.4**.
+- Basketbol oyunu, Android'de WebView olarak çalışıyor. Sürümler: Android **1.0.27** (kod 29), iOS **1.0.5** (mağazada şu an 1.0.4).
 - App Store'da yayında; Çin anakarasında satıştan kaldırıldı. Google Play'de kapalı testte; kullanıcı imzalı AAB'yi Play'e telefonundan yüklüyor.
 - Güncellemeler hem App Store'a hem Google Play'e gidiyor.
 - AdMob reklamları ve Google ile giriş var. Yönetici hesabıyla giriş yapılınca reklam çıkmıyor. TestFlight'ta dış test grubu var.
@@ -29,10 +29,18 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Lig kademeleri Bronz, Gümüş, Altın ve Elmas. Altın ligdeki oyuncunun takma adının yanında 🥇, Elmas ligdekinin yanında 💎 görünür.
 - Her hesabın canı, BP'si ve ilerlemesi ayrı tutulur.
 - "Rakip bul" yalnızca gerçek oyuncuyla eşleşir. Kodla açılan online odada oyun sıralı oynanır ve herkes aynı sonucu görür.
+- Online oda en fazla **5 kişi**. Lobide **"Odayı paylaş"** düğmesi var (telefonun paylaşım menüsü; bağlantı `https://sviappdeveloper-sketch.github.io/top-potada/?oda=KOD` web sürümünde kodu Katıl kutusuna yazar).
+- **Tekrar oyna** da herkes yine aynı oyunda sırayla oynar: kurucu Başlat deyince sonuç ekranında kalanlar da otomatik katılır.
+- Rakip oyundan ayrılırsa ya da bağlantısı **20 sn**'den uzun koparsa: 2 kişilikte kalan oyuncu hemen **kazanır**; kalabalık odada kopan oyuncu **atılır**, kalanlar devam eder. Kendi bağlantı 20 sn koparsa oyuncu oyundan çıkarılır (1 can gider).
 - Üst üste sayılarda yazılar çıkar: 3'te "Güzel", 4'te "Harika", 5'te "Efsane".
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-11-29: Online oda (Android 1.0.27, iOS 1.0.5):
+  - Kasma: skor tablosu her karede yeniden hesaplanıyordu (150 ms önbellek), izleme kaydı her karede çözülüyordu; ekran yoğunluğu en fazla 2 kat, oyun sırasında kareler yavaşsa kendiliğinden düşer (telefonda `atmaya-devam-dprcap` olarak hatırlanır); gökyüzü geçişi önbellekte.
+  - Tekrar oyunda kurucu tek başına başlıyordu (diğeri sonuç ekranındayken) → artık Başlat herkesi dahil eder, sonuç ekranındakiler otomatik katılır. Oyuncunun `pg` alanı hangi oyunda olduğunu gösterir; eski oyunun skoru sayılmaz.
+  - `backend.js` FsRoom: kalp atışı 4 sn, 20 sn haber gelmeyen düşer (her saniye kontrol). Kendi yazmalarımız sunucudan onay almıyorsa (`linkDownMs`) kimse düşürülmez; 20 sn'yi geçerse biz oyundan atılırız.
+  - Rakip ayrılınca hemen galibiyet (`walkover`), kalabalıkta kopan atılır (`onGone`), oda 5 kişi, Odayı paylaş (Android `TPAndroid.share`, iOS `share` köprüsü, yoksa navigator.share / panoya kopyala), `?oda=` davet bağlantısı.
 - 2026-11-24: Can en fazla 10 oldu ve hiçbir yolla 10'u geçmiyor (Android 1.0.26).
 - 2026-11-24: Can 10'a çıkarıldı. Bronz bilgisayar ligindeki rakip 130–220 puan atıyor (Android 1.0.25).
 - 2026-11-23: Güvenlik: takma ad uzunluğu, lig seviyesi ve oda adı için sınırlar eklendi.
@@ -41,4 +49,6 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - 2026-11-21: Her hesabın kendi canı/BP'si, reklamla +2 can, Güzel/Harika/Efsane yazıları eklendi. iOS 1.0.3 çıktı.
 
 ## Bekleyen işler / kontrol edilecekler
+- iOS 1.0.5 TestFlight'a yüklendi; kullanıcı iki telefonda deneyip onay verince App Store incelemesine gönder. `app-store/metadata.json` içindeki whatsNew'i şu metinle güncelleyip main'e push'lamak asc-gonder'i tetikler: "• Online oda artık 5 kişilik; “Odayı paylaş” ile davet gönder. • Tekrar oyunda herkes yine aynı oyunda, sırayla oynuyor. • Rakip oyundan ayrılırsa ya da bağlantısı 20 saniyeden uzun koparsa oyunu sen kazanırsın; kalabalık odada kopan oyuncu atılır. • Online oyunda bazı telefonlardaki kasma giderildi." Açıklamadaki "4 kişiye kadar online oda" → 5.
+- Android 1.0.27 AAB'sini kullanıcı Play'e yükleyecek.
 - Android 1.0.26'nın Play'e, iOS güncellemesinin App Store'a gönderilme durumunu konsollardan kontrol et.

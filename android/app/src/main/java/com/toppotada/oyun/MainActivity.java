@@ -199,6 +199,18 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void googleSignOut() { main.post(MainActivity.this::googleSignOut); }
     @JavascriptInterface public void showInterstitial() { main.post(MainActivity.this::showInterstitial); }
     @JavascriptInterface public void showRewarded() { main.post(MainActivity.this::showRewarded); }
+    // Odayı paylaş: telefonun paylaşım menüsü (WhatsApp, SMS, e-posta...)
+    @JavascriptInterface public void share(final String text) { main.post(() -> shareText(text)); }
+  }
+
+  private void shareText(String text) {
+    try {
+      Intent send = new Intent(Intent.ACTION_SEND);
+      send.setType("text/plain");
+      send.putExtra(Intent.EXTRA_SUBJECT, "Top Potada odası");
+      send.putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
+      startActivity(Intent.createChooser(send, "Odayı paylaş"));
+    } catch (Exception ignored) {}
   }
 
   @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }

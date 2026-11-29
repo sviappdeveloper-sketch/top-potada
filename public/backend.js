@@ -191,16 +191,27 @@ async function initFirebase(){
   };
 
   // ---- room: Firestore üzerinde canlı oda (kalp atışıyla) ----
+  // Bağlantı kuralı: 20 sn hiç haber gelmeyen oyuncu odadan düşmüş sayılır. Kendi bağlantımız koptuysa
+  // (sunucu yazmalarımızı onaylamıyorsa) diğerlerini düşürmeyiz; kopukluk süresi linkDown() ile okunur.
+  const GONE_MS = 20000, HB_MS = 4000;
   class FsRoom {
     constructor(name){
       this.name=name; this.me=auth.currentUser.uid; this.p={}; this.t=Date.now(); this.subs=new Set(); this.snap=Object.freeze([]); this.raw=new Map(); this.arrive=new Map();
       this.ref=F.doc(fs, 'rooms', name, 'peers', this.me);
+      this.ok=Date.now(); this.backAt=0;
     }
+    // sunucu bir yazmamızı onayladı ya da sunucudan haber geldi: bağlantımız yerinde
+    alive(){ const now=Date.now(); if(now-this.ok > 2*HB_MS+1000) this.backAt=now; this.ok=now; }
+    linkDown(){ const d=Date.now()-this.ok; return d > 2*HB_MS+1000 ? d : 0; }
+    write(){ return F.setDoc(this.ref, { p:clean(this.p), seen:Date.now(), t:this.t }).then(()=>this.alive()); }
     async start(){
       await F.setDoc(this.ref, { p:{}, seen:Date.now(), t:this.t });
+      this.alive();
       this.listen();
-      // kalp atışı tüm durumu yeniden yazar: arada kaybolan bir güncelleme (ör. "bitirdim") en geç 5 sn'de karşıya ulaşır
-      this.hb=setInterval(()=>{ F.setDoc(this.ref, { p:clean(this.p), seen:Date.now(), t:this.t }).catch(()=>{}); this.rebuild(); }, 5000);
+      // kalp atışı tüm durumu yeniden yazar: arada kaybolan bir güncelleme (ör. "bitirdim") en geç 4 sn'de karşıya ulaşır
+      this.hb=setInterval(()=>{ this.write().catch(()=>{}); this.rebuild(); }, HB_MS);
+      // her saniye: 20 sn'yi dolduran oyuncu tam zamanında düşsün (liste değişmediyse kimseye haber verilmez)
+      this.gc=setInterval(()=>{ const ids=this.aliveIds(Date.now()).join(','); if(ids!==this.ids) this.rebuild(); }, 1000);
       this.unload=()=>{ F.deleteDoc(this.ref).catch(()=>{}); }; window.addEventListener('pagehide', this.unload);
       return this;
     }
@@ -211,6 +222,7 @@ async function initFirebase(){
           // Canlılık, telefonların saatine değil bu telefona haberin geliş anına göre ölçülür
           // (iki telefonun saati 15-20 sn farklıysa rakip "ayrıldı" görünüyordu).
           const now=Date.now();
+          if(!s.metadata.fromCache && !s.metadata.hasPendingWrites) this.alive();   // sunucudan gelen haber
           for(const c of s.docChanges()){
             const id=c.doc.id, v=c.doc.data()||{};
             if(c.type==='removed'){ this.arrive.delete(id); continue; }
@@ -221,11 +233,19 @@ async function initFirebase(){
           this.raw=new Map(s.docs.map(d=>[d.id, d.data()])); this.rebuild(); },
         ()=>{ if(this.left) return; clearTimeout(this.rl); this.rl=setTimeout(()=>{ if(!this.left) this.listen(); }, 2000); });
     }
+    aliveIds(now){
+      const down=this.linkDown()>0, out=[];
+      for(const id of this.raw.keys()){ if(id===this.me) continue; const at=this.arrive.get(id); if(!at) continue;
+        if(!down && now-Math.max(at, this.backAt) > GONE_MS) continue; out.push(id); }
+      return out;
+    }
     rebuild(){
       const now=Date.now(), arr=[];
       const entry=(id,pres,seen)=>Object.freeze({ peer:id, by:id, isMe:id===this.me, sameTab:id===this.me, kind:'viewer', guest:false, presence:Object.freeze({...pres}), updatedAt:seen||now });
-      // kalp atışı 5 sn'de bir gelir; 25 sn hiç haber gelmeyen oyuncu odadan ayrılmış sayılır
-      for(const [id,v] of this.raw){ if(id===this.me) continue; const at=this.arrive.get(id); if(!at || now-at > 25000) continue; arr.push(entry(id, v.p||{}, at)); }
+      // kalp atışı 4 sn'de bir gelir; 20 sn hiç haber gelmeyen oyuncu odadan düşmüş sayılır.
+      // Bizim bağlantımız kopuksa kimse düşürülmez; bağlantı yeni geldiyse diğerlerine haber göndermeleri için süre tanınır.
+      for(const id of this.aliveIds(now)){ const v=this.raw.get(id)||{}; arr.push(entry(id, v.p||{}, this.arrive.get(id))); }
+      this.ids=arr.map(e=>e.peer).join(',');
       arr.push(entry(this.me, this.p, now));
       this.snap=Object.freeze(arr);
       const ch={ peers:this.snap, joined:[], left:[], updated:[] };
@@ -235,15 +255,16 @@ async function initFirebase(){
       for(const k in patch){ if(patch[k]===null) delete this.p[k]; else this.p[k]=patch[k]; }
       this.rebuild();
       clearTimeout(this.wt);
-      this.wt=setTimeout(()=>{ F.setDoc(this.ref, { p:clean(this.p), seen:Date.now(), t:this.t }).catch(()=>{}); }, 300);
+      this.wt=setTimeout(()=>{ this.write().catch(()=>{}); }, 300);
       return Promise.resolve();
     }
     peers(){ return this.snap; }
+    linkDownMs(){ return this.linkDown(); }
     onPeers(fn){ this.subs.add(fn); setTimeout(()=>fn({ peers:this.snap, joined:this.snap, left:[], updated:[] }), 0); return ()=>this.subs.delete(fn); }
     connected(){ return true; }
     onConnection(fn){ setTimeout(()=>fn(true)); return ()=>{}; }
     emit(){ return Promise.resolve(); } on(){ return ()=>{}; }
-    async leave(){ this.left=true; clearTimeout(this.rl); clearInterval(this.hb); clearTimeout(this.wt); this.unsub && this.unsub(); window.removeEventListener('pagehide', this.unload); await F.deleteDoc(this.ref).catch(()=>{}); }
+    async leave(){ this.left=true; clearTimeout(this.rl); clearInterval(this.hb); clearInterval(this.gc); clearTimeout(this.wt); this.unsub && this.unsub(); window.removeEventListener('pagehide', this.unload); await F.deleteDoc(this.ref).catch(()=>{}); }
   }
   const room = { join: async name=>{ await ready; return new FsRoom(name).start(); } };
   const user = { id: async()=>{ await ready; return auth.currentUser ? auth.currentUser.uid : null; }, can: async()=>true, isOwner:()=>false, canEdit:()=>false };
@@ -288,7 +309,7 @@ function initDemo(){
     return { name, emit:async()=>{}, on:()=>()=>{},
       presence: async patch=>{ for(const k in patch){ if(patch[k]===null) delete mine[k]; else mine[k]=patch[k]; } ch.postMessage({ t:'p', peer:uid, pr:mine }); rebuild(); },
       peers:()=>s, onPeers:f=>{ ps.add(f); setTimeout(()=>f({ peers:s, joined:s, left:[], updated:[] }),0); return ()=>ps.delete(f); },
-      connected:()=>true, onConnection:()=>()=>{}, leave: async()=>{ ch.postMessage({ t:'bye', peer:uid }); ch.close(); } };
+      connected:()=>true, linkDownMs:()=>0, onConnection:()=>()=>{}, leave: async()=>{ ch.postMessage({ t:'bye', peer:uid }); ch.close(); } };
   }
   const room={ join: async n=>demoRoom(n) };
   const user={ id: async()=>uid, can: async()=>true, isOwner:()=>false, canEdit:()=>false };

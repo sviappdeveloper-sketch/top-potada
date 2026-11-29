@@ -120,7 +120,8 @@ final class GameViewController: UIViewController {
       googleSignOut: function(){ post('googleSignOut'); },
       appleSignIn: function(){ post('appleSignIn'); },
       showInterstitial: function(){ post('showInterstitial'); },
-      showRewarded: function(){ post('showRewarded'); }
+      showRewarded: function(){ post('showRewarded'); },
+      share: function(t){ post('share',{text:String(t||'')}); }
     };
     // reklam kimlikleri yoksa reklam düğmeleri hiç görünmesin
     if(!window.TPiOSAds){ delete window.TPAndroid.showInterstitial; delete window.TPAndroid.showRewarded; }
@@ -136,11 +137,25 @@ final class GameViewController: UIViewController {
     case "appleSignIn": appleSignIn()
     case "showInterstitial": showInterstitial()
     case "showRewarded": showRewarded()
+    case "share": shareText(body["text"] as? String ?? "")
     case "haptic":
       let ms = (body["ms"] as? NSNumber)?.doubleValue ?? 30
       let gen = UIImpactFeedbackGenerator(style: ms >= 100 ? .heavy : (ms >= 60 ? .medium : .light))
       gen.impactOccurred()
     default: break
+    }
+  }
+
+  // Odayı paylaş: iOS paylaşım menüsü (iPad'de ekranın ortasından açılır)
+  private func shareText(_ text: String) {
+    DispatchQueue.main.async {
+      let vc = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+      if let pop = vc.popoverPresentationController {
+        pop.sourceView = self.view
+        pop.sourceRect = CGRect(x: self.view.bounds.midX, y: self.view.bounds.midY, width: 0, height: 0)
+        pop.permittedArrowDirections = []
+      }
+      self.present(vc, animated: true)
     }
   }
 
