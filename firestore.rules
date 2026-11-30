@@ -15,12 +15,38 @@ service cloud.firestore {
         && (!('lgTier' in d) || (d.lgTier is int && d.lgTier >= 0 && d.lgTier <= 3));
     }
 
+    // ---- Takımlar (klan) ----
+    // Takım belgesi teams/{KOD}: yalnızca lider yazar. ban[uid]>0: çıkarıldı, ok[uid]>0: isteği kabul, inv[uid]>0: davetli.
+    // Üyelik oyuncu kaydındaki tm.id alanıdır; kilitli takıma yalnızca kabul edilen ya da davet edilen girer.
+    function teamOf(tid) { return get(/databases/$(database)/documents/teams/$(tid)).data; }
+    function banned(t, uid) { return t.get('ban', {}).get(uid, 0) > 0; }
+    function teamOpen(tid) {
+      let t = teamOf(tid);
+      return t.leader == request.auth.uid
+        || (!banned(t, request.auth.uid)
+            && (t.get('locked', false) != true || t.get('ok', {}).get(request.auth.uid, 0) > 0 || t.get('inv', {}).get(request.auth.uid, 0) > 0));
+    }
+    function tmOk(d) {
+      return !('tm' in d) || d.tm == null
+        || (resource != null && resource.data.get('tm', null) != null && resource.data.tm.id == d.tm.id)
+        || (isGoogle() && d.tm.id is string && d.tm.id.size() == 6 && teamOpen(d.tm.id));
+    }
+    function inTeam(tid) {
+      let p = get(/databases/$(database)/documents/pl/$(request.auth.uid)).data;
+      let t = teamOf(tid);
+      return isGoogle() && p.get('tm', null) != null && p.tm.id == tid
+        && (t.leader == request.auth.uid || !banned(t, request.auth.uid));
+    }
+    function teamLeader(tid) { return isGoogle() && teamOf(tid).leader == request.auth.uid; }
+    function teamNameOk(d) { return d.name is string && d.name.size() >= 2 && d.name.size() <= 20; }
+
     // Oyuncu kaydı: herkes yalnızca kendininkini yazar; "member: true" yalnızca Google girişiyle
     match /pl/{uid} {
       allow read: if signedIn();
       allow create, update: if self(uid)
         && (!('member' in request.resource.data) || request.resource.data.member != true || isGoogle())
-        && plOk(request.resource.data);
+        && plOk(request.resource.data)
+        && tmOk(request.resource.data);
       allow delete: if self(uid);
     }
 
@@ -50,6 +76,47 @@ service cloud.firestore {
     match /rooms/{room}/peers/{uid} {
       allow read: if signedIn();
       allow write: if self(uid) && room.size() <= 40;
+    }
+
+    match /teams/{tid} {
+      allow read: if signedIn();
+      allow create: if isGoogle() && tid.size() == 6 && request.resource.data.code == tid
+        && request.resource.data.leader == request.auth.uid && teamNameOk(request.resource.data);
+      allow update: if isGoogle() && resource.data.leader == request.auth.uid
+        && request.resource.data.code == resource.data.code && teamNameOk(request.resource.data);
+      allow delete: if isGoogle() && resource.data.leader == request.auth.uid;
+
+      // Takım sohbeti: yalnızca üyeler okur/yazar; başkası yalnızca kendi şikayet işaretini ekleyebilir
+      match /msg/{mid} {
+        allow read: if inTeam(tid);
+        allow create: if inTeam(tid) && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'nm', 'tx', 't', 'rep'])
+          && request.resource.data.tx is string && request.resource.data.tx.size() <= 200
+          && request.resource.data.nm is string && request.resource.data.nm.size() <= 20;
+        allow update: if inTeam(tid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rep'])
+          && request.resource.data.rep.diff(resource.data.get('rep', {})).affectedKeys().hasOnly([request.auth.uid]);
+        allow delete: if isGoogle() && (resource.data.uid == request.auth.uid || teamLeader(tid));
+      }
+      // Can yardımı: isteyen kendi belgesini açar; takım arkadaşları yalnızca kendi adlarını "got" listesine ekler (en fazla 5)
+      match /help/{uid} {
+        allow read: if inTeam(tid);
+        allow create: if inTeam(tid) && uid == request.auth.uid && request.resource.data.got.size() == 0;
+        allow update: if inTeam(tid) && (
+          (uid == request.auth.uid && (request.resource.data.got == resource.data.got || request.resource.data.got.size() == 0))
+          || (uid != request.auth.uid
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['got'])
+              && request.resource.data.got.diff(resource.data.got).affectedKeys().hasOnly([request.auth.uid])
+              && request.resource.data.got.size() <= 5));
+        allow delete: if isGoogle() && (uid == request.auth.uid || teamLeader(tid));
+      }
+    }
+
+    // Şikayetler (küfür/hakaret): üyeler yalnızca kendi adına yazar; okunması yalnızca Firebase konsolundan
+    match /reports/{rid} {
+      allow create: if isGoogle() && request.resource.data.by == request.auth.uid
+        && request.resource.data.kind in ['msg', 'team'];
+      allow read, update, delete: if false;
     }
 
     match /{document=**} { allow read, write: if false; }

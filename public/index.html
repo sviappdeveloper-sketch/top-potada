@@ -274,6 +274,20 @@
   .st-lv div{border-top:4px solid var(--bc);background:rgba(255,255,255,.45);border-radius:10px;padding:6px 4px;text-align:center}
   .st-lv b{display:block;font-size:12px}.st-lv span{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
 .adoffer{display:block;margin:10px auto 0;background:transparent;color:#e8590c;border:1.5px solid #e8590c;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700}
+  .tm-head{margin:4px 0 12px}.tm-emb{font-size:44px;line-height:1}.tm-nm{font-size:24px;font-weight:800;margin:4px 0 2px;word-break:break-word}.tm-sub{font-size:13px;color:var(--muted)}
+  .tm-stats{display:flex;justify-content:center;gap:20px;margin-top:10px}.tm-stats span{display:flex;flex-direction:column}.tm-stats b{font-size:20px}.tm-stats small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .tm-mini{padding:7px 12px;font-size:11px;letter-spacing:.08em;flex:none}
+  .tm-embs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:10px}.tm-embs button{background:transparent;padding:6px 8px;font-size:18px;border:1.5px solid transparent;border-radius:12px;letter-spacing:0}.tm-embs button.on{border-color:var(--ink)}
+  .tm-inv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;text-align:left}.tm-inv button{padding:8px 14px;font-size:12px}
+  .tm-rows span{min-width:0}
+  .tm-chat{height:46vh;overflow-y:auto;text-align:left;border:1.5px solid var(--ink);border-radius:16px;padding:10px;background:rgba(255,255,255,.35);-webkit-user-select:none;user-select:none}
+  .tm-m{max-width:82%;width:fit-content;margin:0 0 8px;padding:7px 11px;border-radius:14px;background:#fff;border:1px solid rgba(38,34,30,.15);-webkit-touch-callout:none}
+  .tm-m.me{margin-left:auto;background:#26221e;color:#f8ecdc}.tm-m.me .badge{border-color:#f8ecdc}
+  .tm-mh{font-size:11px;font-weight:700;opacity:.75;margin-bottom:2px}.tm-mh small{margin-left:6px;font-weight:500}
+  .tm-mt{font-size:14.5px;line-height:1.35;word-break:break-word}
+  .tm-send{display:flex;gap:8px;margin-top:10px}.tm-send input{flex:1;min-width:0;border:1.5px solid var(--ink);border-radius:999px;padding:11px 14px;font:inherit;font-size:16px;background:transparent;color:var(--ink);outline:none;-webkit-user-select:text;user-select:text}.tm-send button{padding:11px 16px;font-size:12px}
+  #tmSheet{position:fixed;inset:0;z-index:30;background:rgba(38,34,30,.35);display:flex;align-items:flex-end;justify-content:center}#tmSheet.hidden{display:none}
+  .tm-sheet-in{background:var(--bg);width:100%;max-width:440px;border-radius:20px 20px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:10px}
 </style>
 </head>
 <body>
@@ -355,6 +369,7 @@
       <button id="mSolo">Tek oyuncu</button>
       <button id="mMulti">Çoklu oyuncu</button>
       <div class="row2"><button id="mTours">Turnuvalar</button><button id="mLeague">Lig</button></div>
+      <button id="mTeams">Takımlar</button>
       <div class="row2"><button class="btn-ghost" id="mStand">Puan durumu</button><button class="btn-ghost" id="mStats">İstatistikler</button></div>
       <div class="row2"><button class="btn-ghost" id="mRules">Kurallar</button><button class="btn-ghost" id="mSound">Ses: Açık</button></div>
     </div>
@@ -577,6 +592,8 @@
 <div id="toast"></div>
 
 <div class="ov hidden" id="ovStats"><div class="card wide" id="stBody"></div></div>
+<div class="ov hidden" id="ovTeam"><div class="card wide"><h2>Klan · Takım puanı · Can yardımı</h2><h1>Takımlar</h1><div id="tmBody"></div><div class="back" id="tmBack">← Ana menü</div></div></div>
+<div id="tmSheet" class="hidden"></div>
 
 <div class="ov hidden" id="ovStand">
   <div class="card wide">
@@ -1494,7 +1511,7 @@ function showRewarded(onReward){
   ADS.cb = ok=>{ if(ok){ ADS.last=Date.now(); onReward(); } else toastAll('Reklam şu an hazır değil, biraz sonra tekrar dene.'); };
   try{ window.TPAndroid.showRewarded(); }catch(e){ ADS.cb=null; }
 }
-function showOnly(id){ ['ovSplash','ovMenu','ovRules','ovStart','ovTurn','ovRound','ovMulti','ovLobby','ovCount','ovTours','ovTour','ovStand','ovLevels','ovSolo','ovCpu','ovStats','ovLeague','ovAccount'].forEach(o=>document.getElementById(o).classList.toggle('hidden', o!==id)); }
+function showOnly(id){ ['ovSplash','ovMenu','ovRules','ovStart','ovTurn','ovRound','ovMulti','ovLobby','ovCount','ovTours','ovTour','ovStand','ovLevels','ovSolo','ovCpu','ovStats','ovLeague','ovAccount','ovTeam'].forEach(o=>document.getElementById(o).classList.toggle('hidden', o!==id)); }
 function goMenu(){
   if(EXTRA_ASK) PAUSED=false; EXTRA_ASK=false; document.getElementById('ovExtra').classList.add('hidden');
   FREE_GAME=false; document.getElementById('btnRetry').style.display='none';
@@ -1992,6 +2009,7 @@ async function initCloud(){
     DB.collection('ligkayit').onSnapshot(sn=>{ const m={}; sn.docs.forEach(x=>{ if(x.exists) m[x.id]=x.data(); }); LG=m; cloudChanged(); }, ()=>{});
     DB.collection('tours').onSnapshot(sn=>{ const m={}; sn.docs.forEach(x=>{ if(x.exists) m[x.id]=x.data(); }); TOURS=m; if(!sn.metadata.fromCache){ gotT=true; } if(gotPl&&gotT){ clearTimeout(timer); cloudMsg=''; } cloudChanged(); },
       e=>{ cloudMsg='Turnuvalar okunamadı.'; cloudChanged(); });
+    DB.collection('teams').onSnapshot(sn=>{ const m={}; sn.docs.forEach(x=>{ if(x.exists) m[x.id]=x.data(); }); TEAMS=m; cloudChanged(); }, ()=>{});
     cloudState='ready';
   }catch(e){
     cloudState='off';
@@ -3773,6 +3791,7 @@ function addLives(n){ const before=num(ECO.lives); ECO.lives=Math.min(LIFE_MAX, 
 function earn(key, bp, lives, why){
   if(key){ if(ECO.given[key]) return false; ECO.given[key]=1; }
   if(bp) ECO.bp=num(ECO.bp)+bp;
+  if(bp>0) teamGain(bp);                                         // takım puanına da eklenir
   const got = lives ? addLives(lives) : 0;
   ecoSave(); hudSync();
   if(bp) hudPop('hudBp'); if(got) hudPop('hudLives');
@@ -4242,11 +4261,11 @@ function restartLevel(){
 // geri basılınca o ekranın kendi geri butonu çalıştırılır.
 const BACK_SEL = {
   ovRules:'#rulesBack', ovMulti:'#multiBack', ovLobby:'#lbLeave', ovTours:'#tsBack', ovStand:'#sdBack',
-  ovStart:'#setupBack', ovSolo:'#soloBack', ovStats:'#stBack', ovAccount:'#accBack', ovLevels:'#lvBack',
+  ovStart:'#setupBack', ovSolo:'#soloBack', ovStats:'#stBack', ovAccount:'#accBack', ovTeam:'#tmBack', ovLevels:'#lvBack',
   ovTour:'[data-act="back"]', ovLeague:'[data-lg="back"]', ovCpu:'[data-go="back"],[data-go="hub"],[data-go="solo"]'
 };
 const OV_ORDER = ['ovLives','ovPause','ovCount','ovRound','ovTurn','ovSplash','ovMenu','ovRules','ovStart','ovMulti','ovLobby','ovTours','ovTour',
-  'ovStand','ovLevels','ovSolo','ovCpu','ovStats','ovLeague','ovAccount'];
+  'ovStand','ovLevels','ovSolo','ovCpu','ovStats','ovLeague','ovAccount','ovTeam'];
 // Geri adımları yalnızca kullanıcı dokunuşu sırasında eklenir: WebView, dokunuşsuz eklenen geçmiş kayıtlarını geri tuşunda atlayabilir.
 let navSkipPop=false;
 const navDepth = () => (history.state && history.state.tpG) || 0;
@@ -4269,6 +4288,7 @@ function quitGame(){
   }
 }
 function handleBack(){            // true: uygulamada kal, false: çıkışa izin ver
+  const sh=document.getElementById('tmSheet'); if(sh && !sh.classList.contains('hidden')){ sh.classList.add('hidden'); return true; }
   const ov=openOv();
   if(ov==='ovLives'){ closeLives(); return true; }
   if(ov==='ovPause'){ if(pzConfirmOpen()) pzConfirm(false); else closePause(); return true; }
@@ -4299,6 +4319,380 @@ window.addEventListener('popstate', ()=>{
 });
 document.addEventListener('pointerup', navPush, true);
 document.addEventListener('keydown', navPush, true);
+
+// =====================================================================
+// TAKIMLAR (klan)
+// Üyeler takım kurar ya da 6 haneli takım koduyla katılır. Üyenin kazandığı her basketpuan takım puanına da
+// yazılır (oyuncu kaydında: tm = takım bilgisi ve katkısı, tw/tw0 = bu ve önceki haftanın katkısı).
+// Takım belgesi teams/{KOD}: yalnızca lider yazar (ad, kilit, ban/ok/inv listeleri).
+//   ban[uid]>0: çıkarıldı · ok[uid]>0: katılma isteği kabul, <0: reddedildi · inv[uid]>0: davet edildi
+// Alt koleksiyonlar: msg (sohbet; uzun basınca şikayet), help (can yardımı; isteyen başına en fazla 5 can).
+// Haftalık takım mücadelesi: haftanın 1. takımının üyelerine +2, 2. takımınınkilere +1 can.
+// =====================================================================
+const TEAM_MAX=20, HELP_MAX=5, HELP_EVERY=8*3600e3, HELP_TTL=24*3600e3, GIFT_DAY=10, REPORT_HIDE=2, MSG_KEEP=120, MSG_MAX=200;
+const TEAM_EMB=['🏀','🔥','⚡','🦅','🐺','🦁','⭐','🚀','👑','🐉','🌙','💪'];
+const TEAM_ABC='ABCDEFGHJKLMNPRSTUVYZ23456789';
+let TEAMS={}, TM_TAB='team', TM_MSGS=[], TM_HELP={}, tmSubId=null, tmSubs=[], tmMyHelpUnsub=null, tmMyHelpId=null, tmEmb=0, tmLastSend=0, tmLeaveAsk=0, tmRenderQ=false;
+const tmHidden = (()=>{ try{ return new Set(JSON.parse(store('tm-hidden')||'[]')); }catch(e){ return new Set(); } })();
+const tmHide = id => { tmHidden.add(id); try{ store('tm-hidden', JSON.stringify([...tmHidden].slice(-300))); }catch(e){} };
+
+function weekKey(d=new Date()){
+  const t=new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day=t.getUTCDay()||7;
+  t.setUTCDate(t.getUTCDate()+4-day);
+  const y=t.getUTCFullYear(), w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);
+  return y+'-W'+String(w).padStart(2,'0');
+}
+const prevWeekKey = () => weekKey(new Date(Date.now()-7*864e5));
+function weekLeft(){ const d=new Date(), n=new Date(d); n.setHours(24,0,0,0); n.setDate(n.getDate()+((8-(n.getDay()||7))%7)); const ms=n-d, h=Math.floor(ms/3600e3); return h>=24 ? `${Math.floor(h/24)} gün ${h%24} sa` : `${h} sa ${Math.floor(ms%3600e3/60e3)} dk`; }
+
+const tmOf = uid => { const p=PL[uid], t=p && p.tm; return t && typeof t==='object' && typeof t.id==='string' && t.id ? t : null; };
+function teamIdOf(uid){ const t=tmOf(uid); if(!t) return null; const T=TEAMS[t.id]; if(!T) return null; if(T.leader!==uid && num((T.ban||{})[uid])>0) return null; return t.id; }
+const myTeam = () => (UID && isMember()) ? teamIdOf(UID) : null;
+const isLeader = tid => !!(tid && TEAMS[tid] && TEAMS[tid].leader===UID);
+function teamMembers(tid){
+  const L=TEAMS[tid] && TEAMS[tid].leader;
+  return Object.keys(PL).filter(u=>teamIdOf(u)===tid).sort((a,b)=>(a===L?-1:b===L?1:0) || num(tmOf(a).at)-num(tmOf(b).at));
+}
+const teamPts = tid => teamMembers(tid).reduce((s,u)=>s+num(tmOf(u).p),0);
+function teamWeekRank(wk){
+  const m={};
+  for(const u in PL){ const p=PL[u]; const seen=new Set(); for(const r of [p.tw, p.tw0]) if(r && typeof r==='object' && r.k===wk && TEAMS[r.id] && !seen.has(r.k)){ seen.add(r.k); m[r.id]=(m[r.id]||0)+num(r.n); } }
+  return Object.entries(m).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+}
+const tmName = tid => { const T=TEAMS[tid]; return T ? `${TEAM_EMB[num(T.emb)%TEAM_EMB.length]} ${esc(String(T.name||'Takım').slice(0,20))}` : esc(tid); };
+const myNick = () => (onNick || nickOf(UID) || 'Oyuncu').slice(0,14);
+
+// ---- puan: üyenin kazandığı basketpuan takımına da yazılır ----
+function teamGain(bp){
+  if(!bp || bp<0 || cloudState!=='ready' || !UID || !isMember()) return;
+  const tid=myTeam(); if(!tid) return;
+  const p=PL[UID]||{}, t=tmOf(UID), wk=weekKey(), tw=p.tw && typeof p.tw==='object' ? p.tw : null;
+  const patch={ tm:{ ...t, p:num(t.p)+bp } };
+  if(tw && tw.k===wk && tw.id===tid) patch.tw={ k:wk, id:tid, n:num(tw.n)+bp };
+  else { if(tw && tw.k!==wk) patch.tw0=tw; patch.tw={ k:wk, id:tid, n:bp }; }
+  PL[UID]={ ...p, ...patch };          // sunucudan dönmeden ikinci kazanç gelirse üst üste yazılmasın
+  writeMy(patch);
+}
+// haftalık mücadele ödülü (biten haftanın sıralamasına göre, bir kez)
+function teamWeekReward(){
+  if(cloudState!=='ready' || !UID || !isMember() || !PL[UID]) return;
+  const pk=prevWeekKey(), k='twr:'+pk; if(ECO.given[k]) return;
+  const p=PL[UID], mine=[p.tw, p.tw0].find(r=>r && typeof r==='object' && r.k===pk);
+  if(!mine || !TEAMS[mine.id]) return;
+  const rank=teamWeekRank(pk).findIndex(([id])=>id===mine.id);
+  if(rank===0) earn(k, 0, 2, 'takımın haftanın 1. takımı oldu');
+  else if(rank===1) earn(k, 0, 1, 'takımın haftanın 2. takımı oldu');
+  else { ECO.given[k]=1; ecoSave(); }
+}
+// takım belgesine bakıp kendi durumunu düzelt: çıkarıldıysa ayrıl, isteğin kabul/ret edildiyse uygula
+function teamSync(){
+  if(cloudState!=='ready' || !UID || !isMember() || !PL[UID]) return;
+  const p=PL[UID], t=tmOf(UID);
+  if(t){
+    const T=TEAMS[t.id];
+    if(T && T.leader!==UID && num((T.ban||{})[UID])>0){ PL[UID]={ ...p, tm:null }; writeMy({ tm:null }); toastAll(`${T.name} takımından çıkarıldın.`, 4000); }
+  }
+  const r=p.treq;
+  if(r && typeof r==='object' && TEAMS[r.id] && !t){
+    const v=num((TEAMS[r.id].ok||{})[UID]);
+    if(v>0 && v>=num(r.at)){ PL[UID]={ ...p, tm:{ id:r.id, at:Date.now(), p:0 }, treq:null }; writeMy({ tm:{ id:r.id, at:Date.now(), p:0 }, treq:null }); toastAll(`${TEAMS[r.id].name} takımına kabul edildin!`, 4000); }
+    else if(v<0 && -v>=num(r.at)){ PL[UID]={ ...p, treq:null }; writeMy({ treq:null }); toastAll(`${TEAMS[r.id].name} takımı isteğini kabul etmedi.`, 4000); }
+  }
+  teamHelpWatch();
+  teamWeekReward();
+}
+// takım arkadaşlarının gönderdiği canlar: kendi yardım isteğine bakılır, gelenler kendiliğinden alınır
+function teamHelpWatch(){
+  const tid=myTeam(), id = tid ? tid+'/'+UID : null;
+  if(id===tmMyHelpId) return;
+  if(tmMyHelpUnsub){ try{ tmMyHelpUnsub(); }catch(e){} tmMyHelpUnsub=null; }
+  tmMyHelpId=id; if(!id || !DB) return;
+  tmMyHelpUnsub = DB.doc(`teams/${tid}/help/${UID}`).onSnapshot(s=>{
+    if(!s.exists) return;
+    const d=s.data()||{}, n=Object.keys(d.got||{}).length, nw=n-num(d.cl);
+    if(nw>0){
+      DB.doc(`teams/${tid}/help/${UID}`).update({ cl:n }).catch(()=>{});
+      const got=addLives(nw); ecoSave(); hudSync(); if(got) hudPop('hudLives');
+      toastAll(got ? `Takım arkadaşların sana ${nw} can gönderdi · +${got} can` : `Takım arkadaşların ${nw} can gönderdi ama canın dolu (en fazla ${LIFE_MAX}).`, 4500);
+    }
+  }, ()=>{});
+}
+
+// ---- takım işlemleri ----
+function teamUpdate(tid, patch){ return DB.doc('teams/'+tid).update(patch).then(()=>true).catch(()=>{ toastAll('Takım kaydedilemedi, tekrar dene.'); return false; }); }
+function teamCanJoin(tid){
+  const T=TEAMS[tid]; if(!T) return 'Bu kodla bir takım bulunamadı.';
+  if(num((T.ban||{})[UID])>0) return 'Bu takımdan çıkarıldın; lider izin verirse yeniden girebilirsin.';
+  if(teamMembers(tid).length>=TEAM_MAX) return `Takım dolu (en fazla ${TEAM_MAX} üye).`;
+  return '';
+}
+async function teamJoin(tid){
+  tid=String(tid||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!isMember()){ toastAll('Takımlar yalnızca üyelere açık.'); return; }
+  if(myTeam()){ toastAll('Önce şu anki takımından ayrılmalısın.'); return; }
+  const why=teamCanJoin(tid); if(why){ tmMsg(why); return; }
+  const T=TEAMS[tid], open=!T.locked || num((T.inv||{})[UID])>0 || num((T.ok||{})[UID])>0;
+  if(open){
+    const tm={ id:tid, at:Date.now(), p:0 };
+    if(await writeMy({ tm, treq:null })){ PL[UID]={ ...(PL[UID]||{}), tm, treq:null }; TM_TAB='team'; toastAll(`${T.name} takımına katıldın!`); }
+  } else {
+    const treq={ id:tid, at:Date.now() };
+    if(await writeMy({ treq })){ PL[UID]={ ...(PL[UID]||{}), treq }; toastAll('Takım kilitli: katılma isteğin lidere gönderildi.', 4000); }
+  }
+  teamRender();
+}
+async function teamCreate(){
+  if(!isMember()) return;
+  if(myTeam()){ tmMsg('Önce şu anki takımından ayrılmalısın.'); return; }
+  const name=($('tmNewName').value||'').replace(/\s+/g,' ').trim().slice(0,20);
+  if(name.length<2){ tmMsg('Takım adı en az 2 harf olsun.'); return; }
+  let code=''; for(let k=0;k<20 && (!code || TEAMS[code]);k++){ code=''; for(let i=0;i<6;i++) code+=TEAM_ABC[Math.floor(Math.random()*TEAM_ABC.length)]; }
+  const T={ name, code, emb:tmEmb, leader:UID, lnm:myNick(), locked:false, created:Date.now(), ban:{}, ok:{}, inv:{} };
+  try{ await DB.doc('teams/'+code).set(T); }catch(e){ tmMsg('Takım kurulamadı. İnternet bağlantını kontrol et.'); return; }
+  TEAMS[code]=T;
+  const tm={ id:code, at:Date.now(), p:0 };
+  if(await writeMy({ tm, treq:null })){ PL[UID]={ ...(PL[UID]||{}), tm, treq:null }; TM_TAB='team'; $('tmNewName').value=''; toastAll(`${name} kuruldu! Takım kodu: ${code}`, 4500); }
+  teamRender();
+}
+async function teamLeave(){
+  const tid=myTeam(); if(!tid) return;
+  if(Date.now()-tmLeaveAsk>4000){ tmLeaveAsk=Date.now(); toastAll('Takımdan ayrılmak için tekrar bas.'); return; }
+  tmLeaveAsk=0;
+  if(isLeader(tid)){
+    const others=teamMembers(tid).filter(u=>u!==UID);
+    if(others.length){ if(!await teamUpdate(tid, { leader:others[0], lnm:nickOf(others[0]) })) return; }   // liderlik en eski üyeye geçer
+    else { try{ await DB.doc('teams/'+tid).delete(); delete TEAMS[tid]; }catch(e){} }
+  }
+  if(await writeMy({ tm:null })){ PL[UID]={ ...(PL[UID]||{}), tm:null }; toastAll('Takımdan ayrıldın.'); }
+  teamUnsub(); teamRender();
+}
+function teamShare(tid){
+  const T=TEAMS[tid]; if(!T) return;
+  shareAny(`Top Potada'da "${T.name}" takımıma gel! 🏀\nTakım kodu: ${tid}\nUygulamada Takımlar → Kodla katıl kısmına yaz.`, `Takım kodu ${tid} kopyalandı.`);
+}
+async function shareAny(text, copied){
+  if(window.TPAndroid && typeof window.TPAndroid.share==='function'){ try{ window.TPAndroid.share(text); return; }catch(e){} }
+  if(navigator.share){ try{ await navigator.share({ text }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+  if(await copyText(text)) toastAll(copied, 3500); else toastAll(text, 6000);
+}
+
+// ---- sohbet ----
+function teamSub(tid){
+  if(tmSubId===tid) return;
+  teamUnsub(); if(!tid || !DB) return;
+  tmSubId=tid;
+  tmSubs.push(DB.collection(`teams/${tid}/msg`).onSnapshot(sn=>{
+    TM_MSGS = sn.docs.filter(x=>x.exists).map(x=>({ id:x.id, ...x.data() })).filter(m=>m && typeof m.tx==='string').sort((a,b)=>num(a.t)-num(b.t));
+    if(isLeader(tid) && TM_MSGS.length>MSG_KEEP+30) TM_MSGS.slice(0, TM_MSGS.length-MSG_KEEP).forEach(m=>DB.doc(`teams/${tid}/msg/${m.id}`).delete().catch(()=>{}));   // eski mesajları temizle
+    teamRenderSoon();
+  }, ()=>{}));
+  tmSubs.push(DB.collection(`teams/${tid}/help`).onSnapshot(sn=>{
+    const m={}; sn.docs.forEach(x=>{ if(x.exists) m[x.id]=x.data(); }); TM_HELP=m; teamRenderSoon();
+  }, ()=>{}));
+}
+function teamUnsub(){ tmSubs.forEach(f=>{ try{ f(); }catch(e){} }); tmSubs=[]; tmSubId=null; TM_MSGS=[]; TM_HELP={}; }
+async function teamSend(){
+  const tid=myTeam(), inp=$('tmChatIn'); if(!tid || !inp) return;
+  const tx=inp.value.replace(/\s+/g,' ').trim().slice(0,MSG_MAX); if(!tx) return;
+  if(Date.now()-tmLastSend<1500){ toastAll('Biraz yavaş :)'); return; }
+  tmLastSend=Date.now(); inp.value='';
+  const id=Date.now().toString(36)+UID.slice(0,5);
+  try{ await DB.doc(`teams/${tid}/msg/${id}`).set({ uid:UID, nm:myNick(), tx, t:Date.now(), rep:{} }); }
+  catch(e){ inp.value=tx; toastAll('Mesaj gönderilemedi.'); }
+}
+const msgHidden = m => Object.keys(m.rep||{}).length>=REPORT_HIDE || (m.rep && m.rep[UID]) || tmHidden.has(m.id);
+// uzun basınca: şikayet / sil menüsü
+function tmSheet(items){
+  const sh=$('tmSheet');
+  sh.innerHTML=`<div class="tm-sheet-in">${items.map((it,i)=>`<button class="${it.ghost?'btn-ghost':''}" data-sh="${i}">${it.label}</button>`).join('')}</div>`;
+  sh.classList.remove('hidden');
+  sh.onclick=e=>{ const b=e.target.closest('[data-sh]'); sh.classList.add('hidden'); if(b){ const it=items[+b.dataset.sh]; if(it.fn) it.fn(); } };
+}
+function msgMenu(mid){
+  const tid=myTeam(), m=TM_MSGS.find(x=>x.id===mid); if(!tid || !m) return;
+  const items=[];
+  if(m.uid!==UID) items.push({ label:'Şikayet et · küfür / hakaret', fn:()=>teamReport({ kind:'msg', tid, mid, uid:m.uid, nm:m.nm, tx:m.tx }) });
+  if(m.uid===UID || isLeader(tid) || IS_ADMIN) items.push({ label:'Mesajı sil', ghost:true, fn:()=>DB.doc(`teams/${tid}/msg/${mid}`).delete().catch(()=>toastAll('Silinemedi.')) });
+  items.push({ label:'Vazgeç', ghost:true });
+  tmSheet(items);
+}
+function teamNameMenu(tid){
+  const T=TEAMS[tid]; if(!T || T.leader===UID) return;
+  tmSheet([{ label:'Takım adını şikayet et', fn:()=>teamReport({ kind:'team', tid, uid:T.leader, nm:T.lnm||'', tx:T.name }) }, { label:'Vazgeç', ghost:true }]);
+}
+async function teamReport(r){
+  const id=Date.now().toString(36)+UID.slice(0,6);
+  try{
+    if(r.kind==='msg'){ tmHide(r.mid); DB.doc(`teams/${r.tid}/msg/${r.mid}`).update({ rep:{ [UID]:Date.now() } }).catch(()=>{}); }
+    else tmHide('team:'+r.tid);
+    await DB.doc('reports/'+id).set({ ...r, tx:String(r.tx||'').slice(0,MSG_MAX), by:UID, bynm:myNick(), t:Date.now() });
+    toastAll('Teşekkürler, şikayetin bildirildi. Bu içerik senden gizlendi.', 4000);
+  }catch(e){ toastAll('Şikayet şu an gönderilemedi, tekrar dene.'); }
+  teamRender();
+}
+// basılı tutma algılama (mesajlar ve takım adları)
+(function(){
+  let t=null, sx=0, sy=0;
+  const host=()=>$('tmBody');
+  document.addEventListener('pointerdown', e=>{
+    const el=e.target.closest && e.target.closest('[data-press]'); if(!el || !host() || !host().contains(el)) return;
+    sx=e.clientX; sy=e.clientY; clearTimeout(t);
+    t=setTimeout(()=>{ t=null; const [k,v]=el.dataset.press.split(':'); if(navigator.vibrate && !muted) try{ navigator.vibrate(20); }catch(_){} if(k==='m') msgMenu(v); else if(k==='t') teamNameMenu(v); }, 550);
+  });
+  const stop=()=>{ clearTimeout(t); t=null; };
+  document.addEventListener('pointerup', stop); document.addEventListener('pointercancel', stop);
+  document.addEventListener('pointermove', e=>{ if(t && Math.hypot(e.clientX-sx, e.clientY-sy)>12) stop(); });
+  document.addEventListener('contextmenu', e=>{ if(e.target.closest && e.target.closest('[data-press]')) e.preventDefault(); });
+})();
+
+// ---- can yardımı ----
+async function helpAsk(){
+  const tid=myTeam(); if(!tid) return;
+  if(num(ECO.lives)>=LIFE_MAX){ toastAll(`Canın dolu (en fazla ${LIFE_MAX}).`); return; }
+  const h=TM_HELP[UID];
+  if(h && Date.now()-num(h.at)<HELP_EVERY){ toastAll(`Yeni can isteği için ${Math.ceil((HELP_EVERY-(Date.now()-num(h.at)))/3600e3)} saat beklemelisin.`); return; }
+  try{ await DB.doc(`teams/${tid}/help/${UID}`).set({ uid:UID, nm:myNick(), at:Date.now(), got:{}, cl:0 }); toastAll(`Can isteğin takımına gönderildi (en fazla ${HELP_MAX} can).`); }
+  catch(e){ toastAll('İstek gönderilemedi.'); }
+}
+async function helpGive(uid){
+  const tid=myTeam(), h=TM_HELP[uid]; if(!tid || !h || uid===UID) return;
+  const day=new Date().toDateString(); if(!ECO.gift || ECO.gift.d!==day) ECO.gift={ d:day, n:0 };
+  if(ECO.gift.n>=GIFT_DAY){ toastAll(`Bugün en fazla ${GIFT_DAY} can gönderebilirsin.`); return; }
+  if((h.got||{})[UID]) return;
+  if(Object.keys(h.got||{}).length>=HELP_MAX){ toastAll('Bu istek doldu.'); return; }
+  try{ await DB.doc(`teams/${tid}/help/${uid}`).update({ got:{ [UID]:Date.now() } }); ECO.gift.n++; ecoSave(); toastAll(`${nickOf(uid)} oyuncusuna 1 can gönderdin. Teşekkürler!`); }
+  catch(e){ toastAll('Gönderilemedi, tekrar dene.'); }
+}
+
+// ---- ekran ----
+function showTeams(){ initCloud(); TM_TAB = TM_TAB || 'team'; showOnly('ovTeam'); teamRender(); $('ovTeam').scrollTop=0; }
+function tmMsg(t){ const m=$('tmMsgLine'); if(m) m.textContent=t; else toastAll(t); }
+function teamRenderSoon(){ if(tmRenderQ) return; tmRenderQ=true; requestAnimationFrame(()=>{ tmRenderQ=false; teamRender(); }); }
+function teamRender(){
+  const body=$('tmBody'); if(!body || !visible('ovTeam')) { if(!myTeam()) teamUnsub(); return; }
+  // yazılan metinler ve odak yeniden çizimde kaybolmasın
+  const keep={}; ['tmNewName','tmCode','tmSearch','tmChatIn'].forEach(id=>{ const el=$(id); if(el) keep[id]={ v:el.value, f:document.activeElement===el, s:el.selectionStart }; });
+  const list=$('tmChatList'), atEnd = !list || list.scrollHeight-list.scrollTop-list.clientHeight < 40;
+  let h=cloudBanner();
+  if(cloudState==='ready'){
+    if(!isMember()) h += memberGate('Takımlar');
+    else { const tid=myTeam(); if(tid){ teamSub(tid); h += teamPage(tid); } else { teamUnsub(); h += teamLobby(); } }
+  }
+  body.innerHTML=h;
+  for(const id in keep){ const el=$(id); if(!el) continue; el.value=keep[id].v; if(keep[id].f){ el.focus(); try{ el.setSelectionRange(keep[id].s, keep[id].s); }catch(e){} } }
+  const nl=$('tmChatList'); if(nl && atEnd) nl.scrollTop=nl.scrollHeight;
+}
+function teamLobby(){
+  let h=`<div class="msg" id="tmMsgLine"></div>`;
+  const invs=Object.keys(TEAMS).filter(id=>num((TEAMS[id].inv||{})[UID])>0 && !tmHidden.has('inv:'+id+':'+num(TEAMS[id].inv[UID])));
+  if(invs.length) h += `<div class="box"><div class="opt-label">Davetler</div>` + invs.map(id=>`<div class="tm-inv"><span>${tmName(id)}</span><span><button data-tm="join" data-id="${id}">Katıl</button> <button class="btn-ghost" data-tm="noinv" data-id="${id}">✕</button></span></div>`).join('') + `</div>`;
+  const r=(PL[UID]||{}).treq;
+  if(r && typeof r==='object' && TEAMS[r.id]) h += `<div class="box"><p style="margin:0 0 8px">${tmName(r.id)} takımına katılma isteğin liderin onayını bekliyor.</p><button class="btn-ghost" data-tm="unreq">İsteği geri al</button></div>`;
+  h += `<div class="box"><div class="opt-label">Takım kur</div>
+    <label class="field"><span style="font-size:20px">${TEAM_EMB[tmEmb]}</span><input id="tmNewName" maxlength="20" placeholder="Takım adı" autocomplete="off"></label>
+    <div class="tm-embs">${TEAM_EMB.map((e,i)=>`<button class="${i===tmEmb?'on':''}" data-tm="emb" data-i="${i}">${e}</button>`).join('')}</div>
+    <div class="menu-btns" style="margin-top:10px"><button data-tm="create">Takım kur</button></div></div>`;
+  h += `<div class="opt-label" style="margin-top:6px">Kodla katıl</div>
+    <div class="joinrow"><input id="tmCode" maxlength="6" placeholder="KOD" autocomplete="off" autocapitalize="characters"><button class="btn-ghost" data-tm="joincode">Katıl</button></div>`;
+  const all=Object.keys(TEAMS).filter(id=>!tmHidden.has('team:'+id)).map(id=>({ id, n:teamMembers(id).length, p:teamPts(id) })).filter(x=>x.n>0).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,40);
+  h += `<div class="opt-label" style="margin-top:22px">Takımlar</div>`;
+  h += all.length ? `<div class="rows tm-rows">` + all.map((x,k)=>{ const T=TEAMS[x.id], full=x.n>=TEAM_MAX, ban=num((T.ban||{})[UID])>0;
+      return `<div><span data-press="t:${x.id}"><small style="margin:0 6px 0 0">${k+1}.</small>${tmName(x.id)}${T.locked?' 🔒':''}<small>${x.n}/${TEAM_MAX} üye · ${x.p} puan</small></span>${ban||full ? `<small>${ban?'çıkarıldın':'dolu'}</small>` : `<button class="tm-mini" data-tm="join" data-id="${x.id}">${T.locked && !num((T.inv||{})[UID]) ? 'İste' : 'Katıl'}</button>`}</div>`; }).join('') + `</div>`
+    : `<p class="note">Henüz takım yok. İlk takımı sen kur!</p>`;
+  h += `<p class="note">Takımdaki her üyenin kazandığı basketpuan takım puanına eklenir. Takım arkadaşların sana günde can gönderebilir; her hafta en çok puan toplayan takımın üyeleri can kazanır. Kilitli takıma katılmak için lider onayı gerekir.</p>`;
+  return h;
+}
+function teamPage(tid){
+  const T=TEAMS[tid], lead=isLeader(tid), mem=teamMembers(tid), pts=teamPts(tid), wk=weekKey();
+  const wr=teamWeekRank(wk), wPos=wr.findIndex(([id])=>id===tid), wPts=wPos>=0 ? wr[wPos][1] : 0;
+  let h=`<div class="tm-head"><div class="tm-emb">${TEAM_EMB[num(T.emb)%TEAM_EMB.length]}</div><div class="tm-nm">${esc(T.name)}</div>
+    <div class="tm-sub">Kod <b>${tid}</b> · ${mem.length}/${TEAM_MAX} üye · ${T.locked?'🔒 Kilitli':'Açık'}</div>
+    <div class="tm-stats"><span><b>${pts}</b><small>takım puanı</small></span><span><b>${wPts}</b><small>bu hafta</small></span><span><b>${wPos>=0?wPos+1+'.':'–'}</b><small>haftalık sıra</small></span></div></div>`;
+  h += `<div class="seg lg-tabs">${[['team','Takım'],['chat','Sohbet'],['war','Mücadele']].map(([k,l])=>`<button class="${TM_TAB===k?'on':''}" data-tm="tab" data-t="${k}">${l}</button>`).join('')}</div>`;
+  if(TM_TAB==='chat'){
+    const ms=TM_MSGS.slice(-MSG_KEEP);
+    h += `<div class="tm-chat" id="tmChatList">` + (ms.length ? ms.map(m=>{ const mine=m.uid===UID, hid=msgHidden(m) && !IS_ADMIN;
+        return `<div class="tm-m ${mine?'me':''}" data-press="m:${esc(m.id)}"><div class="tm-mh">${mine?'Sen':esc(String(m.nm||'Oyuncu').slice(0,14))}${m.uid===T.leader?' <span class="badge">lider</span>':''}<small>${new Date(num(m.t)).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</small></div>
+          <div class="tm-mt">${hid ? '<i>Bu mesaj şikayet nedeniyle gizlendi.</i>' : esc(m.tx)}</div></div>`; }).join('')
+      : `<p class="note" style="text-align:center;margin-top:30px">Henüz mesaj yok. Takımına ilk mesajı yaz!</p>`) + `</div>
+      <div class="tm-send"><input id="tmChatIn" maxlength="${MSG_MAX}" placeholder="Mesaj yaz…" autocomplete="off" enterkeyhint="send"><button data-tm="send">Gönder</button></div>
+      <p class="note">Küfür, hakaret ya da rahatsız edici bir mesaja <b>basılı tut</b> ve şikayet et; mesaj senden hemen gizlenir, ${REPORT_HIDE} şikayette herkesten gizlenir.</p>`;
+  } else if(TM_TAB==='war'){
+    h += `<p class="note" style="margin-top:4px">Takımlar mücadelesi her hafta pazartesi başlar. Haftanın <b>1. takımının</b> üyeleri +2 can, <b>2. takımının</b> üyeleri +1 can kazanır. Bitmesine: <b>${weekLeft()}</b></p>`;
+    h += wr.length ? `<div class="rows">` + wr.slice(0,30).map(([id,n],k)=>`<div class="${id===tid?'win':''}"><span><small style="margin:0 6px 0 0">${k+1}.</small>${tmName(id)}</span><b>${n}</b></div>`).join('') + `</div>` : `<p class="note">Bu hafta henüz puan toplayan takım yok.</p>`;
+    const pr=teamWeekRank(prevWeekKey());
+    if(pr.length) h += `<div class="opt-label" style="margin-top:14px">Geçen haftanın kazananı</div><p>${tmName(pr[0][0])} · ${pr[0][1]} puan</p>`;
+    const at=Object.keys(TEAMS).map(id=>[id, teamPts(id)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    if(at.length) h += `<div class="opt-label" style="margin-top:14px">Tüm zamanlar</div><div class="rows">` + at.map(([id,n],k)=>`<div class="${id===tid?'win':''}"><span><small style="margin:0 6px 0 0">${k+1}.</small>${tmName(id)}</span><b>${n}</b></div>`).join('') + `</div>`;
+  } else {
+    // can yardımı
+    const now=Date.now(), mine=TM_HELP[UID], reqs=Object.keys(TM_HELP).filter(u=>u!==UID && mem.includes(u) && now-num(TM_HELP[u].at)<HELP_TTL && Object.keys(TM_HELP[u].got||{}).length<HELP_MAX);
+    h += `<div class="box"><div class="opt-label">Can yardımı</div>`;
+    if(mine && now-num(mine.at)<HELP_TTL) h += `<p style="margin:0 0 8px">İsteğine ${Object.keys(mine.got||{}).length}/${HELP_MAX} can geldi. Gelen canlar kendiliğinden eklenir.</p>`;
+    h += `<button class="btn-ghost" data-tm="ask">❤ Takımdan can iste</button>`;
+    h += reqs.length ? `<div class="rows" style="margin-bottom:0">` + reqs.map(u=>{ const g=TM_HELP[u], gave=!!(g.got||{})[UID];
+        return `<div><span>${nk(u)}<small>${Object.keys(g.got||{}).length}/${HELP_MAX}</small></span>${gave?'<small>gönderdin ✓</small>':`<button class="tm-mini" data-tm="give" data-u="${u}">❤ Gönder</button>`}</div>`; }).join('') + `</div>`
+      : `<p class="note" style="margin:10px 0 0">Şu an can isteyen takım arkadaşın yok.</p>`;
+    h += `</div>`;
+    // üyeler
+    h += `<div class="opt-label" style="margin-top:6px">Üyeler</div><div class="rows tm-rows">` + mem.map(u=>`<div><span>${nk(u)}${u===T.leader?' <span class="badge">lider</span>':''}<small>${num(tmOf(u).p)} puan</small></span>${lead && u!==UID ? `<button class="tm-mini btn-ghost" data-tm="kick" data-u="${u}">Çıkar</button>` : ''}</div>`).join('') + `</div>`;
+    if(lead) h += teamLeaderBox(tid);
+    h += `<div class="menu-btns" style="margin-top:14px"><button class="btn-ghost" data-tm="share">↗ Takımı paylaş</button><button class="btn-ghost" data-tm="leave">Takımdan ayrıl</button></div>`;
+    if(lead) h += `<p class="note">Lider ayrılırsa liderlik en eski üyeye geçer.</p>`;
+  }
+  return h;
+}
+function teamLeaderBox(tid){
+  const T=TEAMS[tid], mem=teamMembers(tid);
+  let h=`<div class="box"><div class="opt-label">Lider</div>
+    <button class="btn-ghost" data-tm="lock">${T.locked?'🔓 Kilidi aç (herkes katılabilsin)':'🔒 Kilitle (katılım onayla olsun)'}</button>`;
+  const reqs=Object.keys(PL).filter(u=>{ const r=PL[u].treq; return r && typeof r==='object' && r.id===tid && !mem.includes(u) && !(Math.abs(num((T.ok||{})[u]))>=num(r.at)) && !(num((T.ban||{})[u])>num(r.at)); });
+  if(reqs.length) h += `<div class="opt-label" style="margin-top:14px">Katılma istekleri</div><div class="rows" style="margin:0">` + reqs.map(u=>`<div><span>${nk(u)}</span><span><button class="tm-mini" data-tm="ok" data-u="${u}">Kabul</button> <button class="tm-mini btn-ghost" data-tm="no" data-u="${u}">Ret</button></span></div>`).join('') + `</div>`;
+  // oyuncu ekle: takımı olmayan üyeler arasında ada göre ara, davet et
+  const q=(($('tmSearch')||{}).value||'').trim().toLocaleLowerCase('tr');
+  h += `<div class="opt-label" style="margin-top:14px">Üye ekle</div><label class="field"><input id="tmSearch" maxlength="14" placeholder="Oyuncu adı ara" autocomplete="off"></label>`;
+  if(q.length>=2){
+    const found=Object.keys(PL).filter(u=>u!==UID && PL[u].member && !teamIdOf(u) && nickOf(u).toLocaleLowerCase('tr').includes(q)).slice(0,8);
+    h += found.length ? `<div class="rows" style="margin:6px 0 0">` + found.map(u=>`<div><span>${nk(u)}</span>${num((T.inv||{})[u])>0?'<small>davet edildi</small>':`<button class="tm-mini" data-tm="inv" data-u="${u}">Davet et</button>`}</div>`).join('') + `</div>` : `<p class="note" style="margin:8px 0 0">Takımı olmayan bu adda üye bulunamadı.</p>`;
+  }
+  const banned=Object.keys(T.ban||{}).filter(u=>num(T.ban[u])>0);
+  if(banned.length) h += `<div class="opt-label" style="margin-top:14px">Çıkarılanlar</div><div class="rows" style="margin:0">` + banned.map(u=>`<div><span>${PL[u]?nk(u):'Oyuncu'}</span><button class="tm-mini btn-ghost" data-tm="unban" data-u="${u}">Geri al</button></div>`).join('') + `</div>`;
+  return h + `</div>`;
+}
+$('tmBody').addEventListener('click', e=>{
+  const b=e.target.closest('[data-tm]'); if(!b) return;
+  audio();
+  const a=b.dataset.tm, tid=myTeam(), u=b.dataset.u;
+  if(a==='tab'){ TM_TAB=b.dataset.t; teamRender(); if(TM_TAB==='chat') setTimeout(()=>{ const l=$('tmChatList'); if(l) l.scrollTop=l.scrollHeight; }, 0); return; }
+  if(a==='emb'){ tmEmb=+b.dataset.i; teamRender(); return; }
+  if(a==='create') return teamCreate();
+  if(a==='joincode') return teamJoin(($('tmCode')||{}).value);
+  if(a==='join') return teamJoin(b.dataset.id);
+  if(a==='noinv'){ const id=b.dataset.id; tmHide('inv:'+id+':'+num((TEAMS[id].inv||{})[UID])); teamRender(); return; }
+  if(a==='unreq'){ writeMy({ treq:null }).then(()=>{ PL[UID]={ ...(PL[UID]||{}), treq:null }; teamRender(); }); return; }
+  if(a==='send') return teamSend();
+  if(a==='ask') return helpAsk();
+  if(a==='give') return helpGive(u);
+  if(a==='share') return teamShare(tid);
+  if(a==='leave') return teamLeave();
+  if(!isLeader(tid)) return;
+  // lider işlemleri
+  const now=Date.now();
+  if(a==='lock') teamUpdate(tid, { locked:!TEAMS[tid].locked });
+  if(a==='ok') teamUpdate(tid, { ok:{ [u]:now }, ban:{ [u]:0 } });
+  if(a==='no') teamUpdate(tid, { ok:{ [u]:-now } });
+  if(a==='inv') teamUpdate(tid, { inv:{ [u]:now }, ban:{ [u]:0 } }).then(ok=>ok && toastAll(`${nickOf(u)} davet edildi. Takımlar ekranında daveti görecek.`, 4000));
+  if(a==='unban') teamUpdate(tid, { ban:{ [u]:0 } });
+  if(a==='kick'){
+    if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Emin misin?'; return; }
+    teamUpdate(tid, { ban:{ [u]:now }, ok:{ [u]:0 }, inv:{ [u]:0 } }).then(ok=>ok && toastAll(`${nickOf(u)} takımdan çıkarıldı.`));
+  }
+});
+$('tmBody').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='tmChatIn'){ e.preventDefault(); teamSend(); } if(e.key==='Enter' && e.target.id==='tmCode'){ e.preventDefault(); teamJoin(e.target.value); } });
+$('tmBody').addEventListener('input', e=>{ if(e.target.id==='tmSearch') teamRenderSoon(); if(e.target.id==='tmCode') e.target.value=e.target.value.toUpperCase(); });
+$('tmBack').onclick=()=>{ $('tmSheet').classList.add('hidden'); goMenu(); };
+$('mTeams').onclick=()=>{ audio(); showTeams(); };
+onCloud(()=>{ teamSync(); if(visible('ovTeam')) teamRenderSoon(); });
 
 // test kancası
 if(/[?&]test\b/.test(location.search)) window.__game = { get eco(){ return ECO; }, earnResult, cpuMatch:o=>startCpuMatch(o), get preview(){ return PREVIEW_OVR; }, get match(){ return curMatch && { def:curMatch.def, kind:curMatch.kind, stage:curMatch.stage }; }, get replayScore(){ return REPLAY ? REPLAY.score : null; }, botAim:(r,d)=>botAimVelocity(r,d), setDef:n=>{ DEF_N=n; DEF_CFG=null; court.reset(PLAYER_BALL[0]); }, setSig:(a,k)=>{ BOT_SIG0=a; BOT_SIGK=k; },  court, get players(){return players;}, get game(){return game;}, get turnIdx(){return turnIdx;}, get round(){return round;},
