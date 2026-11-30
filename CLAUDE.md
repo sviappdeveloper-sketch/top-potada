@@ -36,6 +36,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-01: Kullanıcı isteğiyle mağazalara gönderildi. Play: 1.0.27 (kod 29) kapalı test (alpha) kanalına yüklendi (hafiz-kardesim deposundaki `play-yukle.yml`, uygulama=top-potada). iOS: whatsNew metni ve açıklamadaki "5 kişiye kadar online oda" güncellendi, main'e push ile `asc-gonder.yml` çalıştı, 1.0.5 (derleme 115) **Apple incelemesine gönderildi**. Uygulama bilgileri (ad/alt başlık) 409 verdi; yayındaki sürümde değiştirilemediği için zararsız.
 - 2026-11-29: Lobide iki kurucu hatası düzeltildi: kurucu daveti paylaşırken uygulamadan çıkınca 20 sn sonra diğeri kurucu oluyordu, geri dönünce ikisi de kurucu görünüyordu. Artık odaya önce giren kurucu kalır, diğeri sıradan oyuncuya döner. Aynı hesap aynı odaya ikinci cihaz/sekmeden giremez. Not: uygulama ile tarayıcı ayrı oyuncu sayılır; kendi davet bağlantını tarayıcıda açıp Katıl'a basarsan ikinci oyuncu olarak girersin.
 - 2026-11-29: Online oda (Android 1.0.27, iOS 1.0.5):
   - Kasma: skor tablosu her karede yeniden hesaplanıyordu (150 ms önbellek), izleme kaydı her karede çözülüyordu; ekran yoğunluğu en fazla 2 kat, oyun sırasında kareler yavaşsa kendiliğinden düşer (telefonda `atmaya-devam-dprcap` olarak hatırlanır); gökyüzü geçişi önbellekte.
@@ -50,6 +51,6 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - 2026-11-21: Her hesabın kendi canı/BP'si, reklamla +2 can, Güzel/Harika/Efsane yazıları eklendi. iOS 1.0.3 çıktı.
 
 ## Bekleyen işler / kontrol edilecekler
-- iOS 1.0.5 TestFlight'a yüklendi; kullanıcı iki telefonda deneyip onay verince App Store incelemesine gönder. `app-store/metadata.json` içindeki whatsNew'i şu metinle güncelleyip main'e push'lamak asc-gonder'i tetikler: "• Online oda artık 5 kişilik; “Odayı paylaş” ile davet gönder. • Tekrar oyunda herkes yine aynı oyunda, sırayla oynuyor. • Rakip oyundan ayrılırsa ya da bağlantısı 20 saniyeden uzun koparsa oyunu sen kazanırsın; kalabalık odada kopan oyuncu atılır. • Online oyunda bazı telefonlardaki kasma giderildi." Açıklamadaki "4 kişiye kadar online oda" → 5.
+- iOS 1.0.5 incelemede (1 Aralık'ta gönderildi); sonucu App Store Connect'ten kontrol et. Play'de hâlâ kapalı testte (alpha, kod 29); üretime geçiş kullanıcı isteyince. `app-store/metadata.json` içindeki whatsNew'i şu metinle güncelleyip main'e push'lamak asc-gonder'i tetikler: "• Online oda artık 5 kişilik; “Odayı paylaş” ile davet gönder. • Tekrar oyunda herkes yine aynı oyunda, sırayla oynuyor. • Rakip oyundan ayrılırsa ya da bağlantısı 20 saniyeden uzun koparsa oyunu sen kazanırsın; kalabalık odada kopan oyuncu atılır. • Online oyunda bazı telefonlardaki kasma giderildi." Açıklamadaki "4 kişiye kadar online oda" → 5.
 - Android 1.0.27 AAB'sini kullanıcı Play'e yükleyecek.
 - Android 1.0.26'nın Play'e, iOS güncellemesinin App Store'a gönderilme durumunu konsollardan kontrol et.
