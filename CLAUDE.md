@@ -39,6 +39,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-07: Gemini işçi düzeni kuruldu: `AGENTS.md`, `GEMINI.md`, `docs/ARCHITECTURE.md` eklendi. Claude mimar; işler `gemini-task` etiketli issue olarak (İngilizce) açılır, Gemini/Jules `gemini/` ile başlayan dalda PR açar, Claude inceler, kullanıcı birleştirir. Mimari değişince `docs/ARCHITECTURE.md` de güncellenir.
 - 2026-12-07 14:50: Gizlilik beyanları kontrol edildi: App Store'da 'Crash Data' ve Play Veri güvenliği'nde 'Kilitlenme günlükleri' zaten vardı; değişiklik gerekmedi.
 - 2026-12-07: Kullanıcı (Bulmaca Sayfası oturumundan) "diğer uygulamaları da sırayla kur" dedi: Top Potada'ya otomatik testler, Play'e otomatik yükleme (Workload Identity, yukarı bak) ve Crashlytics (Android + iOS) eklendi. Sürüm Android 1.0.28 (kod 30), iOS 1.0.6. Oyunun kendisinde değişiklik yok (yalnız hata yakalayıcı betik ve sw.js tp-v3).
 - 2026-12-01: Kullanıcı isteğiyle mağazalara gönderildi. Play: 1.0.27 (kod 29) kapalı test (alpha) kanalına yüklendi (hafiz-kardesim deposundaki `play-yukle.yml`, uygulama=top-potada). iOS: whatsNew metni ve açıklamadaki "5 kişiye kadar online oda" güncellendi, main'e push ile `asc-gonder.yml` çalıştı, 1.0.5 (derleme 115) **Apple incelemesine gönderildi**. Uygulama bilgileri (ad/alt başlık) 409 verdi; yayındaki sürümde değiştirilemediği için zararsız.
