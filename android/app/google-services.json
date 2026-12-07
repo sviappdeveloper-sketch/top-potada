@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "746866370670",
+    "project_id": "top-potada",
+    "storage_bucket": "top-potada.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:746866370670:android:dcfd70da61e4157cd21e7f",
+        "android_client_info": {
+          "package_name": "com.toppotada.oyun"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOtFBeHByIHxfS524tth_d3fp_ylShZnY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

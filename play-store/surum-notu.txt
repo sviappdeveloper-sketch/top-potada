@@ -1,0 +1,2 @@
+• Uygulamanın kararlılığı arttı: olası hatalar artık otomatik bildiriliyor ve hızla düzeltiliyor.
+• Küçük iyileştirmeler.

@@ -9,6 +9,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+// Hata kaydı: oyundaki JavaScript hataları uygulamada Firebase Crashlytics'e gider (web'de yalnız konsol)
+(function(){var n=0;function g(m){try{if(n++>20)return;m=String(m||'').slice(0,900);if(window.TPAndroid&&window.TPAndroid.logErr)window.TPAndroid.logErr(m);}catch(e){}}
+window.addEventListener('error',function(e){g((e.message||'hata')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||0)+(e.error&&e.error.stack?' | '+e.error.stack:''));});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promise: '+(r&&(r.stack||r.message)||r));});})();
+</script>
 <script type="module" src="backend.js"></script>
 <style>
   :root{--bg:#f8ecdc;--ink:#26221e;--muted:#958e83;--ball:#d9ccb1;--hot:#b8644a}

@@ -2,15 +2,24 @@ name: Android APK + AAB
 on:
   push:
     branches: [main, oda-sirali-oyun]
-    paths: ['public/**', 'android/**', '.github/workflows/apk.yml']
+    paths: ['public/**', 'android/**', 'tool/**', 'play-store/surum-notu.txt', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
+  id-token: write   # Google Play'e anahtarsız (Workload Identity) bağlanmak için
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Otomatik testler (biri kalırsa derleme yapılmaz)
+        run: |
+          set -o pipefail
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium > /dev/null
+          python3 tool/test_oyun.py 2>&1 | tee /tmp/derleme.log
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
@@ -22,7 +31,9 @@ jobs:
           rm -rf android/app/src/main/assets/www/.well-known
       - name: Deneme APK'sı ve Play Store paketi (imzasız AAB) derle
         working-directory: android
-        run: gradle --no-daemon assembleDebug bundleRelease
+        run: |
+          set -o pipefail
+          gradle --no-daemon assembleDebug bundleRelease 2>&1 | tee /tmp/derleme.log
       # Play Store yükleme anahtarı GitHub gizli ayarlarında varsa (PLAY_KEYSTORE_B64, PLAY_KEYSTORE_PASS)
       # AAB imzalanır ve apk dalına TopPotada-play.aab olarak konur. Anahtar depoya hiç yazılmaz.
       - name: Play Store paketini imzala (anahtar varsa)
@@ -54,3 +65,41 @@ jobs:
           if [ -f TopPotada-play.aab ]; then git add TopPotada-play.aab; fi
           git commit -m "Derleme ${GITHUB_SHA::7}"
           git push -f origin apk
+
+      # Play'e otomatik yükleme: yalnız main dalında ve imzalı AAB varsa.
+      # Anahtar dosyası yok: Google Cloud (top-potada) Workload Identity → play-yukleme@top-potada hizmet hesabı.
+      - name: Google'a bağlan (Workload Identity)
+        id: gauth
+        if: github.ref == 'refs/heads/main' && hashFiles('TopPotada-play.aab') != ''
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/746866370670/locations/global/workloadIdentityPools/github/providers/github
+          service_account: play-yukleme@top-potada.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+
+      - name: Play kapalı teste (Alpha) yükle ve incelemeye gönder
+        if: steps.gauth.outcome == 'success'
+        env:
+          PLAY_TOKEN: ${{ steps.gauth.outputs.access_token }}
+        run: |
+          set -o pipefail
+          # apk dalına geçildiği için dosyalar ana koddan okunur
+          git show "${GITHUB_SHA}:tool/play_yukle.py" > /tmp/play_yukle.py
+          git show "${GITHUB_SHA}:play-store/surum-notu.txt" > /tmp/surum-notu.txt
+          KOD=$(git show "${GITHUB_SHA}:android/app/build.gradle" | grep -oP "versionCode \K[0-9]+")
+          python3 /tmp/play_yukle.py /tmp/TopPotada-play.aab "$KOD" /tmp/surum-notu.txt 2>&1 | tee /tmp/derleme.log
+
+      - name: Hata olursa derleme kaydını sakla
+        if: failure()
+        run: |
+          cp /tmp/derleme.log /tmp/kayit.log 2>/dev/null || echo "kayıt yok" > /tmp/kayit.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -f --orphan derleme-hatasi
+          git rm -rf --quiet . || true
+          tail -c 200000 /tmp/kayit.log > derleme.log
+          echo "${GITHUB_SHA}" > SURUM.txt
+          git add derleme.log SURUM.txt
+          git commit -m "Derleme hatası ${GITHUB_SHA::7}"
+          git push -f origin derleme-hatasi

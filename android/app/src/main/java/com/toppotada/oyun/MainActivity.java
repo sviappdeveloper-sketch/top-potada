@@ -43,6 +43,8 @@ import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
 
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
+
 import org.json.JSONObject;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -201,6 +203,10 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void showRewarded() { main.post(MainActivity.this::showRewarded); }
     // Odayı paylaş: telefonun paylaşım menüsü (WhatsApp, SMS, e-posta...)
     @JavascriptInterface public void share(final String text) { main.post(() -> shareText(text)); }
+    // Oyundaki JavaScript hataları: Firebase Crashlytics'e (çökme olmayan hata olarak) gider
+    @JavascriptInterface public void logErr(String msg) {
+      try { FirebaseCrashlytics.getInstance().recordException(new RuntimeException("JS: " + (msg == null ? "" : msg))); } catch (Throwable ignored) {}
+    }
   }
 
   private void shareText(String text) {

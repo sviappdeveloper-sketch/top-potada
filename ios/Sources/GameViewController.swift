@@ -1,5 +1,6 @@
 import UIKit
 import WebKit
+import FirebaseCrashlytics
 import AuthenticationServices
 import AppTrackingTransparency
 import CryptoKit
@@ -121,7 +122,8 @@ final class GameViewController: UIViewController {
       appleSignIn: function(){ post('appleSignIn'); },
       showInterstitial: function(){ post('showInterstitial'); },
       showRewarded: function(){ post('showRewarded'); },
-      share: function(t){ post('share',{text:String(t||'')}); }
+      share: function(t){ post('share',{text:String(t||'')}); },
+      logErr: function(m){ post('logErr',{msg:String(m||'')}); }
     };
     // reklam kimlikleri yoksa reklam düğmeleri hiç görünmesin
     if(!window.TPiOSAds){ delete window.TPAndroid.showInterstitial; delete window.TPAndroid.showRewarded; }
@@ -138,6 +140,9 @@ final class GameViewController: UIViewController {
     case "showInterstitial": showInterstitial()
     case "showRewarded": showRewarded()
     case "share": shareText(body["text"] as? String ?? "")
+    case "logErr":
+      let m = String((body["msg"] as? String ?? "").prefix(900))
+      Crashlytics.crashlytics().record(error: NSError(domain: "JS", code: 1, userInfo: [NSLocalizedDescriptionKey: "JS: " + m]))
     case "haptic":
       let ms = (body["ms"] as? NSNumber)?.doubleValue ?? 30
       let gen = UIImpactFeedbackGenerator(style: ms >= 100 ? .heavy : (ms >= 60 ? .medium : .light))

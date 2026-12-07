@@ -1,4 +1,8 @@
-plugins { id 'com.android.application' }
+plugins {
+  id 'com.android.application'
+  id 'com.google.gms.google-services'
+  id 'com.google.firebase.crashlytics'
+}
 android {
   namespace 'com.toppotada.oyun'
   compileSdk 36
@@ -6,8 +10,8 @@ android {
     applicationId 'com.toppotada.oyun'
     minSdk 24
     targetSdk 36
-    versionCode 29
-    versionName '1.0.27'
+    versionCode 30
+    versionName '1.0.28'
   }
   signingConfigs {
     // Sabit test anahtarı: deneme APK'ları birbirinin üzerine kurulabilsin ve Google girişi çalışsın.
@@ -21,7 +25,11 @@ android {
   }
   buildTypes {
     debug { signingConfig signingConfigs.test }
-    release { minifyEnabled false }
+    release {
+      minifyEnabled false
+      // Çökme raporları (Crashlytics): derlemede Firebase girişi gerekmesin
+      firebaseCrashlytics { mappingFileUploadEnabled false }
+    }
   }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
@@ -32,4 +40,7 @@ dependencies {
   implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
   implementation 'com.google.android.gms:play-services-ads:24.4.0'
   implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
+  // Çökme raporları: Firebase konsolu > Crashlytics
+  implementation platform('com.google.firebase:firebase-bom:33.7.0')
+  implementation 'com.google.firebase:firebase-crashlytics'
 }
