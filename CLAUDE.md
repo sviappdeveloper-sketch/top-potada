@@ -41,6 +41,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-16 02:35: Kullanıcı "Gönder" dedi. `macera-harita` main'e birleştirildi; apk.yml 1.0.29 (kod 31) AAB'yi Play kapalı teste (Alpha) yükleyip incelemeye gönderdi. testflight.yml elle tetiklendi: iOS 1.0.7 derleme 117 App Store Connect'e yüklendi (uyarı: Nisan 2027'den sonra iOS 27 SDK gerekecek). Üretimdeki 1.0.28 incelemesine dokunulmadı.
 - 2026-12-16 (5): Bloklayıcılar atılan topa zıplar (`defenderWatch`): top 1.6 sn içinde gelecekse bakar; yetişebilecekse en az %92, biraz yüksekse (170 px'e kadar) %60 ihtimalle zıplar. Test eklendi, 44/44, sw tp-v10.
 - 2026-12-16 (4): Kullanıcı bloklayıcıların "halay çeker gibi" aynı ve çok hızlı hareket ettiğini söyledi. `updateDefenders`: her bloklayıcının kendi faz kayması (`d.ph`) ve başlama zamanı var, hız 48–80 (boss 70–102), %45 ihtimalle yerinde durup ufak kıpırdıyor, sekme ve kol/bacak hareketi kendi zamanında. sw tp-v9, 43/43.
 - 2026-12-16 (3): `macera-harita` dalında: bloklayıcılar atana göre rakip formalı (ben atarken Macera'da şehrin renginde, maçta rakibin renginde; rakip atarken benim formam ve karakterim; `defDress`/`dressDefenders`) ve pota ile oyuncu arasında serbest dolaşıyor (hrand ile deterministik, birbirinden 40 px uzak). 20+ farklı saha: yeni zeminler tartan, beton, mavi, iskele, karo; FLOOR_POOL'da toprak az; 7 açık gökyüzü tonu (`SKIES`, her birinin silüet rengi `T.sil`); güneş yalnız bazı sahalarda (`t.sun`, yeri değişiyor). Testler 43/43, sw tp-v8. Mağazaya gönderilmedi; kullanıcı "Gönder" deyince 1.0.29 (kod 31) / iOS 1.0.7 olarak gidecek.
@@ -80,6 +81,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - 2026-11-21: Her hesabın kendi canı/BP'si, reklamla +2 can, Güzel/Harika/Efsane yazıları eklendi. iOS 1.0.3 çıktı.
 
 ## Bekleyen işler / kontrol edilecekler
+- 1.0.29 (kod 31) Play kapalı test incelemesi ve iOS 1.0.7 (derleme 117) TestFlight işlemesi: sonucu konsollardan kontrol et. Kapalı test onaylanınca üretime de 1.0.29 çıkarılabilir (kullanıcı isterse).
 - **Yeni sürüm (macera-harita):** kullanıcı test APK'sını denesin; "gönder" derse dalı main'e al (Play Alpha'ya gider; üretime ayrıca), iOS TestFlight/ASC gönderimi. 1.0.28 üretim incelemesi bitmeden üretime gönderme.
 - **Play Games kayıt:** Play Console'da Play Games Services projesi + Android kimlik bilgisi (SHA-1'ler) + Kayıtlı oyunlar açık + yayınla; Proje kimliğini (APP_ID) `gamesAppId` olarak derlemeye ver (apk.yml'e `-PgamesAppId=` ekle). O zamana kadar Play Games kapalı.
 - **iCloud:** ilk TestFlight derlemesinde ICLOUD_OK=1 olduğunu kontrol et; olmazsa developer.apple.com'da com.toppotada.oyun için iCloud'u elle aç.
