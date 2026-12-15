@@ -42,13 +42,14 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 
 ## Son işlemler (en yeni en üstte)
 - 2026-12-16: Aynı dalda (`macera-harita`) ikinci istek grubu:
-  - Oyun alanı net: arka plan resmine açık bir perde ve hafif bulanıklık (themeBg), oyuncu/pota/top çevresinde ince açık hale.
+  - Oyun alanı net: kullanıcı denedi, "ilk hali gibi silüet olsun" dedi. Artık tüm sahnelerde ilk sürümün krem gökyüzü (TIMES.ilk) ve güneşi var; şehir/mekân çizimleri themeBg'de tek renkli silüete (#966054, uzak .15, yakın .24) dönüyor, bulut yok. Gece levellerinin karartması ayrı katman (drawLevelFx), aynen duruyor. Oyuncu/pota/top çevresinde ince açık hale var.
+  - Yeni engebeli zeminler: `yol` (çatlak asfalt, çukur, silik şerit) ve `patika` (parkta çakıllı yol). Sokak/park/meydan havuzlarına eklendi.
   - Engebeli zeminler: FLOORS'a `cim`, `toprak`, `tasli` (rough:1). FLOOR_POOL mekâna göre zemini seçer. Sekme fiziği düz kaldı (online tekrar izleme bozulmasın diye yalnız görünüş).
   - Çok uzak pota: FAR_LV (7 level) pota 380–480 px ötede; CAM önce oyuncuya yakın çekim, sonra ikisini birden gösterecek şekilde uzaklaşır (dokunmak atlatır). Atış gücü PWR, puan 1,5 kat.
   - Deniz/göl kıyısı: sahil ve park mekânlı, iki potasız, uzak olmayan Macera levellerinde potanın arkası su (`theme.water` deniz/gol, SHORE, WATER_Y). Bu levellerde zemin hep çim/toprak/taşlı. Top suya düşünce batar, halka halka dalga ve damla çıkar, `splash` sesi (ses_uret.py'ye eklendi, diğer sesler değişmedi). Su ekrana sığmazsa sahne sabit hafif uzaklaşır (camShore).
   - Oyuncu ayarları (ana menü ve hesap ekranı): 9 karakter (CHARS), forma rengi, desen (düz/şerit/çizgili/iki renk), ikinci renk, numara. `store('chr')`, `store('kit')`. Macera, bilgisayar maçları ve antrenmanda görünür; online ve aynı telefonda renk sıraya göre.
   - Düzeltme: engebeli zeminde eksi modül yüzünden negatif elips yarıçapı (çizim döngüsünü durduruyordu), `pmod` ile düzeldi.
-  - Testler 37/37. sw.js tp-v6.
+  - Testler 37/37. sw.js tp-v7.
 - 2026-12-15/16: Kullanıcının büyük güncelleme isteği `macera-harita` dalında yapıldı (main'e push EDİLMEDİ; main'e push Play Alpha'ya yükler). Takımlar dalı bu dala katıldı. Yapılanlar:
   - Macera dünya haritasına döndü: 20 şehir × 5 level (CITIES), uçak geçişi, her levelde şehir silueti/zemin/pota/gün saati değişiyor (makeTheme/levelTheme). 20 levelde 3 sn'de yer değiştiren pota (`jump`), bazılarında tek topla en çok basket (`oneBall`, süre boyunca top geri gelir).
   - Lig 10 takım (LG_TEAMS, 9 hafta, son 2 düşer; başlamamış 8'lik lig 10'a çevrilir), her maçta farklı saha (matchTheme).
