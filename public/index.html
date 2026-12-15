@@ -752,8 +752,8 @@ const CAM = { z:1, tx:0, ty:0, t:-1, on:false };
 const CAM_IN = 1.1, CAM_OUT = 1.9;
 const camOn = () => MODE==='level' && !!curLevel && (!!curLevel.far || camShore());
 // kıyı levelinde su ekrana sığmıyorsa sahne biraz uzaktan gösterilir (geçiş yok, sabit)
-const camShore = () => SHORE<1e6 && SHORE+110>W && !curLevel.far;
-function camFit(){ if(camShore()){ const z=W/(SHORE+110); return { z, tx:0, ty:GROUND*(1-z) }; } const x0=Math.min(PX-150, RACK.x1-20), x1=POLE.x+90, z=Math.min(1, W/(x1-x0)); return { z, tx:-z*x0 + (W-(x1-x0)*z)/2, ty:GROUND*(1-z) }; }
+const camShore = () => SHORE<1e6 && SHORE+170>W && !curLevel.far;
+function camFit(){ if(camShore()){ const z=W/(SHORE+170); return { z, tx:0, ty:GROUND*(1-z) }; } const x0=Math.min(PX-150, RACK.x1-20), x1=POLE.x+90, z=Math.min(1, W/(x1-x0)); return { z, tx:-z*x0 + (W-(x1-x0)*z)/2, ty:GROUND*(1-z) }; }
 function camClose(){ const z=1.9, fy=GROUND-70; return { z, tx:W*.42 - z*PX, ty:fy*(1-z) }; }
 function camReset(off){ CAM.on = !off && camOn(); CAM.t = CAM.on ? (camShore() ? CAM_IN+CAM_OUT : 0) : -1; if(CAM.on) Object.assign(CAM, camClose()); else { CAM.z=1; CAM.tx=0; CAM.ty=0; } }
 const camBusy = () => CAM.on && CAM.t>=0 && CAM.t < CAM_IN+CAM_OUT;

@@ -39,6 +39,10 @@ Fun, fast basketball game with real online play.
 - Streak texts: 3 "Güzel", 4 "Harika", 5 "Efsane".
 - Android back and swipe go to the previous menu. In-game menu has sound, vibration and end-game (with "no points" warning).
 
+- Macera visuals: every level has a theme (city, venue, floor, hoop, time of day). Rough floors (grass/dirt/stones) are visual only; ball physics stays flat so online replays stay deterministic.
+- Very far hoop levels (FAR_LV) use a camera (CAM): close-up on the player, then zoom out to show both. Shore levels (`theme.water`) have water behind the hoop (SHORE); balls that land there sink and make ripples. If the water does not fit, the camera zooms out slightly and stays there.
+- Player settings: character (CHARS) and kit (color, pattern, second color, number) are stored per account (`chr`, `kit`) and shown in solo modes only.
+
 ## Decisions
 - Single HTML game shared by web, Android and iOS.
 - Keyless Play upload via Workload Identity (no key files in the repo).
