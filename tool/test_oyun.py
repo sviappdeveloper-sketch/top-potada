@@ -145,6 +145,18 @@ def main():
                 level_ac(e)
                 foto('zemin-engebeli')
             dene('Zemin çeşitleri: çim, toprak, taşlı', ev("()=>{ const s=new Set(LEVELS.map(l=>(l._th||(l._th=levelTheme(l))).floor.pat)); return s.has('cim')&&s.has('toprak')&&s.has('tasli'); }"))
+            # deniz / göl kıyısı: top fazla atılınca suya düşer, su dalgalanır
+            su = ev("()=>LEVELS.map((l,i)=>[i,(l._th||(l._th=levelTheme(l))).water]).filter(x=>x[1])")
+            dene('Deniz ve göl kıyısı levelleri var', len(su) >= 4 and {'deniz','gol'} <= {x[1] for x in su}, str(su))
+            if su:
+                level_ac(su[0][0])
+                dene('Kıyıda zemin engebeli, su sahada görünür', ev("()=>THEME.floor.rough && SHORE>POLE.x+30 && SHORE<W-40"), str(ev("()=>[SHORE,POLE.x]")))
+                ev("()=>{ const b=new Ball(SHORE+30, -230); b.vx=60; b.vy=0; court.balls.push(b); }")
+                s.wait_for_timeout(520)
+                foto('su-dusus')
+                dene('Top suya düştü, su dalgalandı', ev("()=>RIPPLES.length>0 && court.balls.some(b=>b.sink)"))
+                s.wait_for_timeout(700)
+                foto('su-dalga')
             # oyuncu ayarları: karakter ve forma
             ev("()=>{ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); clearLevelEnv(); MODE='solo'; game='menu'; goMenu(); showPlayer(); }")
             s.wait_for_timeout(500)

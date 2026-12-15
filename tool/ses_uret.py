@@ -112,6 +112,16 @@ d=.42; t=t_(d)
 f=320+260*(1-np.exp(-t/.06))+40*np.sin(2*np.pi*14*t)*np.exp(-t/.15)
 S['hop']=norm(fade(np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t/.12)+.3*np.sin(4*np.pi*np.cumsum(f)/SR)*np.exp(-t/.08)),.55)
 
+# suya düşen top: "plop" (hava kabarcığı rezonansı) + sıçrayan damlalar
+d=.75; t=t_(d)
+plop=np.sin(2*np.pi*np.cumsum(np.interp(t,[0,.04,.18],[420,760,980]))/SR)*np.exp(-t/.06)
+spl=bandpass(noise(d),1800,.8)*np.minimum(1,t/.005)*np.exp(-t/.09)*1.2
+drops=np.zeros(len(t))
+for k in range(14):
+    st=rng.uniform(.06,.5); f0=rng.uniform(900,2200); tt=np.clip(t-st,0,None)
+    drops+=np.sin(2*np.pi*np.cumsum(f0*(1+2.5*np.clip(tt,0,.03)))/SR)*np.exp(-tt/.018)*(t>=st)*rng.uniform(.15,.4)
+S['splash']=norm(room(fade(plop*.9+spl+drops),.4,.2,4500),.7)
+
 out={}
 tmp=tempfile.mkdtemp()
 for k,x in S.items():

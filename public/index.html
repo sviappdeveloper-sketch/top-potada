@@ -744,6 +744,8 @@ let PX = 190;
 const RACK = { x1:44, x2:148, y:-56 };
 const GROUND = 1010;       // tek saha
 const wallR = () => Math.max(W, POLE.x+120) - BR;   // sağ duvar (uzak potada potanın arkası)
+// kıyı: SHORE'dan sağı su (yalnız macerada deniz/göl kıyısı levelleri). Top suya düşünce halka halka dalga
+const WATER_Y = 16; let SHORE = Infinity, RIPPLES = [];
 // ---------- kamera (Macera: çok uzak pota) ----------
 // Önce oyuncuya yakın çekim, sonra oyuncu ile potayı birlikte gösterecek kadar uzaklaşma. Dokunmak geçişi atlar.
 const CAM = { z:1, tx:0, ty:0, t:-1, on:false };
@@ -876,7 +878,8 @@ const sfx = {
   swish(){ if(sesCal('swish', .85, jit(.05))){ setTimeout(()=>sesCal('cheer', .38, jit(.04)), 120); return; } noise(.28,.22,2400); setTimeout(()=>{ tone(660,.12,'sine',.12); setTimeout(()=>tone(990,.18,'sine',.12),90); },120); },
   throw(){ sesCal('throw', .45, jit(.08)) || noise(.1,.06,900); },
   turn(){ sesCal('turn', .45) || tone(520,.08,'sine',.07); },
-  hop(){ sesCal('hop', .55, jit(.05)) || tone(330, .2, 'sine', .1, 620); }
+  hop(){ sesCal('hop', .55, jit(.05)) || tone(330, .2, 'sine', .1, 620); },
+  splash(){ sesCal('splash', .7, jit(.06)) || noise(.35,.12,1400); }
 };
 
 // ---------- skeleton ----------
@@ -1184,19 +1187,35 @@ const MEKAN_AD = { sokak:'Sokak sahası', park:'Park sahası', sahil:'Sahil saha
 function makeTheme(city, venue, time, opt){
   opt=opt||{};
   if(venue==='salon') time='arena';
-  const pool=FLOOR_POOL[venue]||[venue], fk=pool[((opt.seed||1)*7+venue.length)%pool.length];
+  const pool=FLOOR_POOL[venue]||[venue]; let fk=pool[((opt.seed||1)*7+venue.length)%pool.length];
+  if(opt.water) fk=['cim','toprak','tasli','cim'][((opt.seed||1)*5+3)%4];   // deniz/göl kıyısı: çim, toprak ya da taşlı
   const T=TIMES[time]||TIMES.day, F=FLOORS[fk]||FLOORS[venue]||FLOORS.park, hb=HOOPS[venue]||HOOP_DEF;
   const hoop={ ...hb };
   if(venue==='salon' || venue==='cati' || venue==='meydan') hoop.pad=city.c;
   const floor={ ...F }; if(venue==='cati' || venue==='salon') floor.dark=mixC(city.c, F.floor, .25);
   const sky={ skyTop:T.skyTop, skyMid:T.skyMid, skyLow:T.skyLow, floor:floor.floor };
-  return { city, venue, time, T, floor, hoop, sky, snow:!!opt.snow, seed:opt.seed||1, bg:null };
+  return { city, venue, time, T, floor, hoop, sky, snow:!!opt.snow, seed:opt.seed||1, water:opt.water||null, bg:null };
 }
 function levelTheme(lv){
   const city=cityOfLevel(lv.n), k=(lv.n-1)%5;
   const night = lv.night || (city.id==='vegas' || city.id==='hongkong') && k!==1;
   const time = night ? 'night' : (k===3 || city.id==='losangeles' || city.id==='dubai' && k!==0) ? 'sunset' : 'day';
-  return makeTheme(city, city.v[k], time, { snow: lv.snow || ['harbin','reykjavik'].includes(city.id) && city.v[k]!=='salon', seed:lv.n });
+  const v=city.v[k], water = waterOf(lv, v);
+  return makeTheme(city, v, time, { snow: lv.snow || ['harbin','reykjavik'].includes(city.id) && v!=='salon', seed:lv.n, water });
+}
+// potanın gidebileceği en sağ yer (kayan, zıplayan, sıralı pota dahil)
+function lvMaxH(lv){
+  const d0=lv.dist?lv.dist[0]:0; let m=d0;
+  if(lv.seq) m=Math.max(m, ...lv.seq);
+  if(lv.jump) for(const p of JUMP_SPOTS) m=Math.max(m, Math.max(-30, Math.min(135, Math.round(d0*.4+p[0]))));
+  if(lv.hoopMove) m+=lv.hoopMove.amp;
+  return m;
+}
+// sahilde deniz, parkta göl: potanın arkası su olur (iki potalı ve çok uzak potalı levellerde olmaz)
+function waterOf(lv, v){
+  if(lv.dual || lv.far || (v!=='sahil' && v!=='park')) return null;
+  if(lvMaxH(lv) > 30) return null;
+  return v==='sahil' ? 'deniz' : 'gol';
 }
 // ligde her hafta / her rakipte başka saha
 function matchTheme(key){
@@ -1518,8 +1537,12 @@ function drawThemeScene(g){
   g.drawImage(bg, BG_X0, -BG_TOP, BG_W, BG_TOP);
   if(CAM.z<.999){ g.save(); g.translate(2*(BG_X0+BG_W),0); g.scale(-1,1); g.drawImage(bg, BG_X0, -BG_TOP, BG_W, BG_TOP); g.restore();
     g.save(); g.translate(2*BG_X0,0); g.scale(-1,1); g.drawImage(bg, BG_X0, -BG_TOP, BG_W, BG_TOP); g.restore(); }
-  // zemin
-  const F=t.floor, cx=(RIM.x1+RIM.x2)/2;
+  // zemin (kıyı varsa kıyıda biter, ötesi su)
+  const F=t.floor, cx=(RIM.x1+RIM.x2)/2, wet = t.water && SHORE<1e6;
+  if(wet){ g.save(); g.beginPath(); g.rect(-2000,-60,SHORE+2000,H+120); g.clip(); drawFloorBody(g,t,F,cx); g.restore(); drawWater(g,t); }
+  else drawFloorBody(g,t,F,cx);
+}
+function drawFloorBody(g, t, F, cx){
   g.fillStyle=F.floor; g.fillRect(-1000,0,W+2400,H);
   if(F.rough) drawRoughFloor(g, t, F);
   else if(F.pat==='parke'){ g.strokeStyle='rgba(120,70,30,.22)'; g.lineWidth=1.5; g.beginPath(); for(let y=8;y<300;y+=11){ g.moveTo(-400,y); g.lineTo(W+400,y); } g.stroke(); }
@@ -1537,6 +1560,7 @@ function drawThemeScene(g){
 }
 // engebeli zemin: tümsekli üst kenar, taşlar, çim öbekleri, toprak lekeleri (tohumla sabit)
 const roughY = (x, sd) => Math.sin(x*.031+sd)*2.6 + Math.sin(x*.083+sd*2)*1.6 + Math.sin(x*.19+sd*3)*.8;
+const pmod=(a,n)=>((a%n)+n)%n;
 function drawRoughFloor(g, t, F){
   const sd=(t.seed%17)*.7, r=srnd(t.seed*13+5), X0=-400, X1=W+1200;
   // üst kenar: zeminin üstüne taşan tümsekler
@@ -1545,20 +1569,61 @@ function drawRoughFloor(g, t, F){
   if(F.pat==='cim'){
     g.fillStyle='rgba(30,80,30,.18)'; for(let i=0;i<70;i++){ const x=X0+r()*(X1-X0), y=8+r()*260; g.beginPath(); g.ellipse(x,y,18+r()*30,4+r()*5,0,0,Math.PI*2); g.fill(); }
     g.strokeStyle='#3f7f36'; g.lineWidth=2; g.beginPath();
-    for(let x=X0;x<X1;x+=7){ const y=-2-Math.abs(roughY(x,sd)), h=5+((x*7)%9); g.moveTo(x,y+2); g.lineTo(x+((x%3)-1)*2, y-h); } g.stroke();
-    g.strokeStyle='#76bd5f'; g.lineWidth=1.5; g.beginPath(); for(let x=X0+3;x<X1;x+=11){ const y=-2-Math.abs(roughY(x,sd)); g.moveTo(x,y+2); g.lineTo(x+2, y-4-((x*3)%6)); } g.stroke();
+    for(let x=X0;x<X1;x+=7){ const y=-2-Math.abs(roughY(x,sd)), h=5+pmod(x*7,9); g.moveTo(x,y+2); g.lineTo(x+(pmod(x,3)-1)*2, y-h); } g.stroke();
+    g.strokeStyle='#76bd5f'; g.lineWidth=1.5; g.beginPath(); for(let x=X0+3;x<X1;x+=11){ const y=-2-Math.abs(roughY(x,sd)); g.moveTo(x,y+2); g.lineTo(x+2, y-4-pmod(x*3,6)); } g.stroke();
     for(let i=0;i<14;i++){ const x=X0+r()*(X1-X0); circ(g, ['#ffd43b','#ffffff','#ff8787'][i%3], x, 12+r()*60, 2.2); }
   } else if(F.pat==='toprak'){
     g.fillStyle='rgba(90,55,25,.22)'; for(let i=0;i<60;i++){ const x=X0+r()*(X1-X0), y=6+r()*260; g.beginPath(); g.ellipse(x,y,14+r()*34,3+r()*5,0,0,Math.PI*2); g.fill(); }
     for(let i=0;i<90;i++){ const x=X0+r()*(X1-X0), y=4+r()*250; circ(g, r()<.5?'#c49a6c':'#6d4a2c', x, y, 1.2+r()*2.2); }
-    for(let x=X0+40;x<X1;x+=90+((x*13)%70)){ const y=-2-Math.abs(roughY(x,sd)); g.fillStyle='#7a5434'; g.beginPath(); g.ellipse(x,y+2,9,5,0,Math.PI,0); g.fill(); }
+    for(let x=X0+40;x<X1;x+=90+pmod(x*13,70)){ const y=-2-Math.abs(roughY(x,sd)); g.fillStyle='#7a5434'; g.beginPath(); g.ellipse(x,y+2,9,5,0,Math.PI,0); g.fill(); }
   } else {   // taşlı
     for(let i=0;i<120;i++){ const x=X0+r()*(X1-X0), y=6+r()*260, w=4+r()*12, c=['#a8a196','#6f685e','#b9b2a6','#5c564e'][(r()*4)|0];
       g.fillStyle=c; g.beginPath(); g.ellipse(x,y,w,w*.6,r()*3,0,Math.PI*2); g.fill(); }
-    for(let x=X0+20;x<X1;x+=46+((x*11)%50)){ const y=-2-Math.abs(roughY(x,sd)), w=7+((x*5)%9);
+    for(let x=X0+20;x<X1;x+=46+pmod(x*11,50)){ const y=-2-Math.abs(roughY(x,sd)), w=7+pmod(x*5,9);
       g.fillStyle='#6f685e'; g.beginPath(); g.ellipse(x,y+3,w,w*.7,0,Math.PI,0); g.fill();
       g.fillStyle='rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(x-w*.3,y,w*.35,w*.2,0,0,Math.PI*2); g.fill(); }
   }
+}
+
+// deniz / göl: kıyı şevi, su, kıpırdayan dalgalar; top düşünce halka halka yayılan dalga ve damlalar
+const WATER_S = 4;   // su yüzeyinin çizildiği yükseklik (zeminin biraz altı)
+function waterCols(t){
+  const dk=t.T.dark, sea=t.water==='deniz';
+  return sea ? { top: dk?'#1f416b':'#3a9fd6', deep: dk?'#0b1a33':'#145c91', line: dk?'rgba(190,215,255,.45)':'rgba(255,255,255,.75)' }
+             : { top: dk?'#20424d':'#4a9aa3', deep: dk?'#0e2328':'#1d5a5f', line: dk?'rgba(190,230,230,.4)':'rgba(235,255,250,.7)' };
+}
+function drawWater(g, t){
+  const X=SHORE, X1=W+1600, c=waterCols(t), now=performance.now()/1000;
+  const gr=g.createLinearGradient(0,WATER_S,0,WATER_S+260); gr.addColorStop(0,c.top); gr.addColorStop(1,c.deep);
+  g.fillStyle=gr; g.fillRect(X-2, WATER_S, X1-X, H);
+  // kıyı şevi: zemin suya doğru iner
+  const bank=mixC(t.floor.floor,'#000000',.32);
+  shp(g, bank, [X-8,-2, X+2,-2, X+16,WATER_S+10, X+16,H, X-8,H]);
+  shp(g, mixC(t.floor.floor,'#000000',.15), [X-8,-2, X+2,-2, X+9,WATER_S+3, X-8,WATER_S+3]);
+  // ışıltı: derinde yavaş kayan açık çizgiler
+  g.strokeStyle=c.line; g.globalAlpha=.35; g.lineWidth=2; g.beginPath();
+  for(let i=0;i<9;i++){ const y=WATER_S+18+i*26, ph=(now*(14+i*3)+i*57)%90;
+    for(let x=X+20-ph; x<X1; x+=90){ if(x<X+18) continue; g.moveTo(x,y); g.lineTo(x+22+((i*7)%14),y); } }
+  g.stroke(); g.globalAlpha=1;
+  // halkalar ve damlalar (yüzeyde)
+  for(const r of RIPPLES){
+    for(const d of [0,.28,.56]){ const k=r.t-d; if(k<=0 || k>1.5) continue;
+      const rx=8+k*70, a=Math.max(0,1-k/1.5)*.85;
+      g.strokeStyle=c.line; g.globalAlpha=a; g.lineWidth=2.4-k; g.beginPath(); g.ellipse(r.x, WATER_S+3, rx, Math.max(1,rx*.2), 0, 0, Math.PI*2); g.stroke(); }
+    g.globalAlpha=1;
+    if(r.t<.6) for(let i=0;i<7;i++){ const ang=-Math.PI/2+(i-3)*.32, v=150+((i*37)%5)*25, tt=r.t;
+      const x=r.x+Math.cos(ang)*v*tt*.7, y=WATER_S-Math.abs(Math.sin(ang))*v*tt+700*tt*tt;
+      if(y<WATER_S+2) circ(g, c.line, x, y, 2.6-tt*2.5); }
+  }
+}
+// suyun önü: batan topun üstüne yarı saydam su ve yüzeydeki küçük dalgalar
+function drawWaterFront(g){
+  if(!THEME || !THEME.water || SHORE>1e6) return;
+  const c=waterCols(THEME), now=performance.now()/1000, X=SHORE+10, X1=W+1600;
+  if(court && court.balls.some(b=>b.sink)){ g.fillStyle=c.top; g.globalAlpha=.6; g.fillRect(X, WATER_S+1, X1-X, 60); g.globalAlpha=1; }
+  g.strokeStyle=c.line; g.lineWidth=2; g.beginPath();
+  for(let x=X; x<X1; x+=26){ const y=WATER_S+1+Math.sin(now*2.2+x*.09)*1.5; g.moveTo(x,y); g.quadraticCurveTo(x+7,y-3.5,x+14,y); }
+  g.stroke();
 }
 
 // arka plan: gökyüzü, güneş, şehir, tel örgü, zemin
@@ -1723,7 +1788,8 @@ class Court {
           segHit(b, W-POLE.x, POLE.y1, POLE.y2, 3.5, .45, v=>sfx.board(v));
         }
         if(this.defs.length && !b.clean && defendersHit(this.defs, b) && !b.blocked && b.vx<vx0b*.6){ b.blocked=true; this.floaters.push({ x:b.x, y:b.y-30, t:0, txt:'Blok!' }); }
-        if(b.y > -BR){
+        if(b.x > SHORE && b.y > WATER_Y){ this.splash(b); continue; }
+        if(b.y > -BR && b.x <= SHORE){
           b.y=-BR; if(!b.scored) this.shotMiss(b);
           if(b.vy>0){ const v=b.vy; b.vy=-b.vy*.52; if(Math.abs(b.vy)<55) b.vy=0; if(v>120) sfx.bounce(v); }
           b.vx *= Math.pow(.18, h);
@@ -1742,7 +1808,8 @@ class Court {
         }
       }
     }
-    for(const b of this.balls){ const sp=Math.hypot(b.vx,b.vy); b.rest=(b.y>=-BR-.5 && sp<12) ? b.rest+dt : 0; if(b.fade) b.alpha-=dt*2.5; }
+    for(const b of this.balls){ const sp=Math.hypot(b.vx,b.vy); b.rest=(b.y>=-BR-.5 && sp<12) ? b.rest+dt : 0; if(b.sink){ b.y+=dt*28; b.alpha-=dt*1.4; } else if(b.fade) b.alpha-=dt*2.5; }
+    if(RIPPLES.length){ for(const r of RIPPLES) r.t+=dt; RIPPLES=RIPPLES.filter(r=>r.t<2.2); }
     this.balls=this.balls.filter(b=>b.alpha>0);
     this.net=Math.max(0, this.net-dt*2.2);
     for(const f of this.floaters) f.t+=dt;
@@ -1762,6 +1829,13 @@ class Court {
         const w = this.streak===3 ? ['GÜZEL!','#2f9e44'] : this.streak===4 ? ['HARİKA!','#1c7ed6'] : ['EFSANE!','#e8590c'];
         this.floaters.push({ x:330, y:-330, t:0, txt:w[0], color:w[1], big:true });
         if(this.streak>=5) buzz([30,40,30,40,60]); } }
+  }
+  // top suya düştü: kaçan atış, top batar, su halka halka dalgalanır
+  splash(b){
+    if(!b.scored) this.shotMiss(b); b.judged=true;
+    b.fade=true; b.sink=true; b.y=WATER_Y; b.vx=0; b.vy=0;
+    RIPPLES.push({ x:b.x, t:0 }); if(RIPPLES.length>6) RIPPLES.shift();
+    if(game==='play' || game==='replay') sfx.splash();
   }
   // kaçan atış (yere değdi ya da yanlış potaya girdi): seri biter
   shotMiss(b){ if(b.judged) return; b.judged=true; this.streak=0; }
@@ -1784,7 +1858,8 @@ class Court {
       for(const rx of [RIM.x1, RIM.x2]) pointHit(b, rx, RIM.y, 2.5, .62, ()=>{});
       segHit(b, BOARD.x, BOARD.y1, BOARD.y2, 4, .55, ()=>{});
       segHit(b, POLE.x, POLE.y1, POLE.y2, 3.5, .45, ()=>{});
-      if(b.y > -BR){ b.y=-BR; if(b.vy>0){ b.vy=-b.vy*.52; if(Math.abs(b.vy)<55) b.vy=0; } b.vx *= Math.pow(.18, h); }
+      if(b.x > SHORE && b.y > WATER_Y){ b.alpha=0; continue; }
+      if(b.y > -BR && b.x <= SHORE){ b.y=-BR; if(b.vy>0){ b.vy=-b.vy*.52; if(Math.abs(b.vy)<55) b.vy=0; } b.vx *= Math.pow(.18, h); }
       if(b.x < BR){ b.x=BR; b.vx=Math.abs(b.vx)*.5; } if(b.x > wallR()){ b.x=wallR(); b.vx=-Math.abs(b.vx)*.5; }
     }
     for(const b of this.ghosts){ b.life+=dt; if(b.life>2.6) b.alpha-=dt*2; }
@@ -1849,6 +1924,7 @@ class Court {
     this.fig.drawFrontArm();
     if(this.ghosts) for(const b of this.ghosts) drawBall(g,b.x,b.y,b.a,b.color,b.alpha*.9);
     for(const b of this.balls) drawBall(g,b.x,b.y,b.a,b.color||this.color,b.alpha);
+    drawWaterFront(g);
     drawNetFront(g, this.net);
     if(dualOn() && game==='play') drawDualArrow(g);
     if(MODE==='level' && curLevel) drawLevelFx(g);
@@ -3618,10 +3694,11 @@ function applyLevelEnv(lv){
   GRAV = G*(lv.grav||1); PTS_MUL = (lv.mul||1)*(lv.far?1.5:1); PWR = lv.pow||1; BALL_TIME = lv.oneBall ? lv.oneBall + ONE_BONUS : (lv.ballTime||10); JUMP_T=0; JUMP_I=0;
   WIND = lv.storm ? 0 : (lv.wind||0); DEF_CFG = lv.defs||null; DEF_N = DEF_CFG ? DEF_CFG.length : 0; PREVIEW_OVR = lv.preview;
   setTheme(lv._th || (lv._th = levelTheme(lv)));
+  SHORE = THEME && THEME.water ? 573 + lvMaxH(lv) + 55 : Infinity; RIPPLES = [];
   WALK_X=0; DUAL_SIDE=0; DUAL_PEND=false;
   setCourtXY(lv.seq ? lv.seq[0] : lv.dist ? lv.dist[0] : 0, lv.dist ? lv.dist[1] : 0, lv.rimW||36, lv.hy||0);
 }
-function clearLevelEnv(){ PWR=1; camReset(true); DUAL_SIDE=0; DUAL_PEND=false; WALK_X=0; walkDrag=null; lvSeqIdx=-1; lvSeqWait=false; GRAV=G; PTS_MUL=1; BALL_TIME=10; WIND=0; DEF_CFG=null; SKY={ ...SKY_DEF }; setTheme(null); curLevel=null; }
+function clearLevelEnv(){ SHORE=Infinity; RIPPLES=[]; PWR=1; camReset(true); DUAL_SIDE=0; DUAL_PEND=false; WALK_X=0; walkDrag=null; lvSeqIdx=-1; lvSeqWait=false; GRAV=G; PTS_MUL=1; BALL_TIME=10; WIND=0; DEF_CFG=null; SKY={ ...SKY_DEF }; setTheme(null); curLevel=null; }
 let lvSeqIdx=-1, lvSeqWait=false;
 // 3 saniyede bir zıplayan pota: sıradaki yerler level numarasıyla karışık ama her oyunda aynı sırada
 const JUMP_SPOTS = [[0,0],[70,-35],[130,0],[30,-65],[110,-55],[-20,-15],[95,18],[50,-10]];
