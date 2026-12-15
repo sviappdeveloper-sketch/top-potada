@@ -1,0 +1,54 @@
+name: Deneme APK (yeni özellik dalları)
+# Yalnızca deneme: testleri çalıştırır, ekran görüntüleri alır, deneme APK'sını derler ve
+# "test-apk" dalına koyar. Play Store'a ya da App Store'a hiçbir şey göndermez.
+on:
+  push:
+    branches: [macera-harita]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: test-apk, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Otomatik testler ve ekran görüntüleri
+        run: |
+          set -o pipefail
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium > /dev/null
+          EKRAN_DIR=/tmp/ekran python3 tool/test_oyun.py 2>&1 | tee /tmp/test.log
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Oyun dosyalarını uygulamanın içine kopyala
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp -r public/. android/app/src/main/assets/www/
+          rm -rf android/app/src/main/assets/www/.well-known
+      - name: Deneme APK'sı derle
+        working-directory: android
+        run: |
+          set -o pipefail
+          gradle --no-daemon assembleDebug 2>&1 | tee /tmp/derleme.log
+      - name: APK ve ekran görüntülerini test-apk dalına koy
+        if: always()
+        run: |
+          mkdir -p /tmp/cikti/ekran
+          cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/cikti/TopPotada-deneme.apk 2>/dev/null || true
+          cp /tmp/ekran/*.png /tmp/cikti/ekran/ 2>/dev/null || true
+          cp /tmp/test.log /tmp/cikti/test.log 2>/dev/null || true
+          tail -c 150000 /tmp/derleme.log > /tmp/cikti/derleme.log 2>/dev/null || true
+          echo "Derleme: ${GITHUB_SHA} · ${{ job.status }}" > /tmp/cikti/SURUM.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -f --orphan test-apk
+          git rm -rf --quiet . || true
+          cp -r /tmp/cikti/. .
+          git add -A
+          git commit -m "Deneme ${GITHUB_SHA::7}"
+          git push -f origin test-apk
