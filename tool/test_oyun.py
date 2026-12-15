@@ -74,6 +74,147 @@ def main():
             dene('Tek oyuncu açıldı', False, str(e)[:120])
         dene('Oyun tuvali var', s.query_selector('canvas#c') is not None)
         s.wait_for_timeout(1500)
+        # Macera: dünya haritası, şehir levelleri, zıplayan pota, tek top, lig sahası
+        ekran = os.environ.get('EKRAN_DIR')
+        if ekran: os.makedirs(ekran, exist_ok=True)
+        def ev(kod, a=None):
+            return s.evaluate('([c,a])=>window.__tpEval(c,a)', [kod, a])
+        def foto(ad):
+            if ekran: s.screenshot(path=os.path.join(ekran, ad + '.png'))
+        s.goto(f'http://127.0.0.1:{port}/index.html?test=1')
+        s.wait_for_timeout(1500)
+        if gorunur(s, '#ovSplash'):
+            s.click('#ovSplash', force=True)
+            s.wait_for_timeout(700)
+        try:
+            ev("()=>{ showLevels(); }")
+            s.wait_for_timeout(900)
+            dene('Macera haritası açıldı', s.query_selector('#lvBody .wmap svg') is not None)
+            dene('Haritada 20 şehir var', ev("()=>document.querySelectorAll('#lvBody [data-city]').length") >= 20)
+            foto('00-harita')
+        except Exception as e:
+            dene('Macera haritası açıldı', False, str(e)[:160])
+        def level_ac(i):
+            ev("i=>{ ECO.lives=Math.max(ECO.lives,5); document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); startLevel(i); }", i)
+            s.wait_for_timeout(600)
+            ev("()=>turnGo()")
+            s.wait_for_timeout(1300)
+        try:
+            for i in [0, 7, 17, 26, 35, 42, 47, 52, 57, 62, 67, 71, 77, 83, 87, 92, 99]:
+                level_ac(i)
+                foto(f'level-{i+1:03d}')
+            dene('Levellerde tema var', ev("()=>!!THEME && !!THEME.city"))
+            # zıplayan pota: 3 saniyede yer değiştirir
+            j = ev("()=>LEVELS.findIndex(l=>l.jump)")
+            level_ac(j)
+            x0 = ev("()=>[RIM.x2, HY]")
+            s.wait_for_timeout(3600)
+            x1 = ev("()=>[RIM.x2, HY]")
+            foto('zipla')
+            dene('Zıplayan pota yer değiştirdi', x0 != x1, f'{x0} {x1}')
+            # tek top: saat kendiliğinden işler, top sayısı 1
+            k = ev("()=>LEVELS.findIndex(l=>l.oneBall)")
+            level_ac(k)
+            t0 = ev("()=>timeLeft")
+            s.wait_for_timeout(1500)
+            t1 = ev("()=>timeLeft")
+            foto('tek-top')
+            dene('Tek top levelinde süre işliyor', t1 < t0 - .8, f'{t0} {t1}')
+            dene('Tek top levelinde 1 top', ev("()=>SHOTS===1"))
+            # tek top: atılan top geri gelir
+            ev("()=>{ court.launch(260, -900); }")
+            s.wait_for_timeout(5600)
+            dene('Tek topta top oyuncuya geri döndü', ev("()=>court.holding || court.rack>0 || ['turn','bend','rise','ready'].includes(court.state)"))
+            # çok uzak pota: önce yakın çekim, sonra geniş görüntü; top potaya yetişebilir
+            f = ev("()=>LEVELS.findIndex(l=>l.far)")
+            ev("i=>{ ECO.lives=Math.max(ECO.lives,5); document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); startLevel(i); }", f)
+            s.wait_for_timeout(600)
+            ev("()=>turnGo()")
+            s.wait_for_timeout(450)
+            z0 = ev("()=>CAM.z")
+            foto('uzak-1-yakin')
+            s.wait_for_timeout(3000)
+            z1 = ev("()=>CAM.z")
+            foto('uzak-2-genis')
+            dene('Uzak potada kamera önce yakın, sonra geniş', z0 > 1.4 and z1 < .9, f'{z0} {z1}')
+            dene('Uzak pota sahanın dışında ve ulaşılabilir', ev("""()=>{ const r=releasePoint(), dx=(RIM.x1+RIM.x2)/2-r.x, dy=r.y-RIM.y, v=MAXPULL*POWER*PWR; const need=Math.sqrt(GRAV*dx*dx/(dx-dy)); return POLE.x>W && v>need*1.05; }"""))
+            # engebeli zemin (çim/toprak/taşlı)
+            e = ev("()=>LEVELS.findIndex(l=>!l.far && (l._th||(l._th=levelTheme(l))).floor.rough)")
+            dene('Engebeli zeminli level var', e >= 0)
+            if e >= 0:
+                level_ac(e)
+                foto('zemin-engebeli')
+            dene('Zemin çeşitleri: çim, toprak, taşlı', ev("()=>{ const s=new Set(LEVELS.map(l=>(l._th||(l._th=levelTheme(l))).floor.pat)); return s.has('cim')&&s.has('toprak')&&s.has('tasli'); }"))
+            # deniz / göl kıyısı: top fazla atılınca suya düşer, su dalgalanır
+            su = ev("()=>LEVELS.map((l,i)=>[i,(l._th||(l._th=levelTheme(l))).water]).filter(x=>x[1])")
+            dene('Deniz ve göl kıyısı levelleri var', len(su) >= 4 and {'deniz','gol'} <= {x[1] for x in su}, str(su))
+            if su:
+                level_ac(su[0][0])
+                dene('Kıyıda zemin engebeli, su sahada görünür', ev("()=>THEME.floor.rough && SHORE>POLE.x+30 && (SHORE+60)*CAM.z+CAM.tx < W"), str(ev("()=>[SHORE,POLE.x,CAM.z]")))
+                ev("()=>{ const b=new Ball(SHORE+30, -120); b.vx=60; b.vy=0; court.balls.push(b); }")
+                s.wait_for_timeout(750)
+                foto('su-dusus')
+                dene('Top suya düştü, su dalgalandı', ev("()=>RIPPLES.length>0 && court.balls.some(b=>b.sink)"))
+                s.wait_for_timeout(700)
+                foto('su-dalga')
+            # saha çeşitliliği: en az 20 farklı saha, az toprak, güneş yalnız bazılarında
+            cesit = ev("()=>{ const th=LEVELS.map(l=>levelTheme(l)); const k=new Set(th.map(t=>t.venue+'/'+t.floor.pat+'/'+t.T.skyTop)); return [k.size, th.filter(t=>t.floor.pat==='toprak').length, th.filter(t=>t.sun).length, th.length, new Set(th.map(t=>t.floor.pat)).size]; }")
+            dene('En az 20 farklı saha ve arka plan', cesit[0] >= 20, str(cesit))
+            dene('Toprak zemin az', cesit[1] <= cesit[3]*0.15, str(cesit))
+            dene('Güneş yalnız bazı sahalarda', 0 < cesit[2] < cesit[3]*0.7, str(cesit))
+            dene('Zemin çeşidi en az 10', cesit[4] >= 10, str(cesit))
+            # bloklayıcılar: ben atarken rakip formalı, alanda serbest dolaşır
+            d = ev("()=>LEVELS.findIndex(l=>(l.defs||[]).length>0 && !l.far)")
+            if d >= 0:
+                level_ac(d)
+                dene('Bloklayıcı rakip formalı', ev("()=>court.defs.length>0 && court.defs.every(x=>x.fig.kit && x.fig.kit.c!==myKit().c)"), str(ev("()=>[court.defs.map(x=>x.fig.kit&&x.fig.kit.c), myKit().c]")))
+                bx0 = ev("()=>court.defs.map(x=>x.x)")
+                s.wait_for_timeout(2500)
+                bx1 = ev("()=>court.defs.map(x=>x.x)")
+                s.wait_for_timeout(2500)
+                bx2 = ev("()=>court.defs.map(x=>x.x)")
+                dene('Bloklayıcı pota ile oyuncu arasında dolaşır', any(abs(a-c) > 15 for a, c in zip(bx0, bx2)) and ev("()=>court.defs.every(x=>x.x>PX+40 && x.x<RIM.x1)"), str([bx0, bx1, bx2]))
+                if len(bx0) > 1:
+                    dd = [[b-a for a, b in zip(bx0, bx1)], [c-b for b, c in zip(bx1, bx2)]]
+                    dene('Bloklayıcılar birbirinden bağımsız hareket eder', any(abs(x[0]-x[1]) > 8 for x in dd), str(dd))
+                ev("()=>{ const d=court.defs[0]; d.wait=-1; d.jt=-1; d.seen={}; const b=new Ball(PX+20, -150); b.sid=99001; b.vx=380; b.vy=-420; court.balls.push(b); }")
+                zip_ = False
+                for _ in range(16):
+                    s.wait_for_timeout(100)
+                    if ev("()=>court.defs.some(d=>d.jt>=0 || d.wait>=0)"):
+                        zip_ = True; break
+                dene('Bloklayıcı atılan topa zıplar', zip_)
+                foto('bloklayici')
+            # oyuncu ayarları: karakter ve forma
+            ev("()=>{ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); clearLevelEnv(); MODE='solo'; game='menu'; goMenu(); showPlayer(); }")
+            s.wait_for_timeout(500)
+            s.click('#plBody [data-ch="afro"]')
+            s.click('#plC1 button[data-c="#e03131"]')
+            s.click('#plBody [data-p="cizgili"]')
+            s.fill('#plNum', '23')
+            s.wait_for_timeout(300)
+            foto('oyuncu-ayarlari')
+            dene('Oyuncu ayarlarında karakter ve forma kaydedildi', ev("()=>myChar().id==='afro' && myKit().c==='#e03131' && myKit().p==='cizgili' && myKit().n==='23'"))
+            level_ac(1)
+            dene('Seçilen karakter ve forma oyunda', ev("()=>court.fig.look && court.fig.look.hair==='afro' && court.fig.kit && court.fig.kit.c==='#e03131'"))
+            foto('oyunda-forma')
+            # lig maçı: her rakipte başka saha
+            ev("()=>{ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); clearLevelEnv(); MODE='solo'; game='menu'; newCpuLeague(0,1); }")
+            dene('Lig 10 takım', ev("()=>CPU.league.teams.length===10 && CPU.league.sched.length===9"))
+            temalar = set()
+            for w in range(3):
+                ev("w=>{ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); ECO.lives=Math.max(ECO.lives,5); CPU.league.week=w; playCpuLeagueWeek(); }", w)
+                s.wait_for_timeout(700)
+                temalar.add(ev("()=>THEME ? THEME.city.id+'/'+THEME.venue : ''"))
+                ev("()=>{ if(game==='turnwait') turnGo(); }")
+                s.wait_for_timeout(900)
+                foto(f'lig-{w+1}')
+            dene('Lig maçlarında saha değişiyor', len([t for t in temalar if t]) >= 2, str(temalar))
+            # can: şampiyonluk canı 10'u geçer, reklam/dolum geçmez
+            r = ev("()=>{ ECO.lives=10; addLives(2); const a=ECO.lives; addLives(2,true); const b=ECO.lives; ECO.lives=10; return [a,b]; }")
+            dene('Can 10 da durur, şampiyonluk canı eklenir', r == [10, 12], str(r))
+        except Exception as e:
+            dene('Macera/lig testleri', False, str(e)[:200])
         tar.close()
     srv.shutdown()
     dene('Sayfada JavaScript hatası yok', not hatalar, ' | '.join(hatalar[:5]))

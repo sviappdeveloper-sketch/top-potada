@@ -77,6 +77,9 @@ jobs:
           base = t.setdefault("settings", {}).setdefault("base", {})
           base.update({"CODE_SIGN_STYLE": "Manual", "DEVELOPMENT_TEAM": os.environ["APPLE_TEAM_ID"],
                        "CODE_SIGN_IDENTITY": "Apple Distribution", "PROVISIONING_PROFILE_SPECIFIER": os.environ["PROFILE_NAME"]})
+          if os.environ.get("ICLOUD_OK") == "1":   # iCloud bulut kaydı (tool/ios_signing.py yetkiyi açtıysa)
+              ent = t.setdefault("entitlements", {}).setdefault("properties", {})
+              ent["com.apple.developer.ubiquity-kvstore-identifier"] = "$(TeamIdentifierPrefix)$(CFBundleIdentifier)"
           yaml.safe_dump(d, open(p, "w"), allow_unicode=True, sort_keys=False)
           print("İmza ayarları TopPotada hedefine yazıldı")
           PY

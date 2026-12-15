@@ -103,6 +103,31 @@ else:
           "UYARI: Apple ile Giriş yetkisi API ile açılamadı. developer.apple.com → Identifiers → "
           "com.toppotada.oyun → 'Sign In with Apple' kutusunu işaretleyip kaydet, sonra derlemeyi yeniden başlat.")
 
+# 2b) iCloud yetkisi (bulut kaydı: oyuncunun ilerlemesi iCloud'da saklanır). Açılabilirse ICLOUD_OK=1 yazılır ve
+#     derleme iCloud anahtar-değer deposu yetkisini ekler; açılamazsa oyun iCloud'suz derlenir (yalnız uyarı).
+icloud_ok = False
+try:
+    caps = call("GET", f"/bundleIds/{bundle['id']}/bundleIdCapabilities")["data"]
+    icloud_ok = any(c["attributes"].get("capabilityType") == "ICLOUD" for c in caps)
+    if not icloud_ok:
+        body = {"type": "bundleIdCapabilities",
+                "attributes": {"capabilityType": "ICLOUD",
+                               "settings": [{"key": "ICLOUD_VERSION", "options": [{"key": "XCODE_6"}]}]},
+                "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bundle["id"]}}}}
+        try:
+            call("POST", "/bundleIdCapabilities", {"data": body})
+            icloud_ok = True
+        except urllib.error.HTTPError as e:
+            icloud_ok = e.code == 409
+except urllib.error.HTTPError:
+    icloud_ok = False
+print("iCloud yetkisi açık." if icloud_ok else
+      "UYARI: iCloud yetkisi açılamadı; bu derlemede iCloud kaydı olmayacak. developer.apple.com → Identifiers → "
+      "com.toppotada.oyun → 'iCloud' kutusunu işaretleyip kaydet.")
+if icloud_ok:
+    with open(os.environ.get("GITHUB_ENV", "/dev/null"), "a") as f:
+        f.write("ICLOUD_OK=1\n")
+
 # 3) App Store Connect uygulama kaydı (API ile açılamaz; yoksa yükleme başarısız olur)
 apps = call("GET", f"/apps?filter[bundleId]={BUNDLE}")["data"]
 if apps:

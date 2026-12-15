@@ -45,6 +45,15 @@ import com.google.android.ump.UserMessagingPlatform;
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
+import com.google.android.gms.games.GamesSignInClient;
+import com.google.android.gms.games.PlayGames;
+import com.google.android.gms.games.PlayGamesSdk;
+import com.google.android.gms.games.SnapshotsClient;
+import com.google.android.gms.games.snapshot.Snapshot;
+import com.google.android.gms.games.snapshot.SnapshotMetadataChange;
+
+import java.nio.charset.StandardCharsets;
+
 import org.json.JSONObject;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -165,6 +174,60 @@ public class MainActivity extends Activity {
     ad.show(this, item -> earned[0] = true);
   }
 
+  // ---- Google Play Games: kayıtlı oyunlar (bulut kaydı) ----
+  // games_app_id boşsa (Play Console'da Play Games projesi henüz yoksa) Play Games hiç çağrılmaz.
+  private boolean pgsReady;
+  private boolean pgsConfigured() {
+    try { return getString(R.string.games_app_id).trim().length() > 0; } catch (Throwable t) { return false; }
+  }
+  private boolean pgsStart() {
+    if (!pgsConfigured()) return false;
+    if (!pgsReady) { try { PlayGamesSdk.initialize(this); pgsReady = true; } catch (Throwable t) { return false; } }
+    return true;
+  }
+  private void cloudJs(String op, String name, boolean ok, String data) {
+    final String js = "window.__tpCloud&&window.__tpCloud(" + JSONObject.quote(op) + "," + JSONObject.quote(name == null ? "" : name) + "," + ok + "," + JSONObject.quote(data == null ? "" : data) + ")";
+    main.post(() -> web.evaluateJavascript(js, null));
+  }
+  private void pgsCheck(boolean ui) {
+    if (!pgsStart()) { cloudJs("state", "", false, ""); return; }
+    try {
+      GamesSignInClient c = PlayGames.getGamesSignInClient(this);
+      (ui ? c.signIn() : c.isAuthenticated()).addOnCompleteListener(t ->
+          cloudJs("state", "", t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated(), ""));
+    } catch (Throwable t) { cloudJs("state", "", false, ""); }
+  }
+  private void pgsLoad(final String name) {
+    if (!pgsStart()) { cloudJs("load", name, false, ""); return; }
+    try {
+      final SnapshotsClient sc = PlayGames.getSnapshotsClient(this);
+      sc.open(name, true, SnapshotsClient.RESOLUTION_POLICY_MOST_RECENTLY_MODIFIED).addOnCompleteListener(t -> {
+        try {
+          if (!t.isSuccessful() || t.getResult() == null || t.getResult().isConflict()) { cloudJs("load", name, false, ""); return; }
+          Snapshot snap = t.getResult().getData();
+          byte[] b = snap.getSnapshotContents().readFully();
+          sc.discardAndClose(snap);
+          cloudJs("load", name, true, b == null ? "" : new String(b, StandardCharsets.UTF_8));
+        } catch (Throwable e) { cloudJs("load", name, false, ""); }
+      });
+    } catch (Throwable e) { cloudJs("load", name, false, ""); }
+  }
+  private void pgsSave(final String name, final String data) {
+    if (!pgsStart()) { cloudJs("save", name, false, ""); return; }
+    try {
+      final SnapshotsClient sc = PlayGames.getSnapshotsClient(this);
+      sc.open(name, true, SnapshotsClient.RESOLUTION_POLICY_MOST_RECENTLY_MODIFIED).addOnCompleteListener(t -> {
+        try {
+          if (!t.isSuccessful() || t.getResult() == null || t.getResult().isConflict()) { cloudJs("save", name, false, ""); return; }
+          Snapshot snap = t.getResult().getData();
+          snap.getSnapshotContents().writeBytes(data.getBytes(StandardCharsets.UTF_8));
+          SnapshotMetadataChange ch = new SnapshotMetadataChange.Builder().setDescription("Top Potada kaydı").build();
+          sc.commitAndClose(snap, ch).addOnCompleteListener(c -> cloudJs("save", name, c.isSuccessful(), ""));
+        } catch (Throwable e) { cloudJs("save", name, false, ""); }
+      });
+    } catch (Throwable e) { cloudJs("save", name, false, ""); }
+  }
+
   private void toJs(boolean ok, String val) {
     final String js = "window.__tpGoogle&&window.__tpGoogle(" + ok + "," + JSONObject.quote(val == null ? "" : val) + ")";
     main.post(() -> web.evaluateJavascript(js, null));
@@ -203,6 +266,13 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void showRewarded() { main.post(MainActivity.this::showRewarded); }
     // Odayı paylaş: telefonun paylaşım menüsü (WhatsApp, SMS, e-posta...)
     @JavascriptInterface public void share(final String text) { main.post(() -> shareText(text)); }
+    // Play Games kayıtlı oyunlar: oyun, ilerlemeyi oyuncunun Play Games hesabına yedekler
+    @JavascriptInterface public boolean cloudOn() { return pgsReady && pgsConfigured(); }
+    @JavascriptInterface public boolean cloudReady() { return pgsConfigured(); }
+    @JavascriptInterface public void cloudCheck() { main.post(() -> pgsCheck(false)); }
+    @JavascriptInterface public void cloudSignIn() { main.post(() -> pgsCheck(true)); }
+    @JavascriptInterface public void cloudLoad(final String name) { main.post(() -> pgsLoad(name)); }
+    @JavascriptInterface public void cloudSave(final String name, final String data) { main.post(() -> pgsSave(name, data)); }
     // Oyundaki JavaScript hataları: Firebase Crashlytics'e (çökme olmayan hata olarak) gider
     @JavascriptInterface public void logErr(String msg) {
       try { FirebaseCrashlytics.getInstance().recordException(new RuntimeException("JS: " + (msg == null ? "" : msg))); } catch (Throwable ignored) {}

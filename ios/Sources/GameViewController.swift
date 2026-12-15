@@ -123,7 +123,13 @@ final class GameViewController: UIViewController {
       showInterstitial: function(){ post('showInterstitial'); },
       showRewarded: function(){ post('showRewarded'); },
       share: function(t){ post('share',{text:String(t||'')}); },
-      logErr: function(m){ post('logErr',{msg:String(m||'')}); }
+      logErr: function(m){ post('logErr',{msg:String(m||'')}); },
+      // iCloud bulut kaydı (Android'deki Play Games kayıtlı oyunlarla aynı adlar)
+      cloudReady: function(){ return true; },
+      cloudCheck: function(){ post('cloudCheck'); },
+      cloudSignIn: function(){ post('cloudCheck'); },
+      cloudLoad: function(n){ post('cloudLoad',{name:String(n||'')}); },
+      cloudSave: function(n,d){ post('cloudSave',{name:String(n||''),data:String(d||'')}); }
     };
     // reklam kimlikleri yoksa reklam düğmeleri hiç görünmesin
     if(!window.TPiOSAds){ delete window.TPAndroid.showInterstitial; delete window.TPAndroid.showRewarded; }
@@ -140,6 +146,9 @@ final class GameViewController: UIViewController {
     case "showInterstitial": showInterstitial()
     case "showRewarded": showRewarded()
     case "share": shareText(body["text"] as? String ?? "")
+    case "cloudCheck": icloudState(false)
+    case "cloudLoad": icloudLoad(body["name"] as? String ?? "")
+    case "cloudSave": icloudSave(body["name"] as? String ?? "", body["data"] as? String ?? "")
     case "logErr":
       let m = String((body["msg"] as? String ?? "").prefix(900))
       Crashlytics.crashlytics().record(error: NSError(domain: "JS", code: 1, userInfo: [NSLocalizedDescriptionKey: "JS: " + m]))
@@ -167,6 +176,36 @@ final class GameViewController: UIViewController {
   private func js(_ code: String) {
     DispatchQueue.main.async { self.web.evaluateJavaScript(code, completionHandler: nil) }
   }
+  // ---------------- iCloud bulut kaydı (NSUbiquitousKeyValueStore) ----------------
+  // Oyuncunun ilerlemesi iCloud hesabında saklanır; uygulama silinip kurulunca geri yüklenir.
+  // iCloud yetkisi (entitlement) imzada yoksa yalnızca bu cihazda kalır, oyun yine çalışır.
+  private var kvsObserver: NSObjectProtocol?
+  private func cloud(_ op: String, _ name: String, _ ok: Bool, _ data: String) {
+    js("window.__tpCloud&&window.__tpCloud(\(Self.quote(op)),\(Self.quote(name)),\(ok),\(Self.quote(data)))")
+  }
+  private var icloudOn: Bool { FileManager.default.ubiquityIdentityToken != nil }
+  private func icloudState(_ changed: Bool) {
+    if kvsObserver == nil {
+      kvsObserver = NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+                                                           object: NSUbiquitousKeyValueStore.default, queue: .main) { [weak self] _ in
+        self?.icloudState(true)
+      }
+    }
+    if icloudOn { NSUbiquitousKeyValueStore.default.synchronize() }
+    cloud("state", "", icloudOn, changed ? "yenile" : "")
+  }
+  private func icloudLoad(_ name: String) {
+    let kv = NSUbiquitousKeyValueStore.default
+    kv.synchronize()
+    cloud("load", name, icloudOn, kv.string(forKey: name) ?? "")
+  }
+  private func icloudSave(_ name: String, _ data: String) {
+    guard icloudOn, !name.isEmpty else { cloud("save", name, false, ""); return }
+    let kv = NSUbiquitousKeyValueStore.default
+    kv.set(data, forKey: name)
+    cloud("save", name, kv.synchronize(), "")
+  }
+
   private static func quote(_ s: String) -> String {
     guard let d = try? JSONSerialization.data(withJSONObject: s, options: .fragmentsAllowed),
           let q = String(data: d, encoding: .utf8) else { return "\"\"" }

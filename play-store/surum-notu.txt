@@ -1,2 +1,7 @@
-• Uygulamanın kararlılığı arttı: olası hatalar artık otomatik bildiriliyor ve hızla düzeltiliyor.
-• Küçük iyileştirmeler.
+• Macera artık dünya haritasında: 20 şehir, her levelde başka saha, pota ve manzara.
+• Yeni leveller: 3 saniyede yer değiştiren pota ve tek topla en çok basket.
+• Bilgisayar ligi 10 takım; her maçta başka saha.
+• Yeni, daha gerçekçi sesler.
+• Macera: 3 yıldız +10, 2 yıldız +5 basketpuan.
+• Şampiyonluk canları 10'un üstüne eklenir.
+• İlerleme Play Games hesabına kaydedilir.

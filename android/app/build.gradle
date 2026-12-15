@@ -3,6 +3,8 @@ plugins {
   id 'com.google.gms.google-services'
   id 'com.google.firebase.crashlytics'
 }
+// Play Games proje kimliği (APP_ID). gradle.properties ya da -PgamesAppId=... ile de verilebilir.
+def GAMES_APP_ID = (project.findProperty('gamesAppId') ?: '').toString().trim()
 android {
   namespace 'com.toppotada.oyun'
   compileSdk 36
@@ -10,8 +12,11 @@ android {
     applicationId 'com.toppotada.oyun'
     minSdk 24
     targetSdk 36
-    versionCode 30
-    versionName '1.0.28'
+    versionCode 31
+    versionName '1.0.29'
+    // Google Play Games kayıtlı oyunlar: Play Console > Play Games Services > Yapılandırma'daki
+    // "Proje kimliği" (yalnız rakamlar). Boşken Play Games hiç kullanılmaz, oyun eskisi gibi çalışır.
+    resValue 'string', 'games_app_id', GAMES_APP_ID
   }
   signingConfigs {
     // Sabit test anahtarı: deneme APK'ları birbirinin üzerine kurulabilsin ve Google girişi çalışsın.
@@ -40,6 +45,8 @@ dependencies {
   implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
   implementation 'com.google.android.gms:play-services-ads:24.4.0'
   implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
+  // Google Play Games (v2): kayıtlı oyunlar ile bulut kaydı
+  implementation 'com.google.android.gms:play-services-games-v2:20.1.2'
   // Çökme raporları: Firebase konsolu > Crashlytics
   implementation platform('com.google.firebase:firebase-bom:33.7.0')
   implementation 'com.google.firebase:firebase-crashlytics'
