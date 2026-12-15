@@ -177,6 +177,13 @@ def main():
                 if len(bx0) > 1:
                     dd = [[b-a for a, b in zip(bx0, bx1)], [c-b for b, c in zip(bx1, bx2)]]
                     dene('Bloklayıcılar birbirinden bağımsız hareket eder', any(abs(x[0]-x[1]) > 8 for x in dd), str(dd))
+                ev("()=>{ const d=court.defs[0]; d.wait=-1; d.jt=-1; d.seen={}; const b=new Ball(PX+20, -150); b.sid=99001; b.vx=380; b.vy=-420; court.balls.push(b); }")
+                zip_ = False
+                for _ in range(16):
+                    s.wait_for_timeout(100)
+                    if ev("()=>court.defs.some(d=>d.jt>=0 || d.wait>=0)"):
+                        zip_ = True; break
+                dene('Bloklayıcı atılan topa zıplar', zip_)
                 foto('bloklayici')
             # oyuncu ayarları: karakter ve forma
             ev("()=>{ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); clearLevelEnv(); MODE='solo'; game='menu'; goMenu(); showPlayer(); }")

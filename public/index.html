@@ -1744,13 +1744,15 @@ function defenderWatch(d, balls){
   if(d.jt>=0 || d.wait>=0) return;
   for(const b of balls){
     if(b.fade || !b.sid || b.clean || d.seen[b.sid] || b.vx<=40 || b.x >= d.x-6) continue;
+    const t=(d.x-b.x)/b.vx; if(t>1.6) continue;                 // top henüz uzakta: sonra yeniden bakar
     d.seen[b.sid]=true;
-    const t=(d.x-b.x)/b.vx; if(t>2.2) continue;
     const yc = b.y + b.vy*t + .5*GRAV*t*t;                    // topun savunmacı hizasındaki yüksekliği
     const top = -(DEF_REACH + d.jumpH + DEF_EXT + BR);         // zıplayınca uzanabileceği en yüksek nokta
-    if(yc < top - 45 || yc > -20) continue;                    // çok yüksekten geçiyor ya da yere düşüyor: boşuna zıplama
+    if(yc > -20) continue;                                      // yere düşüyor: boşuna zıplama
     const r1=hrand(b.sid*7 + 3, d.i+11), r2=hrand(b.sid*13 + 5, d.i+29);
-    if(r1 > d.react) continue;                                  // bu topa tepki veremedi
+    // yetişebileceğini düşünürse neredeyse hep zıplar; biraz yüksekse de çoğu zaman şansını dener
+    const ok = yc >= top - 45 ? Math.max(d.react, .92) : yc >= top - 170 ? .6 : 0;
+    if(r1 > ok) continue;
     d.wait = Math.max(0, t - d.jumpDur*.5 + (r2-.5)*.16);       // tepe noktası topla buluşsun (± küçük hata)
     return;
   }
