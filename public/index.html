@@ -962,6 +962,25 @@ function myKit(){ let k=null; try{ k=JSON.parse(store('kit')||'null'); }catch(e)
   if(!KIT_COLORS.includes(k.c)) k.c=KIT_DEF.c; if(!KIT_COLORS.includes(k.c2)) k.c2=KIT_DEF.c2; if(!KIT_PATS.some(p=>p[0]===k.p)) k.p='duz';
   k.n = /^\d{1,2}$/.test(String(k.n)) ? String(k.n) : ''; return k; }
 function myLook(){ const c=myChar(); return { skin:c.skin, hair:c.hair, hairC:c.hairC, shoe:c.shoe }; }
+const lookOf = c => ({ skin:c.skin, hair:c.hair, hairC:c.hairC, shoe:c.shoe });
+// rakiplerin görünüşü adlarından gelir (her maçta aynı kişi aynı görünür)
+function charByName(nm, k){ let h=k||0; for(const ch of String(nm||'')) h=(Math.imul(h,31)+ch.charCodeAt(0))|0; const list=CHARS.filter(c=>c.id!=='golge'); return list[Math.abs(h)%list.length]; }
+// Bloklayan oyuncular atan kişinin rakibidir: ben atıyorsam rakip formalı, rakip atıyorsa benim formamla.
+function defDress(shooterMe){
+  if(MODE==='level'){ const c = THEME ? THEME.city.c : '#c92a2a'; return { team:'ev', kit:{ c, c2:'#f8f9fa', p:'serit', n:'' }, nm:(THEME?THEME.city.id:'ev') }; }
+  if(!shooterMe && MODE!=='local' && MODE!=='online') return { team:'ben', kit:myKit(), look:myLook() };
+  const opp = players.find((p,i)=>i!==turnIdx), c = opp ? opp.color : DEF_JERSEY;
+  const nm = (MODE==='match' && curMatch) ? (curMatch.oppName||curMatch.opp||'rakip') : 'rakip'+(opp?opp.i:0);
+  return { team:'rakip', kit:{ c, c2: c==='#f8f9fa' ? '#212529' : '#f8f9fa', p:'duz', n:'' }, nm };
+}
+function dressDefenders(defs, shooterMe){
+  const d0=defDress(shooterMe);
+  defs.forEach((d,i)=>{
+    const look = d0.look || lookOf(charByName(d0.nm, i*7+1));
+    d.fig.look = look; d.fig.kit = { ...d0.kit, n: String((i*17+7)%40+4) };
+    if(d.boss) d.fig.kit = { ...d0.kit, p:'iki', c2:'#ffd43b', n:'1' };
+  });
+}
 
 class Figure {
   constructor(x){ this.x=x; this.facing=1; this.pose={...POSES.hold}; this.from=this.pose; this.to=this.pose; this.t=1; this.dur=1; this.breath=RNG()*6; }
@@ -1120,6 +1139,18 @@ function drawCart(g, n, color){
 // =====================================================================
 const hexRgb = h => { h=h.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); const n=parseInt(h,16); return [n>>16&255, n>>8&255, n&255]; };
 const mixC = (a,b,k) => { const x=hexRgb(a), y=hexRgb(b); return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join(''); };
+// açık gökyüzü tonları (hepsi ilk sürümdeki gibi açık; silüet rengi gökyüzüne uyar)
+const SKIES = [
+  { skyTop:'#fbefdc', skyMid:'#f9e2c6', skyLow:'#f4c9a0', sil:'#966054' },   // krem (ilk sürüm)
+  { skyTop:'#eef5fb', skyMid:'#e1edf6', skyLow:'#c8dcec', sil:'#536a85' },   // açık mavi
+  { skyTop:'#fcf0f1', skyMid:'#f7e0e4', skyLow:'#efc4ca', sil:'#8a5664' },   // açık pembe
+  { skyTop:'#f3f0f9', skyMid:'#e7e1f3', skyLow:'#d0c7e7', sil:'#675b8a' },   // açık lila
+  { skyTop:'#f2f7ef', skyMid:'#e5eee0', skyLow:'#cfe0c5', sil:'#5b7352' },   // açık yeşil
+  { skyTop:'#fdf7e6', skyMid:'#f9ecca', skyLow:'#f1d89c', sil:'#8a6833' },   // altın
+  { skyTop:'#f4f4f2', skyMid:'#e9e9e5', skyLow:'#d6d5cf', sil:'#615f5a' },   // bulutlu gri
+];
+function skyOf(city, seed){ const ci=Math.max(0, CITIES.indexOf(city)), s=SKIES[(ci*3+seed*2)%SKIES.length];
+  return { ...TIMES.ilk, skyTop:s.skyTop, skyMid:s.skyMid, skyLow:s.skyLow, haze:s.skyMid, sil:s.sil }; }
 // gün saatleri: gökyüzü, uzak yapıların rengi (pus), pencere ışığı
 const TIMES = {
   day:    { skyTop:'#9fd3f0', skyMid:'#cdeaf5', skyLow:'#f3ead2', haze:'#cfe3ee', far:.55, win:'#eaf6ff', sun:'#fff1b8', glow:'rgba(255,240,180,.6)' },
@@ -1144,10 +1175,16 @@ const FLOORS = {
   tasli: { floor:'#8f877b', dark:'#7d7569', line:'#f8f4ee', pat:'tasli', rough:1 },
   yol:   { floor:'#5f646b', dark:'#53585f', line:'#f1f3f5', pat:'yol', rough:1 },      // eski, çatlak asfalt yol
   patika:{ floor:'#c4a57c', dark:'#b29268', line:'#fff7ea', pat:'patika', rough:1 },  // parkta çakıllı patika
+  tartan:{ floor:'#c8553d', dark:'#b2442f', line:'#ffffff', pat:'tartan' },   // kırmızı kauçuk saha
+  beton: { floor:'#a9abae', dark:'#999b9f', line:'#ffffff', pat:'beton' },    // beton, derz çizgileri
+  mavi:  { floor:'#3c8a68', dark:'#2f6db0', line:'#ffffff', pat:'' },         // yeşil saha, mavi boya alanı
+  iskele:{ floor:'#b07d4f', dark:'#9a6a40', line:'#fff3e0', pat:'iskele' },   // tahta iskele
+  karo:  { floor:'#d8cbb8', dark:'#c4b49b', line:'#ffffff', pat:'karo' },     // karo taş döşeme
 };
 // mekâna göre olası zeminler (levelden levele değişir)
-const FLOOR_POOL = { sokak:['yol','toprak','tasli','yol'], park:['cim','patika','toprak','cim'], sahil:['sahil','sahil','tasli'], cati:['cati'],
-  salon:['salon'], meydan:['meydan','tasli','yol','patika'], buz:['buz','tasli'] };
+const FLOOR_POOL = { sokak:['yol','beton','sokak','tasli','tartan'], park:['cim','patika','park','tartan','toprak'], sahil:['sahil','iskele','tasli','cim'],
+  cati:['cati','mavi','tartan','beton'], salon:['salon','mavi'], meydan:['meydan','karo','tasli','yol','patika'], buz:['buz','tasli','beton'] };
+const WATER_FLOORS = ['cim','tasli','patika','cim','tasli','toprak'];   // deniz/göl kıyısı
 // pota görünümleri (mekâna göre; renkler şehre göre)
 const HOOPS = {
   sokak: { pole:'duz',   poleC:'#5b636b', board:'metal', boardC:'#d9dde2', edge:'#3d454d', net:'zincir', rim:'#e8590c', pad:'#3d454d' },
@@ -1194,13 +1231,14 @@ function makeTheme(city, venue, time, opt){
   opt=opt||{};
   if(venue==='salon') time='arena';
   const pool=FLOOR_POOL[venue]||[venue]; let fk=pool[((opt.seed||1)*7+venue.length)%pool.length];
-  if(opt.water) fk=['cim','toprak','tasli','patika','cim'][((opt.seed||1)*5+3)%5];   // deniz/göl kıyısı: çim, toprak ya da taşlı
-  const T=TIMES.ilk, F=FLOORS[fk]||FLOORS[venue]||FLOORS.park, hb=HOOPS[venue]||HOOP_DEF;
+  if(opt.water) fk=WATER_FLOORS[((opt.seed||1)*5+3)%WATER_FLOORS.length];   // deniz/göl kıyısı: çim, toprak ya da taşlı
+  const T=skyOf(city, opt.seed||1), F=FLOORS[fk]||FLOORS[venue]||FLOORS.park, hb=HOOPS[venue]||HOOP_DEF;
   const hoop={ ...hb };
   if(venue==='salon' || venue==='cati' || venue==='meydan') hoop.pad=city.c;
   const floor={ ...F }; if(venue==='cati' || venue==='salon') floor.dark=mixC(city.c, F.floor, .25);
   const sky={ skyTop:T.skyTop, skyMid:T.skyMid, skyLow:T.skyLow, floor:floor.floor };
-  return { city, venue, time, T, floor, hoop, sky, snow:!!opt.snow, seed:opt.seed||1, water:opt.water||null, bg:null };
+  const sd=opt.seed||1, sun=((sd*7+city.lat*3|0)>>>0)%5<2;
+  return { city, venue, time, T, floor, hoop, sky, snow:!!opt.snow, seed:sd, water:opt.water||null, sun, sunX: 140+((sd*97)%420), sunY: -300-((sd*53)%160), bg:null };
 }
 function levelTheme(lv){
   const city=cityOfLevel(lv.n), k=(lv.n-1)%5;
@@ -1496,8 +1534,8 @@ function drawVenue(g, t){
 }
 // gökyüzü süsleri (önbelleğe): güneş/ay, yıldızlar, kuzey ışıkları
 function drawSkyDeco(g, t){   // ilk sürümdeki güneş (karanlık, yağmurlu, fırtınalı levelde yok)
-  if(MODE==='level' && curLevel && (curLevel.night || curLevel.rain || curLevel.storm)) return;
-  const sx=250, sy=-330, hg=g.createRadialGradient(sx,sy,10,sx,sy,170);
+  if(!t.sun || MODE==='level' && curLevel && (curLevel.night || curLevel.rain || curLevel.storm)) return;
+  const sx=t.sunX||250, sy=t.sunY||-330, hg=g.createRadialGradient(sx,sy,10,sx,sy,170);
   hg.addColorStop(0,'rgba(255,214,150,.75)'); hg.addColorStop(1,'rgba(255,214,150,0)');
   g.fillStyle=hg; g.beginPath(); g.arc(sx,sy,170,0,Math.PI*2); g.fill(); circ(g, '#f9b872', sx, sy, 62);
 }
@@ -1516,7 +1554,7 @@ function themeBg(t, k){
   // İlk sürümdeki gibi manzara silüet olur: şekiller kalır, renkler gökyüzünün tonunda tek renge döner.
   // Uzak plan daha açık, yakın plan biraz daha koyu; oyun alanı (oyuncu, pota, top) öne çıkar.
   const tint=(c,a)=>{ const x=c.getContext('2d'); x.save(); x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-atop';
-    x.globalAlpha=a; x.fillStyle='#966054'; x.fillRect(0,0,c.width,c.height); x.restore(); };   // ilk sürümün silüet rengi
+    x.globalAlpha=a; x.fillStyle=t.T.sil||'#966054'; x.fillRect(0,0,c.width,c.height); x.restore(); };   // ilk sürümün silüet rengi
   tint(far,1); tint(near, t.venue==='salon' ? .8 : 1);   // salonda tribün sıraları hafifçe seçilsin
   g.save(); g.setTransform(1,0,0,1,0,0); g.globalAlpha=.15; g.drawImage(far,0,0); g.globalAlpha=t.venue==='salon' ? .16 : .24; g.drawImage(near,0,0); g.restore();
   t.bg={ k, cv }; return cv;
@@ -1547,6 +1585,13 @@ function drawFloorBody(g, t, F, cx){
   else if(F.pat==='asfalt'){ g.fillStyle='rgba(255,255,255,.08)'; for(let i=0;i<90;i++) g.fillRect((i*137)%(W+200)-100, 4+(i*53)%280, 3, 2); }
   else if(F.pat==='kum'){ g.fillStyle='rgba(150,100,50,.12)'; for(let i=0;i<120;i++) g.fillRect((i*89)%(W+200)-100, 3+(i*41)%280, 2, 2); }
   else if(F.pat==='tas'){ g.strokeStyle='rgba(90,70,50,.18)'; g.lineWidth=1.2; g.beginPath(); for(let y=12;y<300;y+=24){ g.moveTo(-400,y); g.lineTo(W+400,y); for(let x=((y/24)%2)*30-400;x<W+400;x+=60){ g.moveTo(x,y); g.lineTo(x,y+24); } } g.stroke(); }
+  else if(F.pat==='tartan'){ g.fillStyle='rgba(255,255,255,.07)'; for(let i=0;i<260;i++) g.fillRect((i*97)%(W+800)-400, 3+(i*61)%280, 2, 2); g.fillStyle='rgba(90,20,10,.10)'; for(let i=0;i<200;i++) g.fillRect((i*71)%(W+800)-400, 5+(i*37)%280, 2, 2); }
+  else if(F.pat==='beton'){ g.strokeStyle='rgba(70,72,76,.28)'; g.lineWidth=1.5; g.beginPath(); for(let x=-400;x<W+800;x+=120){ g.moveTo(x,0); g.lineTo(x-30,300); } for(let y=70;y<300;y+=90){ g.moveTo(-400,y); g.lineTo(W+800,y); } g.stroke();
+    g.fillStyle='rgba(60,60,60,.08)'; for(let i=0;i<14;i++){ g.beginPath(); g.ellipse((i*151)%(W+600)-300, 30+(i*47)%220, 20+(i*13)%30, 6+(i*7)%8, 0, 0, Math.PI*2); g.fill(); } }
+  else if(F.pat==='iskele'){ g.strokeStyle='rgba(70,40,20,.45)'; g.lineWidth=2; g.beginPath(); for(let x=-400;x<W+800;x+=26){ g.moveTo(x,0); g.lineTo(x-18,300); } g.stroke();
+    g.fillStyle='rgba(60,35,18,.55)'; for(let x=-400;x<W+800;x+=26) for(let y=10;y<300;y+=70){ g.fillRect(x+6-y*.06,y,2.5,2.5); } g.fillStyle='rgba(255,230,200,.10)'; for(let x=-392;x<W+800;x+=52) g.fillRect(x,0,6,300); }
+  else if(F.pat==='karo'){ g.fillStyle='rgba(120,95,70,.13)'; for(let y=0;y<300;y+=30) for(let x=-420+((y/30)%2)*30;x<W+800;x+=60) g.fillRect(x,y,30,30);
+    g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=1; g.beginPath(); for(let y=0;y<300;y+=30){ g.moveTo(-420,y); g.lineTo(W+800,y); } g.stroke(); }
   else if(F.pat==='buz'){ g.strokeStyle='rgba(255,255,255,.5)'; g.lineWidth=1.5; g.beginPath(); for(let i=0;i<12;i++){ const x=(i*113)%(W+200)-100; g.moveTo(x,6+i*9); g.lineTo(x+60,14+i*9); } g.stroke(); }
   if(F.rough){   // engebeli zeminde boyalı alan yok: tebeşir çizgisi
     g.fillStyle='rgba(255,255,255,.55)'; g.fillRect(cx-152,2,3,22); if(dualOn()){ const e=W-(cx-150); g.fillRect(e-2,2,3,22); }
@@ -1713,14 +1758,26 @@ function defenderWatch(d, balls){
 function updateDefenders(defs, dt, balls){
   for(const d of defs){
     d.t += dt;
-    if(d.move){ d.x = d.baseX + Math.sin(d.t*d.sp)*d.move; d.fig.x = d.x; }
+    // pota ile atan oyuncu arasında serbest dolaşır (zıplamaya hazırlanırken ve havadayken durur).
+    // Hedefler belirlenimci "rastgele": online tekrar izlemede iki tarafta aynı.
+    d.moving=false;
+    if(d.jt<0 && d.wait<0){
+      const lo=PX+72, hi=Math.max(lo+40, Math.min(RIM.x1-28, PX+420));
+      if(d.tx==null || Math.abs(d.tx-d.x)<2 || d.t>d.tnext){ d.k=(d.k||0)+1;
+        d.tx = lo + hrand(d.i*31+d.k*7, 97+d.k)*(hi-lo); d.tnext = d.t + 1.1 + hrand(d.k*5+d.i, 211)*1.9;
+        d.spd = (d.boss?125:85) + hrand(d.i+d.k*3, 57)*55 + (d.move||0); }
+      const step=Math.min(Math.abs(d.tx-d.x), d.spd*dt); if(step>.01){ d.x += Math.sign(d.tx-d.x)*step; d.moving=true; }
+      d.x=Math.max(lo, Math.min(hi, d.x));
+    }
+    d.fig.x = d.x;
     if(balls) defenderWatch(d, balls);
     if(d.wait>=0){ d.wait-=dt; if(d.wait<0){ d.wait=-1; d.jt=0; } }
     let air=false;
     if(d.jt>=0){ d.jt+=dt; if(d.jt>=d.jumpDur){ d.jt=-1; d.jy=0; } else { air=true; d.jy=Math.sin(Math.PI*d.jt/d.jumpDur)*d.jumpH; } }
     else { const u=d.t % d.period; d.jy = u<.3 ? Math.sin(Math.PI*u/.3)*9 : 0; }   // beklerken küçük sekmeler
     d.fig.breath += dt;
-    d.fig.pose = { ...POSES.guard, lift:d.jy, up:POSES.guard.up + (air ? .12 : Math.sin(d.t*3)*.08), thigh: air ? .08 : POSES.guard.thigh, shin: air ? -.06 : POSES.guard.shin };
+    const st = d.moving && !air ? Math.sin(d.t*13)*.22 : 0;   // yürürken bacaklar oynar
+    d.fig.pose = { ...POSES.guard, lift:d.jy, up:POSES.guard.up + (air ? .12 : Math.sin(d.t*3)*.08), thigh: air ? .08 : POSES.guard.thigh+st, shin: air ? -.06 : POSES.guard.shin-st*.6 };
     const j=d.fig.joints(), back=solve({...d.fig.pose, up:d.fig.pose.up-.12, fore:d.fig.pose.fore-.1}, d.x+3, -1);
     d.segs=[ [j.foot,j.knee,6],[j.knee,j.hip,7],[j.hip,j.neck,9],[j.sh,j.elbow,4.5],[j.elbow,j.hand,4.5],[back.sh,back.elbow,4.5],[back.elbow,back.hand,4.5] ];
     if(air){   // havadayken eller yukarı uzanır: topa vurabildiği alan büyür (görünmez "parmak ucu" kapsülü)
@@ -1732,6 +1789,9 @@ function updateDefenders(defs, dt, balls){
     d.ext = air ? d.segs.slice(7) : null;
     d.head=j.head;
   }
+  if(defs.length>1){ const o=[...defs].sort((a,b)=>a.x-b.x);
+    for(let i=1;i<o.length;i++){ const a=o[i-1], b=o[i], gap=b.x-a.x; if(gap<40){ const push=(40-gap)/2;
+      if(a.jt<0 && a.wait<0) a.x-=push; if(b.jt<0 && b.wait<0) b.x+=push; a.fig.x=a.x; b.fig.x=b.x; } } }
 }
 function defendersHit(defs, b){
   const vx0=b.vx, vy0=b.vy;
@@ -1751,12 +1811,13 @@ class Court {
     // sıradaki oyuncu sensen: seçtiğin karakter ve forma (online/aynı telefonda forma rengi oyuncu rengidir)
     if(mine){ const k=myKit(); this.fig.look=myLook(); this.fig.kit = (MODE==='online' || MODE==='local') ? { ...k, c:color, c2: k.c2===color ? '#f8f9fa' : k.c2 } : k; }
     this.net=0; this.floaters=[]; this.idle=0; this.aim=null; this.lastLaunch=0; this.timeUp=false; this.pending=null;
-    this.defs = DEF_CFG ? makeDefendersCfg(DEF_CFG) : makeDefenders(DEF_N); this.shotN=0; this.extra=0; this.noExtra=false;
+    this.defs = DEF_CFG ? makeDefendersCfg(DEF_CFG) : makeDefenders(DEF_N); this.mine=mine; dressDefenders(this.defs, mine); this.shotN=0; this.extra=0; this.noExtra=false;
+    if(!mine && botTurn() && curMatch){ this.fig.look=lookOf(charByName(curMatch.oppName||curMatch.opp||'bot')); this.fig.kit={ c:color, c2: color==='#f8f9fa'?'#212529':'#f8f9fa', p:'serit', n:'' }; }
   }
   get left(){ return this.rack + (this.holding?1:0); }
   // oyun başında: savunmacılar tohumla yeniden kurulur, adım sayacı sıfırlanır
   syncStart(seed){
-    RNG = seeded(String(seed||'')); this.defs = DEF_CFG ? makeDefendersCfg(DEF_CFG) : makeDefenders(DEF_N); RNG = Math.random; this.shotN=0;
+    RNG = seeded(String(seed||'')); this.defs = DEF_CFG ? makeDefendersCfg(DEF_CFG) : makeDefenders(DEF_N); RNG = Math.random; dressDefenders(this.defs, this.mine!==false); this.shotN=0;
     this.simTick=0; this.acc=0; SHOTLOG=[]; SEED=String(seed||'');
   }
   canShoot(){ return game==='play' && !this.timeUp && this.state==='ready' && this.holding && !lvSeqWait; }

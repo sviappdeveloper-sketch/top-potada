@@ -157,6 +157,22 @@ def main():
                 dene('Top suya düştü, su dalgalandı', ev("()=>RIPPLES.length>0 && court.balls.some(b=>b.sink)"))
                 s.wait_for_timeout(700)
                 foto('su-dalga')
+            # saha çeşitliliği: en az 20 farklı saha, az toprak, güneş yalnız bazılarında
+            cesit = ev("()=>{ const th=LEVELS.map(l=>levelTheme(l)); const k=new Set(th.map(t=>t.venue+'/'+t.floor.pat+'/'+t.T.skyTop)); return [k.size, th.filter(t=>t.floor.pat==='toprak').length, th.filter(t=>t.sun).length, th.length, new Set(th.map(t=>t.floor.pat)).size]; }")
+            dene('En az 20 farklı saha ve arka plan', cesit[0] >= 20, str(cesit))
+            dene('Toprak zemin az', cesit[1] <= cesit[3]*0.15, str(cesit))
+            dene('Güneş yalnız bazı sahalarda', 0 < cesit[2] < cesit[3]*0.7, str(cesit))
+            dene('Zemin çeşidi en az 10', cesit[4] >= 10, str(cesit))
+            # bloklayıcılar: ben atarken rakip formalı, alanda serbest dolaşır
+            d = ev("()=>LEVELS.findIndex(l=>(l.defs||[]).length>0 && !l.far)")
+            if d >= 0:
+                level_ac(d)
+                dene('Bloklayıcı rakip formalı', ev("()=>court.defs.length>0 && court.defs.every(x=>x.fig.kit && x.fig.kit.c!==myKit().c)"), str(ev("()=>[court.defs.map(x=>x.fig.kit&&x.fig.kit.c), myKit().c]")))
+                bx0 = ev("()=>court.defs.map(x=>x.x)")
+                s.wait_for_timeout(2500)
+                bx1 = ev("()=>court.defs.map(x=>x.x)")
+                dene('Bloklayıcı pota ile oyuncu arasında dolaşır', any(abs(a-b) > 15 for a, b in zip(bx0, bx1)) and ev("()=>court.defs.every(x=>x.x>PX+40 && x.x<RIM.x1)"), str([bx0, bx1]))
+                foto('bloklayici')
             # oyuncu ayarları: karakter ve forma
             ev("()=>{ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); clearLevelEnv(); MODE='solo'; game='menu'; goMenu(); showPlayer(); }")
             s.wait_for_timeout(500)
