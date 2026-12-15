@@ -171,7 +171,12 @@ def main():
                 bx0 = ev("()=>court.defs.map(x=>x.x)")
                 s.wait_for_timeout(2500)
                 bx1 = ev("()=>court.defs.map(x=>x.x)")
-                dene('Bloklayıcı pota ile oyuncu arasında dolaşır', any(abs(a-b) > 15 for a, b in zip(bx0, bx1)) and ev("()=>court.defs.every(x=>x.x>PX+40 && x.x<RIM.x1)"), str([bx0, bx1]))
+                s.wait_for_timeout(2500)
+                bx2 = ev("()=>court.defs.map(x=>x.x)")
+                dene('Bloklayıcı pota ile oyuncu arasında dolaşır', any(abs(a-c) > 15 for a, c in zip(bx0, bx2)) and ev("()=>court.defs.every(x=>x.x>PX+40 && x.x<RIM.x1)"), str([bx0, bx1, bx2]))
+                if len(bx0) > 1:
+                    dd = [[b-a for a, b in zip(bx0, bx1)], [c-b for b, c in zip(bx1, bx2)]]
+                    dene('Bloklayıcılar birbirinden bağımsız hareket eder', any(abs(x[0]-x[1]) > 8 for x in dd), str(dd))
                 foto('bloklayici')
             # oyuncu ayarları: karakter ve forma
             ev("()=>{ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); clearLevelEnv(); MODE='solo'; game='menu'; goMenu(); showPlayer(); }")

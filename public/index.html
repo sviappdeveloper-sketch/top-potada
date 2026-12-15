@@ -1756,16 +1756,23 @@ function defenderWatch(d, balls){
   }
 }
 function updateDefenders(defs, dt, balls){
-  for(const d of defs){
+  for(let di=0; di<defs.length; di++){ const d=defs[di];
+    if(d.i==null) d.i=di;
+    if(d.ph==null){ d.ph = hrand(d.i*13+5, 71)*6.283; d.tnext = .3 + hrand(d.i*7+3, 19)*1.6; d.tx = d.x; }   // her biri kendi zamanında başlar
     d.t += dt;
     // pota ile atan oyuncu arasında serbest dolaşır (zıplamaya hazırlanırken ve havadayken durur).
     // Hedefler belirlenimci "rastgele": online tekrar izlemede iki tarafta aynı.
     d.moving=false;
     if(d.jt<0 && d.wait<0){
       const lo=PX+72, hi=Math.max(lo+40, Math.min(RIM.x1-28, PX+420));
-      if(d.tx==null || Math.abs(d.tx-d.x)<2 || d.t>d.tnext){ d.k=(d.k||0)+1;
-        d.tx = lo + hrand(d.i*31+d.k*7, 97+d.k)*(hi-lo); d.tnext = d.t + 1.1 + hrand(d.k*5+d.i, 211)*1.9;
-        d.spd = (d.boss?125:85) + hrand(d.i+d.k*3, 57)*55 + (d.move||0); }
+      if(d.t>d.tnext){ d.k=(d.k||0)+1;
+        const r=hrand(d.i*31+d.k*7, 97+d.k);
+        if(hrand(d.i*17+d.k*11, 43) < .45){   // bazen yerinde durur, ufak kıpırdar
+          d.tx = d.x + (r-.5)*24; d.spd = 14 + r*10; d.tnext = d.t + 1.4 + hrand(d.k*5+d.i, 211)*2.2;
+        } else {
+          d.tx = lo + r*(hi-lo); d.spd = (d.boss?70:48) + hrand(d.i+d.k*3, 57)*32 + (d.move||0)*.5;
+          d.tnext = d.t + Math.min(4, Math.abs(d.tx-d.x)/d.spd) + .4 + hrand(d.k*9+d.i, 223)*1.6;
+        } }
       const step=Math.min(Math.abs(d.tx-d.x), d.spd*dt); if(step>.01){ d.x += Math.sign(d.tx-d.x)*step; d.moving=true; }
       d.x=Math.max(lo, Math.min(hi, d.x));
     }
@@ -1774,10 +1781,10 @@ function updateDefenders(defs, dt, balls){
     if(d.wait>=0){ d.wait-=dt; if(d.wait<0){ d.wait=-1; d.jt=0; } }
     let air=false;
     if(d.jt>=0){ d.jt+=dt; if(d.jt>=d.jumpDur){ d.jt=-1; d.jy=0; } else { air=true; d.jy=Math.sin(Math.PI*d.jt/d.jumpDur)*d.jumpH; } }
-    else { const u=d.t % d.period; d.jy = u<.3 ? Math.sin(Math.PI*u/.3)*9 : 0; }   // beklerken küçük sekmeler
+    else { const u=(d.t + d.ph) % (d.period*1.6); d.jy = u<.3 ? Math.sin(Math.PI*u/.3)*6 : 0; }   // beklerken ara sıra küçük sekme (her biri kendi zamanında)
     d.fig.breath += dt;
-    const st = d.moving && !air ? Math.sin(d.t*13)*.22 : 0;   // yürürken bacaklar oynar
-    d.fig.pose = { ...POSES.guard, lift:d.jy, up:POSES.guard.up + (air ? .12 : Math.sin(d.t*3)*.08), thigh: air ? .08 : POSES.guard.thigh+st, shin: air ? -.06 : POSES.guard.shin-st*.6 };
+    const st = d.moving && !air ? Math.sin(d.t*(4+(d.spd||40)*.09) + d.ph)*Math.min(.22, .06+(d.spd||40)*.002) : 0;   // yürürken bacaklar oynar, hızına göre
+    d.fig.pose = { ...POSES.guard, lift:d.jy, up:POSES.guard.up + (air ? .12 : Math.sin(d.t*(2.2+(d.i%3)*.5) + d.ph)*.08), thigh: air ? .08 : POSES.guard.thigh+st, shin: air ? -.06 : POSES.guard.shin-st*.6 };
     const j=d.fig.joints(), back=solve({...d.fig.pose, up:d.fig.pose.up-.12, fore:d.fig.pose.fore-.1}, d.x+3, -1);
     d.segs=[ [j.foot,j.knee,6],[j.knee,j.hip,7],[j.hip,j.neck,9],[j.sh,j.elbow,4.5],[j.elbow,j.hand,4.5],[back.sh,back.elbow,4.5],[back.elbow,back.hand,4.5] ];
     if(air){   // havadayken eller yukarı uzanır: topa vurabildiği alan büyür (görünmez "parmak ucu" kapsülü)
