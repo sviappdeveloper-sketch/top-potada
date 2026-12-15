@@ -7,7 +7,7 @@ You are the **implementer** for this repository (Gemini in Google Antigravity, G
 - The owner does not write code. Your PR is reviewed by Claude before it is merged.
 
 ## What this app is
-A basketball shooting game with single player, 100-level adventure, online rooms, tournaments, leagues, rankings and statistics. Web game wrapped in Android and iOS WebViews. Live on the App Store; Play closed testing.
+A basketball shooting game with single player, 100-level world-map adventure (20 cities), online rooms, tournaments, leagues, rankings and statistics. Web game wrapped in Android and iOS WebViews. Live on the App Store; Play closed testing.
 
 ## Stack and layout
 - `public/index.html` — the whole game (single large HTML/JS file, ~320 KB). Edit surgically.

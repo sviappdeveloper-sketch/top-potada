@@ -15,7 +15,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - **Bu dosyayı güncel tut:** Her oturumun sonunda yaptığın işi tarihiyle "Son işlemler" bölümünün en üstüne ekle, "Bekleyen işler" bölümünü güncelle, sonra commit'leyip push'la.
 
 ## Uygulama durumu
-- Basketbol oyunu, Android'de WebView olarak çalışıyor. Sürümler: Android **1.0.28** (kod 30), iOS **1.0.6** (1.0.5 incelemeye gönderilmişti).
+- Basketbol oyunu, Android'de WebView olarak çalışıyor. Sürümler: Android **1.0.28** (kod 30, üretim incelemesinde), iOS **1.0.6**. Hazırlanan yeni sürüm `macera-harita` dalında: Android **1.0.29** (kod 31), iOS **1.0.7** (mağazalara gönderilmedi).
 - **Otomatik testler (2026-12-07):** `tool/test_oyun.py` (Playwright): açılış, ana menü, menüdeki her bölüm (Kurallar, Online, Turnuva, Lig, Sıralama, İstatistik), tek oyunculu maçın açılması; sayfada JS hatası olursa kalır. `apk.yml` derlemeden önce çalıştırır; kalırsa APK/AAB üretilmez, kayıt `derleme-hatasi` dalına düşer. Yeni bölüm eklenince teste ekle.
 - **Play'e otomatik yükleme (2026-12-07):** `apk.yml` (yalnız main, imzalı AAB varsa) AAB'yi Play **kapalı test (Alpha)** kanalına yükler ve incelemeye gönderir (`tool/play_yukle.py`). Anahtar dosyası YOK: Google Cloud **top-potada** projesinde Workload Identity havuzu `github` / OIDC sağlayıcı `github` (koşul `assertion.repository=='sviappdeveloper-sketch/top-potada'`), hizmet hesabı `play-yukleme@top-potada.iam.gserviceaccount.com` (yalnız bu depoya impersonation). Play Console'da bu hesap yalnız Top Potada için 'Uygulamaları test kanallarına yayınlama' izinli. Açık API'ler: androidpublisher, iamcredentials, sts. Sürüm notu `play-store/surum-notu.txt` (her sürümde güncelle). Yani **versionCode artır + main'e push = Play'e gider.** (Eskiden hafiz-kardesim deposundaki `play-yukle.yml` kullanılıyordu; artık gerek yok.)
 - **Firebase Crashlytics (2026-12-07, Android 1.0.28 / iOS 1.0.6):** Firebase projesi top-potada. Android: `android/app/google-services.json` elle yazıldı (App ID 1:746866370670:android:dcfd70da61e4157cd21e7f, api_key = firebase-config.js'teki tarayıcı anahtarı, Firebase Installations ile denendi 200; oauth_client boş). Eklentiler google-services 4.4.2, crashlytics 3.0.2, firebase-bom 33.7.0; release'de `mappingFileUploadEnabled false`. iOS: `ios/Resources/GoogleService-Info.plist` elle (App ID 1:746866370670:ios:6cbea291f0c1974dd21e7f), project.yml'de SPM firebase-ios-sdk ≥11.6.0 FirebaseCrashlytics + Release'de dSYM betiği, AppDelegate `FirebaseApp.configure()`, PrivacyInfo'ya CrashData. Oyundaki JS hataları (index.html başındaki küçük betik, `error`/`unhandledrejection`) `TPAndroid.logErr` → Android `recordException`, iOS köprüsü `logErr` → `Crashlytics.record(error:)`. Raporlar: Firebase konsolu > Crashlytics. **ASC App Privacy'ye 'Crash Data' (bağlı değil, izleme yok) eklenmeli** (yapılmadıysa).
@@ -23,7 +23,8 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Güncellemeler hem App Store'a hem Google Play'e gidiyor.
 - AdMob reklamları ve Google ile giriş var. Yönetici hesabıyla giriş yapılınca reklam çıkmıyor. TestFlight'ta dış test grubu var.
 - GitHub Actions iş akışları: `apk.yml`, `ios.yml`, `testflight.yml`, `asc-gonder.yml`, `pages.yml`.
-- Dallar: main, apk, asc-gonder, dis-test, geri-tusu-reklam-yonetici, hesap-ayri-kayit, ios-surumu, oda-sirali-oyun, test-cift-pota, testflight.
+- `test-apk.yml` (2026-12-15): `macera-harita` dalına push → testler + ekran görüntüleri + debug APK → `test-apk` dalına (TopPotada-deneme.apk, ekran/, test.log). Mağazaya hiçbir şey göndermez.
+- Dallar: main, macera-harita (yeni sürüm, main'e alınmadı), test-apk (deneme APK çıktısı), takimlar (macera-harita'ya katıldı), apk, asc-gonder, dis-test, geri-tusu-reklam-yonetici, hesap-ayri-kayit, ios-surumu, oda-sirali-oyun, test-cift-pota, testflight.
 
 ## Kullanıcının önemli istekleri (kalıcı)
 - Macera modu 100 level olmalı ve zorluk giderek artmalı.
@@ -40,6 +41,13 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-15/16: Kullanıcının büyük güncelleme isteği `macera-harita` dalında yapıldı (main'e push EDİLMEDİ; main'e push Play Alpha'ya yükler). Takımlar dalı bu dala katıldı. Yapılanlar:
+  - Macera dünya haritasına döndü: 20 şehir × 5 level (CITIES), uçak geçişi, her levelde şehir silueti/zemin/pota/gün saati değişiyor (makeTheme/levelTheme). 20 levelde 3 sn'de yer değiştiren pota (`jump`), bazılarında tek topla en çok basket (`oneBall`, süre boyunca top geri gelir).
+  - Lig 10 takım (LG_TEAMS, 9 hafta, son 2 düşer; başlamamış 8'lik lig 10'a çevrilir), her maçta farklı saha (matchTheme).
+  - Can dolumu 10'da durur; şampiyonluk canları 10'u aşabilir (addLives(n,true), üst sınır 99). Macerada 3★ +10 BP, 2★ +5, 1★ 0.
+  - Sesler: `tool/ses_uret.py` ile üretilen örnek sesler `public/sesler.js` (base64 mp3), yoksa eski sentez sesler. sw.js tp-v4.
+  - Bulut kayıt: Android Play Games Saved Games (`games_app_id` boşsa kapalı; `-PgamesAppId=` ile verilir), iOS iCloud KVS (testflight.yml/ios_signing.py ICLOUD yeteneğini açar). Çıkışta önce buluta yaz, sonra cihazdaki kaydı sil. Android allowBackup=false.
+  - Test kancası `?test=1` → `window.__tpEval`. test_oyun.py 28/28 geçti.
 - 2026-12-15: Kullanıcı "üretim kabul edildi, yayınla" dedi. Play Console'dan (Seyfullah'ın hesabıyla): üretim kanalına 178 ülke/bölge (tümü) eklendi, kitaplıktaki 30 (1.0.28) AAB ile üretim sürümü oluşturuldu (sürüm notu surum-notu.txt ile aynı), Yayın özeti'nden 3 değişiklik incelemeye gönderildi. Önce API ile denendi (`play-uretim` dalı, `tool/play_uretim.py`): hizmet hesabı üretime commit edemedi (403); o dal artık gereksiz, silinebilir.
 - 2026-12-07: Gemini işçi düzeni kuruldu: `AGENTS.md`, `GEMINI.md`, `docs/ARCHITECTURE.md` eklendi. Claude mimar; işler `gemini-task` etiketli issue olarak (İngilizce) açılır, Gemini/Jules `gemini/` ile başlayan dalda PR açar, Claude inceler, kullanıcı birleştirir. Mimari değişince `docs/ARCHITECTURE.md` de güncellenir.
 - 2026-12-07 14:50: Gizlilik beyanları kontrol edildi: App Store'da 'Crash Data' ve Play Veri güvenliği'nde 'Kilitlenme günlükleri' zaten vardı; değişiklik gerekmedi.
@@ -60,8 +68,11 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - 2026-11-21: Her hesabın kendi canı/BP'si, reklamla +2 can, Güzel/Harika/Efsane yazıları eklendi. iOS 1.0.3 çıktı.
 
 ## Bekleyen işler / kontrol edilecekler
+- **Yeni sürüm (macera-harita):** kullanıcı test APK'sını denesin; "gönder" derse dalı main'e al (Play Alpha'ya gider; üretime ayrıca), iOS TestFlight/ASC gönderimi. 1.0.28 üretim incelemesi bitmeden üretime gönderme.
+- **Play Games kayıt:** Play Console'da Play Games Services projesi + Android kimlik bilgisi (SHA-1'ler) + Kayıtlı oyunlar açık + yayınla; Proje kimliğini (APP_ID) `gamesAppId` olarak derlemeye ver (apk.yml'e `-PgamesAppId=` ekle). O zamana kadar Play Games kapalı.
+- **iCloud:** ilk TestFlight derlemesinde ICLOUD_OK=1 olduğunu kontrol et; olmazsa developer.apple.com'da com.toppotada.oyun için iCloud'u elle aç.
 - Play üretim incelemesi (15 Aralık'ta gönderildi, genelde 7 güne kadar): Yayın özeti'nden sonucu kontrol et. Yayına girince AdMob'u Play'deki uygulamaya bağla (play-store/README.md adım 8).
 - iOS 1.0.5 incelemede (1 Aralık'ta gönderildi); sonucu App Store Connect'ten kontrol et. `app-store/metadata.json` içindeki whatsNew'i şu metinle güncelleyip main'e push'lamak asc-gonder'i tetikler: "• Online oda artık 5 kişilik; “Odayı paylaş” ile davet gönder. • Tekrar oyunda herkes yine aynı oyunda, sırayla oynuyor. • Rakip oyundan ayrılırsa ya da bağlantısı 20 saniyeden uzun koparsa oyunu sen kazanırsın; kalabalık odada kopan oyuncu atılır. • Online oyunda bazı telefonlardaki kasma giderildi." Açıklamadaki "4 kişiye kadar online oda" → 5.
-- **Takımlar:** `takimlar` dalındaki `firestore.rules`'u Firebase konsolunda (top-potada → Firestore → Kurallar) önce Kurallar Deneme Alanı ile test et, sonra yayınla; ardından dalı main'e al, sürümü artır (Android 1.0.28, iOS 1.0.6), APK ve TestFlight derle.
+- **Takımlar:** `takimlar` dalındaki `firestore.rules`'u Firebase konsolunda (top-potada → Firestore → Kurallar) önce Kurallar Deneme Alanı ile test et, sonra yayınla; dal artık macera-harita'ya katıldı.
 - Davet linkinin uygulamayı açması (Android App Links + iOS Universal Links, sviapp.com'a doğrulama dosyaları) — kullanıcı istedi, takımlardan sonra yapılacak.
 - Android 1.0.26'nın Play'e, iOS güncellemesinin App Store'a gönderilme durumunu konsollardan kontrol et.
