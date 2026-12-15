@@ -41,6 +41,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-16 (3): `macera-harita` dalında: bloklayıcılar atana göre rakip formalı (ben atarken Macera'da şehrin renginde, maçta rakibin renginde; rakip atarken benim formam ve karakterim; `defDress`/`dressDefenders`) ve pota ile oyuncu arasında serbest dolaşıyor (hrand ile deterministik, birbirinden 40 px uzak). 20+ farklı saha: yeni zeminler tartan, beton, mavi, iskele, karo; FLOOR_POOL'da toprak az; 7 açık gökyüzü tonu (`SKIES`, her birinin silüet rengi `T.sil`); güneş yalnız bazı sahalarda (`t.sun`, yeri değişiyor). Testler 43/43, sw tp-v8. Mağazaya gönderilmedi; kullanıcı "Gönder" deyince 1.0.29 (kod 31) / iOS 1.0.7 olarak gidecek.
 - 2026-12-16: Aynı dalda (`macera-harita`) ikinci istek grubu:
   - Oyun alanı net: kullanıcı denedi, "ilk hali gibi silüet olsun" dedi. Artık tüm sahnelerde ilk sürümün krem gökyüzü (TIMES.ilk) ve güneşi var; şehir/mekân çizimleri themeBg'de tek renkli silüete (#966054, uzak .15, yakın .24) dönüyor, bulut yok. Gece levellerinin karartması ayrı katman (drawLevelFx), aynen duruyor. Oyuncu/pota/top çevresinde ince açık hale var.
   - Yeni engebeli zeminler: `yol` (çatlak asfalt, çukur, silik şerit) ve `patika` (parkta çakıllı yol). Sokak/park/meydan havuzlarına eklendi.
