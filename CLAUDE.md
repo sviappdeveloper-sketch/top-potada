@@ -41,6 +41,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-16 (5): Bloklayıcılar atılan topa zıplar (`defenderWatch`): top 1.6 sn içinde gelecekse bakar; yetişebilecekse en az %92, biraz yüksekse (170 px'e kadar) %60 ihtimalle zıplar. Test eklendi, 44/44, sw tp-v10.
 - 2026-12-16 (4): Kullanıcı bloklayıcıların "halay çeker gibi" aynı ve çok hızlı hareket ettiğini söyledi. `updateDefenders`: her bloklayıcının kendi faz kayması (`d.ph`) ve başlama zamanı var, hız 48–80 (boss 70–102), %45 ihtimalle yerinde durup ufak kıpırdıyor, sekme ve kol/bacak hareketi kendi zamanında. sw tp-v9, 43/43.
 - 2026-12-16 (3): `macera-harita` dalında: bloklayıcılar atana göre rakip formalı (ben atarken Macera'da şehrin renginde, maçta rakibin renginde; rakip atarken benim formam ve karakterim; `defDress`/`dressDefenders`) ve pota ile oyuncu arasında serbest dolaşıyor (hrand ile deterministik, birbirinden 40 px uzak). 20+ farklı saha: yeni zeminler tartan, beton, mavi, iskele, karo; FLOOR_POOL'da toprak az; 7 açık gökyüzü tonu (`SKIES`, her birinin silüet rengi `T.sil`); güneş yalnız bazı sahalarda (`t.sun`, yeri değişiyor). Testler 43/43, sw tp-v8. Mağazaya gönderilmedi; kullanıcı "Gönder" deyince 1.0.29 (kod 31) / iOS 1.0.7 olarak gidecek.
 - 2026-12-16: Aynı dalda (`macera-harita`) ikinci istek grubu:
