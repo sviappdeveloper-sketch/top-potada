@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns1="http://schemas.android.com/tools">
+    <color name="bg">#F8ECDC</color>
+    <string name="ad_interstitial" translatable="false">ca-app-pub-5425620592844224/1953079523</string>
+    <string name="ad_rewarded" translatable="false">ca-app-pub-5425620592844224/5667742068</string>
+    <string name="admob_app_id" translatable="false">ca-app-pub-5425620592844224~3878524389</string>
+    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">00000000000000000000000000000000</string>
+    <string name="games_app_id" translatable="false"/>
+    <string name="gcm_defaultSenderId" translatable="false">746866370670</string>
+    <string name="google_api_key" translatable="false">AIzaSyCOtFBeHByIHxfS524tth_d3fp_ylShZnY</string>
+    <string name="google_app_id" translatable="false">1:746866370670:android:dcfd70da61e4157cd21e7f</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyCOtFBeHByIHxfS524tth_d3fp_ylShZnY</string>
+    <string name="google_storage_bucket" translatable="false">top-potada.firebasestorage.app</string>
+    <string name="project_id" translatable="false">top-potada</string>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/bg</item>
+    <item name="android:statusBarColor">@color/bg</item>
+    <item name="android:navigationBarColor">@color/bg</item>
+    <item name="android:windowLightStatusBar">true</item>
+  </style>
+</resources>

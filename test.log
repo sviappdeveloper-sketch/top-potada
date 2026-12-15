@@ -1,0 +1,46 @@
+✓ Açılış ekranı ya da menü görünüyor
+✓ Ana menü açıldı
+✓ Menü düğmesi var: mSolo
+✓ Menü düğmesi var: mMulti
+✓ Menü düğmesi var: mTours
+✓ Menü düğmesi var: mLeague
+✓ Menü düğmesi var: mStand
+✓ Menü düğmesi var: mStats
+✓ Menü düğmesi var: mRules
+✓ mRules → #ovRules açıldı
+✓ mMulti → #ovMulti açıldı
+✓ mTours → #ovTours açıldı
+✓ mLeague → #ovLeague açıldı
+✓ mStand → #ovStand açıldı
+✓ mStats → #ovStats açıldı
+✓ Tek oyuncu açıldı
+✓ Oyun tuvali var
+✓ Macera haritası açıldı
+✓ Haritada 20 şehir var
+✓ Levellerde tema var
+✓ Zıplayan pota yer değiştirdi
+✓ Tek top levelinde süre işliyor
+✓ Tek top levelinde 1 top
+✓ Tek topta top oyuncuya geri döndü
+✓ Uzak potada kamera önce yakın, sonra geniş
+✓ Uzak pota sahanın dışında ve ulaşılabilir
+✓ Engebeli zeminli level var
+✓ Zemin çeşitleri: çim, toprak, taşlı
+✓ Deniz ve göl kıyısı levelleri var
+✓ Kıyıda zemin engebeli, su sahada görünür
+✓ Top suya düştü, su dalgalandı
+✓ En az 20 farklı saha ve arka plan
+✓ Toprak zemin az
+✓ Güneş yalnız bazı sahalarda
+✓ Zemin çeşidi en az 10
+✓ Bloklayıcı rakip formalı
+✓ Bloklayıcı pota ile oyuncu arasında dolaşır
+✓ Bloklayıcı atılan topa zıplar
+✓ Oyuncu ayarlarında karakter ve forma kaydedildi
+✓ Seçilen karakter ve forma oyunda
+✓ Lig 10 takım
+✓ Lig maçlarında saha değişiyor
+✓ Can 10 da durur, şampiyonluk canı eklenir
+✓ Sayfada JavaScript hatası yok
+
+44/44 test geçti.
