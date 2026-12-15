@@ -5366,6 +5366,7 @@ $('mTeams').onclick=()=>{ audio(); showTeams(); };
 onCloud(()=>{ teamSync(); if(visible('ovTeam')) teamRenderSoon(); });
 
 // test kancası
+if(/[?&]test\b/.test(location.search)) window.__tpEval = (c, a) => eval(c)(a);   // yalnız test adresinde: oyunun içinden ifade çalıştırır
 if(/[?&]test\b/.test(location.search)) window.__game = { get eco(){ return ECO; }, earnResult, cpuMatch:o=>startCpuMatch(o), get preview(){ return PREVIEW_OVR; }, get match(){ return curMatch && { def:curMatch.def, kind:curMatch.kind, stage:curMatch.stage }; }, get replayScore(){ return REPLAY ? REPLAY.score : null; }, botAim:(r,d)=>botAimVelocity(r,d), setDef:n=>{ DEF_N=n; DEF_CFG=null; court.reset(PLAYER_BALL[0]); }, setSig:(a,k)=>{ BOT_SIG0=a; BOT_SIGK=k; },  court, get players(){return players;}, get game(){return game;}, get turnIdx(){return turnIdx;}, get round(){return round;},
   get timeLeft(){return timeLeft;}, set timeLeft(v){timeLeft=v;}, releasePoint,
   startLevel:i=>startLevel(i), get dual(){ return { side:DUAL_SIDE, pend:DUAL_PEND, mir:mirOn() }; }, rim:RIM, get lvWait(){ return lvSeqWait; }, get lvl(){ return curLevel; }, get cpuLeague(){ return CPU.league; }, get cpuTour(){ return CPU.tour; }, showCpuLeague:()=>showCpuLeague(), playLg:()=>playCpuLeagueWeek(), get curMatch(){ return curMatch; },
