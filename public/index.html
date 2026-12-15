@@ -1125,6 +1125,8 @@ const TIMES = {
   day:    { skyTop:'#9fd3f0', skyMid:'#cdeaf5', skyLow:'#f3ead2', haze:'#cfe3ee', far:.55, win:'#eaf6ff', sun:'#fff1b8', glow:'rgba(255,240,180,.6)' },
   sunset: { skyTop:'#f2b48a', skyMid:'#f8d3a3', skyLow:'#fbe7c4', haze:'#f3c9a6', far:.5,  win:'#ffe6a8', sun:'#ffb36b', glow:'rgba(255,170,100,.55)' },
   night:  { skyTop:'#1d2547', skyMid:'#33406b', skyLow:'#5a5f86', haze:'#3a4370', far:.45, win:'#ffd77a', sun:'#f4efd8', glow:'rgba(240,235,210,.25)', dark:true },
+  // ilk sürümün açık, krem gökyüzü: tüm sahnelerde bu kullanılır, manzara bunun üstünde silüet olur
+  ilk:    { skyTop:'#fbefdc', skyMid:'#f9e2c6', skyLow:'#f4c9a0', haze:'#f6dcc0', far:.55, win:'#ffffff', sun:'#f9b872', glow:'rgba(255,214,150,.75)' },
   arena:  { skyTop:'#1f2a44', skyMid:'#2b3a5c', skyLow:'#3c4d73', haze:'#2b3a5c', far:0, win:'#ffd77a', sun:null, dark:true },
 };
 // saha zeminleri: renk, boyalı alan, çizgi, desen
@@ -1140,10 +1142,12 @@ const FLOORS = {
   cim:   { floor:'#5aa04e', dark:'#4b8a41', line:'#f8fff2', pat:'cim', rough:1 },
   toprak:{ floor:'#a5744b', dark:'#8f623d', line:'#fff3e0', pat:'toprak', rough:1 },
   tasli: { floor:'#8f877b', dark:'#7d7569', line:'#f8f4ee', pat:'tasli', rough:1 },
+  yol:   { floor:'#5f646b', dark:'#53585f', line:'#f1f3f5', pat:'yol', rough:1 },      // eski, çatlak asfalt yol
+  patika:{ floor:'#c4a57c', dark:'#b29268', line:'#fff7ea', pat:'patika', rough:1 },  // parkta çakıllı patika
 };
 // mekâna göre olası zeminler (levelden levele değişir)
-const FLOOR_POOL = { sokak:['sokak','toprak','tasli'], park:['cim','toprak','cim'], sahil:['sahil','sahil','tasli'], cati:['cati'],
-  salon:['salon'], meydan:['meydan','tasli','cim'], buz:['buz','tasli'] };
+const FLOOR_POOL = { sokak:['yol','toprak','tasli','yol'], park:['cim','patika','toprak','cim'], sahil:['sahil','sahil','tasli'], cati:['cati'],
+  salon:['salon'], meydan:['meydan','tasli','yol','patika'], buz:['buz','tasli'] };
 // pota görünümleri (mekâna göre; renkler şehre göre)
 const HOOPS = {
   sokak: { pole:'duz',   poleC:'#5b636b', board:'metal', boardC:'#d9dde2', edge:'#3d454d', net:'zincir', rim:'#e8590c', pad:'#3d454d' },
@@ -1190,8 +1194,8 @@ function makeTheme(city, venue, time, opt){
   opt=opt||{};
   if(venue==='salon') time='arena';
   const pool=FLOOR_POOL[venue]||[venue]; let fk=pool[((opt.seed||1)*7+venue.length)%pool.length];
-  if(opt.water) fk=['cim','toprak','tasli','cim'][((opt.seed||1)*5+3)%4];   // deniz/göl kıyısı: çim, toprak ya da taşlı
-  const T=TIMES[time]||TIMES.day, F=FLOORS[fk]||FLOORS[venue]||FLOORS.park, hb=HOOPS[venue]||HOOP_DEF;
+  if(opt.water) fk=['cim','toprak','tasli','patika','cim'][((opt.seed||1)*5+3)%5];   // deniz/göl kıyısı: çim, toprak ya da taşlı
+  const T=TIMES.ilk, F=FLOORS[fk]||FLOORS[venue]||FLOORS.park, hb=HOOPS[venue]||HOOP_DEF;
   const hoop={ ...hb };
   if(venue==='salon' || venue==='cati' || venue==='meydan') hoop.pad=city.c;
   const floor={ ...F }; if(venue==='cati' || venue==='salon') floor.dark=mixC(city.c, F.floor, .25);
@@ -1491,43 +1495,35 @@ function drawVenue(g, t){
   if(t.snow && v!=='buz'){ box(g,'rgba(255,255,255,.9)',-200,B0-3,W+400,6); g.fillStyle='rgba(255,255,255,.8)'; for(let x=-20;x<W+20;x+=38){ g.beginPath(); g.ellipse(x,-2,26,6,0,Math.PI,0); g.fill(); } }
 }
 // gökyüzü süsleri (önbelleğe): güneş/ay, yıldızlar, kuzey ışıkları
-function drawSkyDeco(g, t){
-  const T=t.T; if(t.venue==='salon') return;
-  if(T.dark){ g.fillStyle='rgba(255,255,255,.8)'; const r=srnd(t.seed+5); for(let i=0;i<60;i++) { g.fillRect(r()*W, -700+r()*450, 2, 2); }
-    circ(g, T.sun, 150, -560, 26); circ(g, mixC(T.skyTop,'#000000',.1), 162, -566, 22);
-    if(['reykjavik','harbin','moskova'].includes(t.city.id)){ for(let k=0;k<3;k++){ const gr=g.createLinearGradient(0,-640,0,-380); const c=['rgba(80,255,170,','rgba(120,200,255,','rgba(190,120,255,'][k];
-      gr.addColorStop(0,c+'0)'); gr.addColorStop(.5,c+'.35)'); gr.addColorStop(1,c+'0)'); g.fillStyle=gr; g.beginPath(); g.moveTo(-50,-520+k*30);
-      for(let x=-50;x<=W+50;x+=40) g.lineTo(x,-560+k*30+Math.sin(x/90+k)*40); for(let x=W+50;x>=-50;x-=40) g.lineTo(x,-430+k*30+Math.sin(x/90+k+1)*30); g.fill(); } }
-    return; }
-  const sx = t.time==='sunset' ? 560 : 600, sy = t.time==='sunset' ? -260 : -560;
-  const hg=g.createRadialGradient(sx,sy,10,sx,sy,190); hg.addColorStop(0,T.glow); hg.addColorStop(1,'rgba(255,214,150,0)');
-  g.fillStyle=hg; g.beginPath(); g.arc(sx,sy,190,0,Math.PI*2); g.fill(); circ(g, T.sun, sx, sy, t.time==='sunset'?70:46);
+function drawSkyDeco(g, t){   // ilk sürümdeki güneş (karanlık, yağmurlu, fırtınalı levelde yok)
+  if(MODE==='level' && curLevel && (curLevel.night || curLevel.rain || curLevel.storm)) return;
+  const sx=250, sy=-330, hg=g.createRadialGradient(sx,sy,10,sx,sy,170);
+  hg.addColorStop(0,'rgba(255,214,150,.75)'); hg.addColorStop(1,'rgba(255,214,150,0)');
+  g.fillStyle=hg; g.beginPath(); g.arc(sx,sy,170,0,Math.PI*2); g.fill(); circ(g, '#f9b872', sx, sy, 62);
 }
 // arka planı ekran dışı tuvale çiz (tema ya da ölçek değişince)
 const BG_TOP = 760, BG_X0 = -200, BG_W = W+400;
 function themeBg(t, k){
   if(t.bg && t.bg.k===k) return t.bg.cv;
-  const cv=document.createElement('canvas'); cv.width=Math.ceil(BG_W*k); cv.height=Math.ceil(BG_TOP*k);
-  const g=cv.getContext('2d'); g.scale(k,k); g.translate(-BG_X0, BG_TOP);
+  const mk=()=>{ const c=document.createElement('canvas'); c.width=Math.ceil(BG_W*k); c.height=Math.ceil(BG_TOP*k);
+    const x=c.getContext('2d'); x.scale(k,k); x.translate(-BG_X0, BG_TOP); return [c,x]; };
+  const [cv,g]=mk(), [far,gf]=mk(), [near,gn]=mk();
   try{
-    drawSkyDeco(g, t);
-    if(t.venue!=='salon'){ const lm=LANDMARK[t.city.id]; if(lm){ g.save(); lm(g, t); g.restore(); }
-      // pus: uzak plan ile yakın plan arasında
-      const hz=g.createLinearGradient(0,-420,0,B0); hz.addColorStop(0,'rgba(255,255,255,0)'); hz.addColorStop(1, t.T.dark?'rgba(30,40,80,.25)':'rgba(255,255,255,.18)'); g.fillStyle=hz; g.fillRect(-200,-420,W+400,420+B0); }
-    drawVenue(g, t);
+    drawSkyDeco(g, t);   // güneş, ay, yıldızlar renkli kalır
+    if(t.venue!=='salon'){ const lm=LANDMARK[t.city.id]; if(lm){ gf.save(); lm(gf, t); gf.restore(); } }
+    drawVenue(gn, t);
   }catch(e){ console.error(e); }
-  // Oyun alanı net kalsın: manzara soluklaşır (pus) ve hafif bulanıklaşır; oyuncu, pota ve top keskin kalır.
-  try{
-    g.save(); g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-atop';
-    g.globalAlpha = t.T.dark ? .30 : .40; g.fillStyle = t.T.haze; g.fillRect(0,0,cv.width,cv.height); g.restore();
-    if('filter' in g){ const c2=document.createElement('canvas'); c2.width=cv.width; c2.height=cv.height; const g2=c2.getContext('2d');
-      g2.filter='blur('+(1.8*k).toFixed(1)+'px)'; if(g2.filter && g2.filter!=='none'){ g2.drawImage(cv,0,0); t.bg={ k, cv:c2 }; return c2; } }
-  }catch(e){}
+  // İlk sürümdeki gibi manzara silüet olur: şekiller kalır, renkler gökyüzünün tonunda tek renge döner.
+  // Uzak plan daha açık, yakın plan biraz daha koyu; oyun alanı (oyuncu, pota, top) öne çıkar.
+  const tint=(c,a)=>{ const x=c.getContext('2d'); x.save(); x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-atop';
+    x.globalAlpha=a; x.fillStyle='#966054'; x.fillRect(0,0,c.width,c.height); x.restore(); };   // ilk sürümün silüet rengi
+  tint(far,1); tint(near, t.venue==='salon' ? .8 : 1);   // salonda tribün sıraları hafifçe seçilsin
+  g.save(); g.setTransform(1,0,0,1,0,0); g.globalAlpha=.15; g.drawImage(far,0,0); g.globalAlpha=t.venue==='salon' ? .16 : .24; g.drawImage(near,0,0); g.restore();
   t.bg={ k, cv }; return cv;
 }
 // gündüz bulutlar (her karede, yavaşça kayar)
 function drawClouds(g, t){
-  if(t.T.dark || t.venue==='salon') return;
+  return;   // ilk sürümde bulut yoktu: sade gökyüzü
   const now=performance.now()/1000; g.fillStyle='rgba(255,255,255,.75)';
   for(let i=0;i<3;i++){ const x=((i*290 + now*(6+i*3)) % (W+360)) - 180, y=-640+i*70;
     g.beginPath(); g.ellipse(x,y,56,18,0,0,Math.PI*2); g.ellipse(x+34,y-12,36,20,0,0,Math.PI*2); g.ellipse(x-30,y-6,30,15,0,0,Math.PI*2); g.fill(); }
@@ -1578,6 +1574,21 @@ function drawRoughFloor(g, t, F){
     g.fillStyle='rgba(90,55,25,.22)'; for(let i=0;i<60;i++){ const x=X0+r()*(X1-X0), y=6+r()*260; g.beginPath(); g.ellipse(x,y,14+r()*34,3+r()*5,0,0,Math.PI*2); g.fill(); }
     for(let i=0;i<90;i++){ const x=X0+r()*(X1-X0), y=4+r()*250; circ(g, r()<.5?'#c49a6c':'#6d4a2c', x, y, 1.2+r()*2.2); }
     for(let x=X0+40;x<X1;x+=90+pmod(x*13,70)){ const y=-2-Math.abs(roughY(x,sd)); g.fillStyle='#7a5434'; g.beginPath(); g.ellipse(x,y+2,9,5,0,Math.PI,0); g.fill(); }
+  } else if(F.pat==='yol'){   // çatlak asfalt: yamalar, çukurlar, çatlaklar, silik şerit
+    g.fillStyle='rgba(30,32,36,.22)'; for(let i=0;i<26;i++){ const x=X0+r()*(X1-X0), y=10+r()*240; g.fillRect(x,y,30+r()*70,12+r()*26); }
+    g.fillStyle='rgba(255,255,255,.07)'; for(let i=0;i<160;i++) g.fillRect(X0+r()*(X1-X0), 3+r()*270, 2, 2);
+    for(let i=0;i<9;i++){ const x=X0+r()*(X1-X0), y=30+r()*200, w=10+r()*14;
+      g.fillStyle='#3d4147'; g.beginPath(); g.ellipse(x,y,w,w*.4,0,0,Math.PI*2); g.fill();
+      g.strokeStyle='rgba(255,255,255,.12)'; g.lineWidth=1.5; g.beginPath(); g.ellipse(x,y-1,w,w*.4,0,Math.PI*1.05,Math.PI*1.95); g.stroke(); }
+    g.strokeStyle='rgba(25,27,30,.55)'; g.lineWidth=1.4; g.beginPath();
+    for(let i=0;i<22;i++){ let x=X0+r()*(X1-X0), y=4+r()*230; g.moveTo(x,y); for(let k=0;k<5;k++){ x+=6+r()*14; y+=(r()-.5)*14; g.lineTo(x,y); } } g.stroke();
+    g.fillStyle='rgba(255,212,59,.45)'; for(let x=X0;x<X1;x+=64) g.fillRect(x+pmod(x*3,9),132,34,5);
+    for(let x=X0+11;x<X1;x+=23){ const y=-1-Math.abs(roughY(x,sd)); circ(g,'#7a7f86',x,y+1,1.4+pmod(x,3)*.6); }
+  } else if(F.pat==='patika'){   // çakıllı patika, kenarında çim öbekleri
+    for(let i=0;i<170;i++) circ(g, ['#a88a63','#d9c2a0','#8e7656'][(r()*3)|0], X0+r()*(X1-X0), 4+r()*260, 1+r()*2.4);
+    g.fillStyle='rgba(120,90,55,.18)'; for(let i=0;i<40;i++){ g.beginPath(); g.ellipse(X0+r()*(X1-X0), 8+r()*250, 16+r()*30, 3+r()*4, 0, 0, Math.PI*2); g.fill(); }
+    g.strokeStyle='#4f8f3f'; g.lineWidth=2; g.beginPath();
+    for(let x=X0;x<X1;x+=9){ if(pmod(x*7,40)>22) continue; const y=-2-Math.abs(roughY(x,sd)), h=4+pmod(x*5,8); g.moveTo(x,y+2); g.lineTo(x+(pmod(x,3)-1)*2, y-h); } g.stroke();
   } else {   // taşlı
     for(let i=0;i<120;i++){ const x=X0+r()*(X1-X0), y=6+r()*260, w=4+r()*12, c=['#a8a196','#6f685e','#b9b2a6','#5c564e'][(r()*4)|0];
       g.fillStyle=c; g.beginPath(); g.ellipse(x,y,w,w*.6,r()*3,0,Math.PI*2); g.fill(); }
