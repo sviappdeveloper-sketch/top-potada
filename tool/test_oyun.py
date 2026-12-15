@@ -150,7 +150,7 @@ def main():
             dene('Deniz ve göl kıyısı levelleri var', len(su) >= 4 and {'deniz','gol'} <= {x[1] for x in su}, str(su))
             if su:
                 level_ac(su[0][0])
-                dene('Kıyıda zemin engebeli, su sahada görünür', ev("()=>THEME.floor.rough && SHORE>POLE.x+30 && SHORE<W-40"), str(ev("()=>[SHORE,POLE.x]")))
+                dene('Kıyıda zemin engebeli, su sahada görünür', ev("()=>THEME.floor.rough && SHORE>POLE.x+30 && (SHORE+60)*CAM.z+CAM.tx < W"), str(ev("()=>[SHORE,POLE.x,CAM.z]")))
                 ev("()=>{ const b=new Ball(SHORE+30, -230); b.vx=60; b.vy=0; court.balls.push(b); }")
                 s.wait_for_timeout(520)
                 foto('su-dusus')
