@@ -2,7 +2,7 @@
 <resources>
   <!-- AdMob kimlikleri (Top Potada, AdMob hesabı). Test için Google'ın test kimlikleri:
        app ca-app-pub-3940256099942544~3347511713, geçiş .../1033173712, ödüllü .../5224354917 -->
-  <string name="admob_app_id" translatable="false">ca-app-pub-5425620592844224~3878524389</string>
-  <string name="ad_interstitial" translatable="false">ca-app-pub-5425620592844224/1953079523</string>
-  <string name="ad_rewarded" translatable="false">ca-app-pub-5425620592844224/5667742068</string>
+  <string name="admob_app_id" translatable="false">ca-app-pub-5425620592844224~2846880835</string>
+  <string name="ad_interstitial" translatable="false">ca-app-pub-5425620592844224/7927817124</string>
+  <string name="ad_rewarded" translatable="false">ca-app-pub-5425620592844224/6359584586</string>
 </resources>
