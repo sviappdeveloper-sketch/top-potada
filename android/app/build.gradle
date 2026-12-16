@@ -4,7 +4,7 @@ plugins {
   id 'com.google.firebase.crashlytics'
 }
 // Play Games proje kimliği (APP_ID). gradle.properties ya da -PgamesAppId=... ile de verilebilir.
-def GAMES_APP_ID = (project.findProperty('gamesAppId') ?: '').toString().trim()
+def GAMES_APP_ID = (project.findProperty('gamesAppId') ?: '746866370670').toString().trim()
 android {
   namespace 'com.toppotada.oyun'
   compileSdk 36
@@ -12,8 +12,8 @@ android {
     applicationId 'com.toppotada.oyun'
     minSdk 24
     targetSdk 36
-    versionCode 31
-    versionName '1.0.29'
+    versionCode 32
+    versionName '1.0.30'
     // Google Play Games kayıtlı oyunlar: Play Console > Play Games Services > Yapılandırma'daki
     // "Proje kimliği" (yalnız rakamlar). Boşken Play Games hiç kullanılmaz, oyun eskisi gibi çalışır.
     resValue 'string', 'games_app_id', GAMES_APP_ID
