@@ -25,7 +25,7 @@ jobs:
         run: |
           P=${{ matrix.parca }}; BAS=$((P*14+1)); SON=$((P*14+14))
           mkdir -p /tmp/v3d/kare; cp tool/tanitim3d/* /tmp/v3d/
-          cd /tmp/v3d && V3D_DIR=/tmp/v3d python sahne.py anim $BAS $SON 1080 1920 16 2>&1 | grep -E "Fra:.*(Sample 16|Finished)|Saved|Error" | tail -40
+          cd /tmp/v3d && V3D_DIR=/tmp/v3d python arena.py anim $BAS $SON 1080 1920 16 2>&1 | grep -E "Fra:.*(Sample 16|Finished)|Saved|Error" | tail -40
           ls kare | wc -l
       - name: Parçayı dala koy
         run: |
