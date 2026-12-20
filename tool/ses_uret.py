@@ -129,7 +129,12 @@ for k,x in S.items():
     (np.clip(x,-1,1)*32767).astype('<i2').tofile(w)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar',str(SR),'-ac','1','-i',w,'-c:a','libmp3lame','-b:a','64k','-ar','32000',m],check=True)
     out[k]='data:audio/mpeg;base64,'+base64.b64encode(open(m,'rb').read()).decode()
+# 20 Aralık: tool/sesler_kayit/ içindeki kayıtlar (ElevenLabs, doğal tribün/file/top/çember) sentezin yerine geçer.
+kayit=os.path.join(os.path.dirname(os.path.abspath(__file__)),'sesler_kayit')
+for fn in sorted(os.listdir(kayit)) if os.path.isdir(kayit) else []:
+    if fn.endswith('.mp3'):
+        out[fn[:-4]]='data:audio/mpeg;base64,'+base64.b64encode(open(os.path.join(kayit,fn),'rb').read()).decode()
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 with open(os.path.join(root,'public','sesler.js'),'w') as f:
-    f.write('// tool/ses_uret.py ile üretildi (fiziksel modelleme, telifsiz). Elle düzenleme.\nwindow.TP_SES = '+json.dumps(out)+';\n')
+    f.write('// tool/ses_uret.py ile üretildi (sentez + tool/sesler_kayit kayıtları). Elle düzenleme.\nwindow.TP_SES = '+json.dumps(out)+';\n')
 print({k:len(v)//1000 for k,v in out.items()}, 'KB')
