@@ -6,6 +6,10 @@ on:
     branches: [main, 'asc-gonder*']
     paths: ['.github/workflows/asc-gonder.yml', 'app-store/**', 'tool/asc_islem.py']
   workflow_dispatch:
+    inputs:
+      gonder:
+        description: 'evet = Apple incelemesine gönder, hayir = yalnız hazırla'
+        default: 'hayir'
 permissions:
   contents: read
 concurrency: { group: asc-gonder, cancel-in-progress: false }
@@ -17,8 +21,8 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || '9PJ9V3965R' }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || '195bfec6-edd0-4a8e-8cd8-6a1d5d51bb6e' }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      GONDER: evet
-      MIN_BUILD: "112"
+      GONDER: ${{ github.event_name == 'workflow_dispatch' && inputs.gonder || 'hayir' }}
+      MIN_BUILD: "117"
       BEKLE_DK: "100"
     steps:
       - uses: actions/checkout@v4
@@ -26,4 +30,4 @@ jobs:
         run: |
           python3 -m pip install --quiet pyjwt cryptography
           python3 tool/asc_islem.py | tee /tmp/asc.txt
-          grep -q "İNCELEMEYE GÖNDERİLDİ" /tmp/asc.txt && echo "::notice title=asc::İncelemeye gönderildi" || { echo "::error title=asc::İncelemeye gönderilemedi, günlüğe bak"; exit 1; }
+          if [ "$GONDER" = "evet" ]; then grep -q "İNCELEMEYE GÖNDERİLDİ" /tmp/asc.txt && echo "::notice title=asc::İncelemeye gönderildi" || { echo "::error title=asc::İncelemeye gönderilemedi, günlüğe bak"; exit 1; }; else echo "::notice title=asc::Yalnız hazırlandı, gönderilmedi"; fi
