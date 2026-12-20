@@ -1036,7 +1036,6 @@ class Ball { constructor(x,y){ this.x=x; this.y=y; this.vx=0; this.vy=0; this.a=
 function drawBall(g, x, y, a, color, alpha=1){
   g.save(); g.globalAlpha=alpha; g.translate(x,y); g.rotate(a);
   const ghost = typeof color==='string' && color.startsWith('rgba');
-  if(!ghost && THEME){ g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=3; g.beginPath(); g.arc(0,0,BR+1.8,0,Math.PI*2); g.stroke(); }
   g.fillStyle = ghost ? color : C.ball; g.strokeStyle = ghost ? 'rgba(255,243,226,.5)' : C.ballLine; g.lineWidth=1.6;
   g.beginPath(); g.arc(0,0,BR,0,Math.PI*2); g.fill(); g.stroke();
   g.lineWidth=1.1; g.beginPath(); g.moveTo(-BR,0); g.lineTo(BR,0); g.moveTo(0,-BR); g.lineTo(0,BR); g.stroke();
@@ -1992,8 +1991,8 @@ class Court {
   draw(g){
     g.save(); g.translate(0,GROUND);
     drawScene(g);
-    // temalı sahada oyun ögelerinin çevresine hafif açık hale: manzaradan ayrılsınlar
-    if(THEME){ g.shadowColor = THEME.T.dark ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.9)'; g.shadowBlur=7; }
+    // (2026-12-20) oyuncu/pota/top çevresindeki açık hale kaldırıldı: kullanıcı beyazlık istemedi
+    g.shadowBlur=0; g.shadowColor='rgba(0,0,0,0)';
     if(mirOn()){ g.translate(W,0); g.scale(-1,1); }
     if(dualOn()) drawOtherHoop(g);
     drawHoop(g, this.net);
