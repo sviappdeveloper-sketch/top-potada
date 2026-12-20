@@ -16,6 +16,7 @@ jobs:
         with: { python-version: '3.12' }
       - name: Oyun görüntüsü çek
         run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null || true
           pip install --quiet playwright
           python -m playwright install --with-deps chromium > /dev/null
           mkdir -p /tmp/cekim; CIKTI=/tmp/cekim python3 tool/video_cekim.py 2>&1 | tee /tmp/cekim/log.txt || true

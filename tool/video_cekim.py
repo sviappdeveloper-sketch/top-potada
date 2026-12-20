@@ -37,10 +37,9 @@ def main():
         tar = pw.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
 
         def sahne(ad, isler):
+            import base64, time, subprocess, shutil
             ctx = tar.new_context(viewport={'width': VW, 'height': VH}, device_scale_factor=DPR,
-                                  is_mobile=True, has_touch=True,
-                                  record_video_dir=os.path.join(CIKTI, 'tmp_' + ad),
-                                  record_video_size={'width': 1080, 'height': 2338})
+                                  is_mobile=True, has_touch=True)
             s = ctx.new_page()
             hatalar = []
             s.on('pageerror', lambda e: hatalar.append(str(e)[:200]))
@@ -53,17 +52,46 @@ def main():
                     s.click('#ovSplash', force=True); s.wait_for_timeout(800)
             except Exception: pass
             ev(YARDIMCI)
+            kd = os.path.join(CIKTI, 'k_' + ad); os.makedirs(kd, exist_ok=True)
+            kareler = []
+            cdp = ctx.new_cdp_session(s)
+            def kare(p):
+                fn = os.path.join(kd, '%06d.jpg' % len(kareler))
+                open(fn, 'wb').write(base64.b64decode(p['data']))
+                kareler.append((p['metadata']['timestamp'], fn))
+                try: cdp.send('Page.screencastFrameAck', {'sessionId': p['sessionId']})
+                except Exception: pass
+            cdp.on('Page.screencastFrame', kare)
+            cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 92, 'maxWidth': 1080, 'maxHeight': 2340, 'everyNthFrame': 1})
+            t0 = time.time()
             notlar = []
+            isaret = []
             try:
-                isler(s, ev, notlar)
+                isler(s, ev, notlar, lambda ad_: isaret.append((ad_, round(time.time() - t0, 2))))
             except Exception as e:
                 notlar.append('HATA ' + str(e)[:300])
-            v = s.video
+            s.wait_for_timeout(300)
+            try: cdp.send('Page.stopScreencast')
+            except Exception: pass
             ctx.close()
-            hedef = os.path.join(CIKTI, ad + '.webm')
-            os.replace(v.path(), hedef)
-            rapor[ad] = {'notlar': notlar, 'hatalar': hatalar[:5]}
-            print(ad, notlar, hatalar[:3], flush=True)
+            # kareleri zaman damgalarına göre 30 fps videoya çevir
+            if kareler:
+                bas = kareler[0][0]
+                with open(os.path.join(kd, 'liste.txt'), 'w') as f:
+                    for i, (ts, fn) in enumerate(kareler):
+                        d = (kareler[i + 1][0] - ts) if i + 1 < len(kareler) else 1 / 30
+                        f.write(f"file '{fn}'\nduration {max(d, .001):.4f}\n")
+                    f.write(f"file '{kareler[-1][1]}'\n")
+                hedef = os.path.join(CIKTI, ad + '.mp4')
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', os.path.join(kd, 'liste.txt'),
+                                '-vf', 'scale=1080:-2', '-fps_mode', 'cfr', '-r', '30', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium',
+                                '-pix_fmt', 'yuv420p', hedef], check=False)
+                fark = round(kareler[0][0] - t0, 2)
+            else:
+                fark = None
+            shutil.rmtree(kd, ignore_errors=True)
+            rapor[ad] = {'notlar': notlar, 'hatalar': hatalar[:5], 'isaret': isaret, 'kare': len(kareler), 'ilk_kare_fark': fark}
+            print(ad, len(kareler), isaret, notlar, hatalar[:3], flush=True)
 
         def level_ac(s, ev, i, bekle=1300):
             ev("i=>{ ECO.lives=Math.max(ECO.lives,8); document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); startLevel(i); }", i)
@@ -81,18 +109,20 @@ def main():
             notlar.append('skor ' + str(ev("()=>{ try{ return court.score }catch(e){ return null } }")))
 
         # 1) ana menü
-        def menu(s, ev, n):
+        def menu(s, ev, n, m):
             s.wait_for_timeout(3500)
+        def menu_iki(s, ev, n, m):
+            s.wait_for_timeout(2500)
         sahne('01-menu', menu)
 
         # 2) dünya haritası
-        def harita(s, ev, n):
+        def harita(s, ev, n, m):
             ev("()=>{ showLevels(); }")
             s.wait_for_timeout(4500)
         sahne('02-harita', harita)
 
         # bilgi: levellerin özellikleri
-        def bilgi(s, ev, n):
+        def bilgi(s, ev, n, m):
             n.append(json.dumps(ev("""()=>LEVELS.map((l,i)=>{ const t=l._th||(l._th=levelTheme(l)); return [i, t.city&&t.city.id, !!l.far, !!l.jump, !!l.oneBall, !!(l.defs&&l.defs.length), l.wind||0, t.water||'', !!l.walk, !!l.dual]; })""")))
         sahne('00-bilgi', bilgi)
         info = json.loads(rapor['00-bilgi']['notlar'][0])
@@ -103,51 +133,52 @@ def main():
         print('temiz', temiz[:40], 'su', su, 'uzak', uzak, 'zipla', zipla, flush=True)
 
         # 3) Paris ve birkaç şehir: üst üste basket (Güzel, Harika, Efsane)
-        secim = [i for i in [17, 37, 57, 77] if i in temiz] or temiz[:3]
-        for k, i in enumerate(secim[:3]):
-            def seri(s, ev, n, i=i):
-                level_ac(s, ev, i)
+        secim = [i for i in [4, 18, 44, 57] if i in temiz] or temiz[:3]
+        for k, i in enumerate(secim[:4]):
+            def seri(s, ev, n, m, i=i):
+                m('basla'); level_ac(s, ev, i); m('oyun')
                 at(s, ev, n, n=5, ara=2100)
             sahne(f'03-seri-{k}-lv{i+1}', seri)
 
         # 4) su: top suya düşer, sonra basket
         if su:
-            def sus(s, ev, n):
-                level_ac(s, ev, su[0])
+            def sus(s, ev, n, m):
+                m('basla'); level_ac(s, ev, su[0]); m('oyun')
                 at(s, ev, n, n=1, ara=3200, ek=230, aci=50)
                 at(s, ev, n, n=2, ara=2200)
             sahne(f'04-su-lv{su[0]+1}', sus)
 
         # 5) çok uzak pota: kamera
         if uzak:
-            def uz(s, ev, n):
-                level_ac(s, ev, uzak[0], bekle=300)
+            def uz(s, ev, n, m):
+                m('basla'); level_ac(s, ev, uzak[0], bekle=300); m('oyun')
                 s.wait_for_timeout(3600)
                 at(s, ev, n, n=2, ara=3000, aci=50)
             sahne(f'05-uzak-lv{uzak[0]+1}', uz)
 
         # 6) zıplayan pota
         if zipla:
-            def zp(s, ev, n):
-                level_ac(s, ev, zipla[0])
+            def zp(s, ev, n, m):
+                m('basla'); level_ac(s, ev, zipla[0]); m('oyun')
                 at(s, ev, n, n=3, ara=2000)
             sahne(f'06-zipla-lv{zipla[0]+1}', zp)
 
         # 7) lig maçı
-        def lig(s, ev, n):
+        def lig(s, ev, n, m):
+            m('basla')
             ev("()=>{ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); clearLevelEnv(); MODE='solo'; game='menu'; newCpuLeague(0,1); }")
             ev("()=>{ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); ECO.lives=Math.max(ECO.lives,5); CPU.league.week=0; playCpuLeagueWeek(); }")
             s.wait_for_timeout(900)
             ev("()=>{ if(game==='turnwait') turnGo(); }")
-            s.wait_for_timeout(1200)
+            s.wait_for_timeout(1200); m('oyun')
             at(s, ev, n, n=4, ara=2100)
         sahne('07-lig', lig)
 
         # 8) bloklayıcılı level
         bl = [x[0] for x in info if x[5] and not (x[2] or x[6] or x[9] or x[7])]
         if bl:
-            def blk(s, ev, n):
-                level_ac(s, ev, bl[len(bl)//2])
+            def blk(s, ev, n, m):
+                m('basla'); level_ac(s, ev, bl[len(bl)//2]); m('oyun')
                 at(s, ev, n, n=3, ara=2300, aci=62)
             sahne(f'08-blok-lv{bl[len(bl)//2]+1}', blk)
 
