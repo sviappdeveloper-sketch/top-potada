@@ -1,0 +1,223 @@
+{
+ "01-menu": {
+  "notlar": [],
+  "hatalar": [],
+  "isaret": [],
+  "kare": 99,
+  "ilk_kare_fark": 0.04
+ },
+ "02-harita": {
+  "notlar": [],
+  "hatalar": [],
+  "isaret": [],
+  "kare": 111,
+  "ilk_kare_fark": 0.01
+ },
+ "00-bilgi": {
+  "notlar": [
+   "[[0, \"istanbul\", false, false, false, false, 0, \"\", false, false], [1, \"istanbul\", false, false, false, false, 70, \"\", false, false], [2, \"istanbul\", false, false, false, true, 0, \"deniz\", false, false], [3, \"istanbul\", false, true, false, false, 0, \"\", false, false], [4, \"istanbul\", false, false, false, false, 0, \"\", false, false], [5, \"atina\", false, false, false, false, 0, \"\", false, false], [6, \"atina\", false, false, true, false, 0, \"\", false, false], [7, \"atina\", false, false, false, false, 0, \"gol\", false, false], [8, \"atina\", false, false, false, false, 0, \"\", false, false], [9, \"atina\", false, false, false, false, 0, \"\", false, false], [10, \"roma\", false, false, false, true, 0, \"\", false, false], [11, \"roma\", false, false, false, false, 0, \"\", false, true], [12, \"roma\", false, false, true, false, 0, \"\", false, false], [13, \"roma\", false, false, false, true, -70, \"\", false, false], [14, \"roma\", false, false, false, true, 0, \"\", false, false], [15, \"paris\", false, true, false, false, 0, \"gol\", false, false], [16, \"paris\", false, false, false, false, 0, \"\", false, false], [17, \"paris\", true, false, false, false, 0, \"\", false, false], [18, \"paris\", false, false, false, false, 0, \"\", false, false], [19, \"paris\", false, false, false, false, 0, \"\", false, false], [20, \"londra\", false, false, false, true, 0, \"\", false, true], [21, \"londra\", false, false, true, false, 0, \"gol\", false, false], [22, \"londra\", false, false, false, true, 0, \"\", false, false], [23, \"londra\", false, false, false, false, 0, \"\", false, false], [24, \"londra\", false, false, false, true, -50, \"\", false, false], [25, \"rio\", false, false, false, false, 40, \"deniz\", false, false], [26, \"rio\", false, true, false, false, -50, \"gol\", false, false], [27, \"rio\", false, false, false, false, 0, \"deniz\", false, false], [28, \"rio\", false, false, false, true, 40, \"\", false, false], [29, \"rio\", false, false, false, false, 30, \"\", true, false], [30, \"barselona\", false, false, false, false, 0, \"deniz\", false, false], [31, \"barselona\", false, false, false, false, 0, \"\", false, false], [32, \"barselona\", false, false, false, true, 0, \"\", false, true], [33, \"barselona\", false, false, true, false, 50, \"deniz\", false, false], [34, \"barselona\", false, false, false, false, 0, \"\", false, false], [35, \"sidney\", false, false, false, false, -50, \"deniz\", false, false], [36, \"sidney\", true, false, false, false, 0, \"\", false, false], [37, \"sidney\", false, false, false, false, 60, \"\", true, false], [38, \"sidney\", false, true, false, true, 0, \"deniz\", false, false], [39, \"sidney\", false, false, false, true, 0, \"\", false, false], [40, \"katmandu\", false, false, false, false, 0, \"\", false, false], [41, \"katmandu\", false, false, true, false, 0, \"gol\", true, false], [42, \"katmandu\", false, false, false, false, 0, \"\", false, false], [43, \"katmandu\", false, false, false, false, 0, \"\", false, false], [44, \"katmandu\", false, false, false, false, 0, \"\", false, false], [45, \"zermatt\", false, false, false, true, 0, \"\", false, true], [46, \"zermatt\", false, false, false, false, 0, \"\", false, false], [47, \"zermatt\", false, true, false, false, -70, \"\", false, false], [48, \"zermatt\", false, false, false, false, 0, \"gol\", false, false], [49, \"zermatt\", true, false, false, false, 0, \"\", false, false], [50, \"machu\", false, false, false, false, 0, \"gol\", false, false], [51, \"machu\", false, false, false, true, 50, \"\", false, false], [52, \"machu\", false, false, true, false, 0, \"gol\", false, false], [53, \"machu\", false, false, false, false, 0, \"\", false, false], [54, \"machu\", false, false, false, true, 0, \"\", false, false], [55, \"vegas\", false, false, false, false, 0, \"\", true, false], [56, \"vegas\", false, false, false, false, 0, \"\", false, false], [57, \"vegas\", false, false, false, false, 0, \"\", false, false], [58, \"vegas\", false, false, false, true, 0, \"\", false, false], [59, \"vegas\", false, false, false, true, 0, \"\", false, true], [60, \"tokyo\", false, false, true, false, 0, \"\", false, false], [61, \"tokyo\", false, true, false, false, 0, \"gol\", true, false], [62, \"tokyo\", false, false, false, false, -80, \"\", false, false], [63, \"tokyo\", false, false, false, false, 0, \"\", false, false], [64, \"tokyo\", true, false, false, false, 0, \"\", false, false], [65, \"hongkong\", false, false, false, true, 0, \"\", false, false], [66, \"hongkong\", false, false, false, false, 0, \"\", false, false], [67, \"hongkong\", false, false, false, false, 0, \"deniz\", false, false], [68, \"hongkong\", false, false, true, false, 0, \"\", false, false], [69, \"hongkong\", false, false, false, true, -60, \"\", false, false], [70, \"harbin\", true, false, false, false, 0, \"\", false, false], [71, \"harbin\", false, false, false, false, 0, \"\", true, false], [72, \"harbin\", false, false, false, false, 0, \"\", false, false], [73, \"harbin\", false, true, false, true, 0, \"gol\", false, false], [74, \"harbin\", false, false, false, false, 0, \"\", false, false], [75, \"moskova\", false, false, false, false, 0, \"\", false, true], [76, \"moskova\", false, false, false, false, 0, \"\", false, false], [77, \"moskova\", false, false, false, false, 90, \"\", false, false], [78, \"moskova\", false, false, false, false, 0, \"gol\", false, false], [79, \"moskova\", false, true, false, true, 0, \"\", false, false], [80, \"reykjavik\", false, false, false, false, 0, \"\", false, false], [81, \"reykjavik\", false, false, false, false, 0, \"\", false, false], [82, \"reykjavik\", false, false, true, false, 0, \"deniz\", true, false], [83, \"reykjavik\", false, false, false, true, 0, \"\", false, false], [84, \"reykjavik\", true, false, false, true, 70, \"\", false, false], [85, \"dubai\", false, false, false, true, 50, \"\", false, false], [86, \"dubai\", false, false, true, true, 0, \"deniz\", true, false], [87, \"dubai\", false, false, false, true, 0, \"\", false, false], [88, \"dubai\", false, true, false, false, 0, \"\", false, false], [89, \"dubai\", false, false, false, true, 0, \"\", false, true], [90, \"newyork\", false, false, false, false, 0, \"\", false, false], [91, \"newyork\", false, false, false, false, 0, \"\", true, false], [92, \"newyork\", true, false, false, false, 40, \"\", false, false], [93, \"newyork\", false, true, false, true, 0, \"\", false, false], [94, \"newyork\", false, false, false, false, 0, \"\", false, false], [95, \"losangeles\", false, false, false, true, 0, \"deniz\", false, false], [96, \"losangeles\", false, false, false, true, 0, \"\", false, false], [97, \"losangeles\", false, false, false, false, 0, \"gol\", false, false], [98, \"losangeles\", false, false, false, true, 0, \"\", false, false], [99, \"losangeles\", false, false, false, true, 0, \"\", false, false]]"
+  ],
+  "hatalar": [],
+  "isaret": [],
+  "kare": 8,
+  "ilk_kare_fark": 0.02
+ },
+ "03-seri-0-lv5": {
+  "notlar": [
+   "tamam",
+   "tamam",
+   "tamam",
+   "tamam",
+   "tamam",
+   "skor None"
+  ],
+  "hatalar": [],
+  "isaret": [
+   [
+    "basla",
+    0.0
+   ],
+   [
+    "oyun",
+    2.02
+   ]
+  ],
+  "kare": 466,
+  "ilk_kare_fark": 0.01
+ },
+ "03-seri-1-lv19": {
+  "notlar": [
+   "tamam",
+   "tamam",
+   "tamam",
+   "tamam",
+   "tamam",
+   "skor None"
+  ],
+  "hatalar": [],
+  "isaret": [
+   [
+    "basla",
+    0.0
+   ],
+   [
+    "oyun",
+    2.02
+   ]
+  ],
+  "kare": 461,
+  "ilk_kare_fark": 0.02
+ },
+ "03-seri-2-lv45": {
+  "notlar": [
+   "tamam",
+   "tamam",
+   "tamam",
+   "tamam",
+   "tamam",
+   "skor None"
+  ],
+  "hatalar": [],
+  "isaret": [
+   [
+    "basla",
+    0.0
+   ],
+   [
+    "oyun",
+    2.01
+   ]
+  ],
+  "kare": 565,
+  "ilk_kare_fark": 0.02
+ },
+ "03-seri-3-lv58": {
+  "notlar": [
+   "tamam",
+   "tamam",
+   "tamam",
+   "tamam",
+   "tamam",
+   "skor None"
+  ],
+  "hatalar": [],
+  "isaret": [
+   [
+    "basla",
+    0.0
+   ],
+   [
+    "oyun",
+    2.01
+   ]
+  ],
+  "kare": 590,
+  "ilk_kare_fark": 0.03
+ },
+ "04-su-lv8": {
+  "notlar": [
+   "tamam",
+   "skor None",
+   "tamam",
+   "tamam",
+   "skor None"
+  ],
+  "hatalar": [],
+  "isaret": [
+   [
+    "basla",
+    0.0
+   ],
+   [
+    "oyun",
+    2.01
+   ]
+  ],
+  "kare": 354,
+  "ilk_kare_fark": 0.02
+ },
+ "05-uzak-lv18": {
+  "notlar": [
+   "tamam",
+   "tamam",
+   "skor None"
+  ],
+  "hatalar": [],
+  "isaret": [
+   [
+    "basla",
+    0.0
+   ],
+   [
+    "oyun",
+    1.01
+   ]
+  ],
+  "kare": 385,
+  "ilk_kare_fark": 0.02
+ },
+ "06-zipla-lv4": {
+  "notlar": [
+   "tamam",
+   "tamam",
+   "tamam",
+   "skor None"
+  ],
+  "hatalar": [],
+  "isaret": [
+   [
+    "basla",
+    0.0
+   ],
+   [
+    "oyun",
+    2.01
+   ]
+  ],
+  "kare": 294,
+  "ilk_kare_fark": 0.01
+ },
+ "07-lig": {
+  "notlar": [
+   "tamam",
+   "tamam",
+   "tamam",
+   "tamam",
+   "skor None"
+  ],
+  "hatalar": [],
+  "isaret": [
+   [
+    "basla",
+    0.0
+   ],
+   [
+    "oyun",
+    2.12
+   ]
+  ],
+  "kare": 380,
+  "ilk_kare_fark": 0.02
+ },
+ "08-blok-lv80": {
+  "notlar": [
+   "tamam",
+   "tamam",
+   "tamam",
+   "skor None"
+  ],
+  "hatalar": [],
+  "isaret": [
+   [
+    "basla",
+    0.0
+   ],
+   [
+    "oyun",
+    2.01
+   ]
+  ],
+  "kare": 322,
+  "ilk_kare_fark": 0.02
+ }
+}
