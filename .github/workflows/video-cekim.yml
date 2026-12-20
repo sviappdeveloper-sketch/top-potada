@@ -1,0 +1,33 @@
+name: Tanıtım videosu görüntü çekimi
+# Yalnızca tanıtım videosu için oyunun ekran kaydını alır ve "tanitim-cekim-cikti" dalına koyar.
+# Play Store'a ya da App Store'a hiçbir şey göndermez.
+on:
+  push:
+    branches: [tanitim-cekim]
+permissions:
+  contents: write
+concurrency: { group: video-cekim, cancel-in-progress: true }
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Oyun görüntüsü çek
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium > /dev/null
+          mkdir -p /tmp/cekim; CIKTI=/tmp/cekim python3 tool/video_cekim.py 2>&1 | tee /tmp/cekim/log.txt || true
+      - name: Çıktıyı dala koy
+        if: always()
+        run: |
+          mkdir -p /tmp/cekim
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -f --orphan tanitim-cekim-cikti
+          git rm -rf --quiet . || true
+          cp -r /tmp/cekim/. .
+          git add -A
+          git commit -m "Çekim ${GITHUB_SHA::7}"
+          git push -f origin tanitim-cekim-cikti
