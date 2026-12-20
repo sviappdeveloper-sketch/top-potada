@@ -1,0 +1,41 @@
+name: Tanıtım videosu 3D giriş (render)
+# Yalnızca tanıtım videosunun 3D giriş sahnesini Blender ile çizer. Mağazaya hiçbir şey göndermez.
+on:
+  push:
+    branches: [tanitim-3d]
+permissions:
+  contents: write
+concurrency: { group: tanitim-3d, cancel-in-progress: true }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        parca: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Blender (bpy) kur
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null
+          pip install --quiet bpy==5.3.1
+      - name: Kareleri çiz
+        run: |
+          P=${{ matrix.parca }}; BAS=$((P*14+1)); SON=$((P*14+14))
+          mkdir -p /tmp/v3d/kare; cp tool/tanitim3d/* /tmp/v3d/
+          cd /tmp/v3d && V3D_DIR=/tmp/v3d python sahne.py anim $BAS $SON 1080 1920 16 2>&1 | grep -E "Fra:.*(Sample 16|Finished)|Saved|Error" | tail -40
+          ls kare | wc -l
+      - name: Parçayı dala koy
+        run: |
+          P=${{ matrix.parca }}
+          mkdir -p /tmp/cikti; cp /tmp/v3d/kare/f_*.png /tmp/cikti/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -f --orphan tanitim-3d-cikti-$P
+          git rm -rf --quiet . || true
+          cp /tmp/cikti/* .
+          git add -A
+          git commit -qm "3D parça $P"
+          git push -f origin tanitim-3d-cikti-$P
