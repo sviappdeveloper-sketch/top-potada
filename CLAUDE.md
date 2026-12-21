@@ -87,6 +87,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - 2026-11-21: Her hesabın kendi canı/BP'si, reklamla +2 can, Güzel/Harika/Efsane yazıları eklendi. iOS 1.0.3 çıktı.
 
 ## Bekleyen işler / kontrol edilecekler
+- 21 Ara 2026: Kullanıcı isteği: destek/iletişim e-postası sviapp.developer@gmail.com yerine iletisim@sviapp.com. Değişiklik `claude/iletisim-eposta` dalında (main'e push derleme/mağaza akışlarını tetiklediği için ayrı dal). **Bir sonraki güncellemede bu dalı main'e al.** Yönetici kimliği olarak kullanılan e-posta listelerine dokunulmadı.
 - **Play üretim 1.0.31 (16 Ara'da gönderildi):** Yayın özeti'nden sonucu kontrol et; onaylanınca yeni AdMob birimleri tüm kullanıcılara gider.
 - **AdMob (16 Ara):** Android reklamları Play'e bağlı AdMob uygulaması `~2846880835`'e taşındı (1.0.31). Eski `~3878524389` ve içindeki 3 reklam birimi artık kullanılmıyor (silmek gerekmez); boş `~1364041684` da kullanılmıyor. Yeni birimlerde reklam başlayınca (AdMob > Uygulamalar > Top Potada ~2846880835) gösterim olup olmadığını kontrol et. Üretime 1.0.31 yalnız kullanıcı onayıyla gider.
 - Play Uygulama içeriği (16 Ara): Reklam=evet, Reklam kimliği=kullanılıyor, Veri güvenliği tamam; değişiklik gerekmedi.
