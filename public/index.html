@@ -445,6 +445,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
 
     <h3>Oyun modları</h3>
     <ul>
+      <li><b>Takım maçı (5'e 5):</b> sol tarafta parmağını sürükleyerek koş. Pas için takım arkadaşına dokun ya da <b>PAS</b> düğmesine basıp ona doğru kaydır; mavi ok pası alacak oyuncuyu gösterir. <b>ŞUT</b> düğmesine dokun ya da basılı tutup gösterge yeşildeyken bırak.</li>
       <li><b>Tek oyuncu → Rakiple oyna:</b> Bilgisayar rakiplere karşı. <b>Hızlı maç</b>ta seviyeyi seçersin: Kolay, Orta, Zor, Efsane (zorlaştıkça savunmacı da artar). Bilgisayar oyuncusunun adı her maçta değişir. <b>Bilgisayar ligi</b> 4 kademelidir (Bronz, Gümüş, Altın, Elmas; Bronz savunmacısız, Gümüş 1, Altın 2, Elmas 2 savunmacı). Her kademedeki şampiyonlukların istatistiklerde ayrı görünür. <b>Bilgisayar turnuvası</b> da yalnızca Efsane'dir. Rakiplerin adının yanında seviye yazmaz (zorluk seçimi yalnızca hızlı maçta var): 10 takımlık ligde herkesle 1 maç yaparsın (9 hafta, her hafta başka saha ve manzara); ilk 2 üst lige çıkar, son 2 düşer, Altın ligin birincisi şampiyon olur. <b>Turnuva</b> online turnuvalarla aynı kurallarla, eleme ya da grup usulü 8/16 kişilik oynanır. Bilgisayar her maçta sahada <b>önce kendi 5 atışını yapar</b> (izlerken sağ alttaki hız düğmesiyle hızlandırabilirsin); sonra sen onun skorunu geçmeye çalışırsın.</li>
       <li><b>Tek oyuncu → Online oyna:</b> <b>Hızlı maç</b>ta rastgele gerçek bir oyuncunun son skoruna karşı oynarsın; online oda ve turnuvalara da buradan geçebilirsin.</li>
       <li><b>Tek oyuncu → Macera:</b> bir <b>dünya haritası</b> üzerinde şehir şehir ilerlersin: İstanbul, Atina, Roma, Paris, Londra, Rio, Barselona, Sidney, Katmandu, Zermatt, Machu Picchu, Las Vegas, Tokyo, Hong Kong, Harbin, Moskova, Reykjavik, Dubai, New York ve Los Angeles. Her şehirde 5 level var, 100 level, en çok puan usulü. Her levelde <b>saha, zemin, pota ve manzara</b> değişir (sokak, park, sahil, çatı, meydan, buz, salon; gündüz, gün batımı, gece). Bir şehri bitirince uçakla sıradaki şehre geçersin. Bazı levellerde pota <b>3 saniyede bir yer değiştirir</b> (zıplamadan önce çember yanıp söner, yeni yeri kesikli görünür); bazılarında <b>tek topla</b> süre bitene kadar en çok basketi atarsın (top her atıştan sonra eline döner, her sayı sabit puan). Çoğu levelde 5 top var (bazılarında 3, 7 ya da 9) ve her levelin kendi macerası var: rüzgâr, fırtına, gece, sis, kar, yağmur, ağır ya da hafif top, uzak, kayan, her topta yer değiştiren potalar, dar ya da daralıp genişleyen çember, altın son top, zıplayan ve kayan savunmacılar, <b>çift pota</b> (iki uçta pota, sen ortadasın; sayıdan sonra öbür potaya atmalısın, aynı potaya üst üste sayı geçmez); her bölümün sonunda da bir patron. Zorluk level level artar. Yıldızsız biten ya da yarıda bırakılan level 1 can götürür; can yoksa Macera açılmaz. Puanına göre 1–3 yıldız kazanırsın; 1 yıldız sonraki leveli açar. Bitirdiğin bir leveli sonuç ekranından ya da level haritasından istediğin kadar <b>tekrar oynayabilirsin</b>; oyun içi menüden de leveli baştan başlatabilirsin (1 can gider). Toplam puanın, her levelin en iyi skorlarının toplamıdır ve bu cihazda saklanır.</li>
@@ -584,6 +585,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
     <h3>Vazgeçme</h3>
     <p>Topu elinde tutup 7 saniye hiç atmazsan oyuncun önce duraksar, sonra yere oturur. Sahaya dokununca kalkar; ama <b>süre bu sırada işlemeye devam eder</b>. Atmadığın şutların hepsi zaten kaçmış sayılır.</p>
 
+    <p style="font-size:12px;opacity:.7">Ses kaynakları: Oculus Audio Pack, Meta (CC BY 4.0, düzenlenerek kullanıldı) · Kenney (CC0) · Freesound: bastianpusch, synthnisse (CC0) · elevenlabs.io</p>
     <div class="cta"><button id="rulesBack">Menüye dön</button></div>
   </div>
 </div>
@@ -916,7 +918,7 @@ function ortBasla(k, v){ const b=SES[k]; if(!b) return; const o=ORT={ k, s:[], g
   const tur=()=>{ if(ORT!==o) return; const s=ac.createBufferSource(), g=ac.createGain(), t=ac.currentTime, d=b.duration, x=.7; s.buffer=b; g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(1,t+x); g.gain.setValueAtTime(1,t+d-x); g.gain.linearRampToValueAtTime(.0001,t+d); s.connect(g).connect(o.g); s.start(); o.s=[...o.s.slice(-1), s]; o.z=setTimeout(tur,(d-x)*1000); }; tur(); }
 setInterval(()=>{ try{ if(!ac || ac.state!=='running') return; const mac=document.body.classList.contains('mac5'), oyunda=mac || (game!=='menu' && !PAUSED && !document.hidden);
   const k=!oyunda || muted || document.hidden ? null : mac || (THEME && THEME.venue==='salon') ? 'ortSalon' : THEME && (THEME.venue==='sahil' || THEME.water==='deniz') ? 'ortDeniz' : (THEME && THEME.time==='night') || (MODE==='level' && curLevel && curLevel.night) ? 'ortGece' : 'ortAcik';
-  if((ORT && ORT.k)!==(k||null)){ ortDur(); if(k) ortBasla(k, k==='ortSalon' ? .22 : k==='ortDeniz' ? .2 : .1); } }catch(e){} }, 600);
+  if((ORT && ORT.k)!==(k||null)){ ortDur(); if(k) ortBasla(k, k==='ortSalon' ? (mac?.42:.3) : k==='ortDeniz' ? .22 : .16); } }catch(e){} }, 600);
 document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('button,.back,.mode,.tap')) sesCal('dokun', .3, jit(.04)); }, true);
 const jit = (a=.06) => 1 + (Math.random()*2-1)*a;
 const sfx = {
@@ -925,7 +927,7 @@ const sfx = {
   bounce(v){ sesCal('bounce', Math.min(.9, v/900), jit(.07)) || tone(95, .09, 'sine', Math.min(.3, v/2000), 60); },
   clang(v){ const k=Math.min(.16, v/3500); sesCal('clang', Math.min(.8, v/1500), jit(.03)) || (tone(720,.18,'triangle',k), tone(1130,.12,'sine',k*.6)); },
   board(v){ sesCal('board', Math.min(.8, v/1400), jit(.05)) || tone(180,.08,'square',Math.min(.07, v/9000)); },
-  swish(){ if(sesCal('swish', .9, jit(.05))){ setTimeout(()=>{ const n=Math.max(1, Math.min(5, court.streak||1)); sesCal('seri'+n, .42); sesCal('cheer', .16+n*.06, jit(.05)); }, 130); return; } noise(.28,.22,2400); setTimeout(()=>{ tone(660,.12,'sine',.12); setTimeout(()=>tone(990,.18,'sine',.12),90); },120); },
+  swish(){ if(sesCal('swish', .9, jit(.05))){ setTimeout(()=>{ const n=Math.max(1, Math.min(5, court.streak||1)); sesCal('seri'+n, .5+n*.06, jit(.04)); }, 130); return; } noise(.28,.22,2400); setTimeout(()=>{ tone(660,.12,'sine',.12); setTimeout(()=>tone(990,.18,'sine',.12),90); },120); },
   throw(){ sesCal('throw', .45, jit(.08)) || noise(.1,.06,900); },
   turn(){ sesCal('turn', .45) || tone(520,.08,'sine',.07); },
   hop(){ sesCal('hop', .55, jit(.05)) || tone(330, .2, 'sine', .1, 620); },

@@ -41,6 +41,10 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-22 (2): Kullanıcı "gerçek basket maçındaki gibi ses" ve "pas atınca oyuncuyu seçsin" dedi (`yatay-3d`, Android 1.1.1 kod 36, sw tp-v14, mağazaya gönderilmedi).
+  - Pas: takım arkadaşına dokun = ona pas; ya da PAS düğmesine basıp yönüne kaydır. Hedefte mavi ok + halka, düğmede forma numarası. Pas hızlandı; yol kapalıysa savunmanın üstünden aşırtma atılır.
+  - Sesler `tool/3d/ses_mac.py` ile gerçek kayıtlardan: salon uğultusu, tezahürat, kaçınca "ooh", tempolu alkış, parke adımı, taban gıcırtısı, pas/yakalama, smaç. Kaynak ve lisanslar `tool/3d/kayit/KAYNAK.md` (Meta kayıtları CC BY: Kurallar'daki kaynak satırını SİLME). `ses.py` artık kullanılmıyor.
+  - ElevenLabs hesabı ücretsiz planda; ücretsiz planda üretilen ses ticari kullanılamaz. Main'deki 1.0.32 / iOS 1.0.8 cheer, swish, bounce, clang kayıtlarını içeriyor: kullanıcıya söylendi.
 - 2026-12-22: Kullanıcının isteğiyle (Claude sohbeti) oyun **yatay ve 3D** oldu; `yatay-3d` dalında, main'e ALINMADI, mağazaya gönderilmedi. Android 1.1.0 (kod 35) deneme APK'sı `test-apk.yml` ile derlenir.
   - Fizik, kurallar, 100 level, lig, online, BP/can aynen `public/index.html` içinde; görüntüyü `public/grafik3d.js` (Three.js) çizer. Kaynak ve derleme: `tool/3d/OKU.md`. WebGL açılmazsa eski 2D çizim sürer.
   - Yeni mod: **Takım maçı 5'e 5** (menüde). Büyük **ŞUT** düğmesi: dokun = şut; basılı tut, gösterge yeşildeyken bırak = isabetli şut; pota dibinde dokununca turnike/smaç. Galibiyet 10 BP. Önceki denemede parmak kaldırma olayı oyuna ulaşmıyordu, düzeltildi.
@@ -93,6 +97,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - 2026-11-21: Her hesabın kendi canı/BP'si, reklamla +2 can, Güzel/Harika/Efsane yazıları eklendi. iOS 1.0.3 çıktı.
 
 ## Bekleyen işler / kontrol edilecekler
+- **ElevenLabs lisansı:** mağazaya yeni sürüm göndermeden önce ya ücretli planda (akış "Top Potada sesler") sesleri yeniden üret ya da `tool/sesler_kayit/` yerine ticari izinli kayıt koy. 22 Ara'da ElevenLabs üretimi sunucu hatası veriyordu (QueryRejectedBySettings).
 - **Yatay 3D sürüm (`yatay-3d`):** kullanıcı deneme APK'sını denesin; kasma sürerse menüdeki kare/sn değerini sor. Onaylarsa main'e al (main'e push Play Alpha'ya gider!), `surum-notu.txt` ve mağaza ekran görüntülerini (artık yatay) güncelle, iOS'u TestFlight'ta dene.
 - **Play üretim 1.0.31 (16 Ara'da gönderildi):** Yayın özeti'nden sonucu kontrol et; onaylanınca yeni AdMob birimleri tüm kullanıcılara gider.
 - **AdMob (16 Ara):** Android reklamları Play'e bağlı AdMob uygulaması `~2846880835`'e taşındı (1.0.31). Eski `~3878524389` ve içindeki 3 reklam birimi artık kullanılmıyor (silmek gerekmez); boş `~1364041684` da kullanılmıyor. Yeni birimlerde reklam başlayınca (AdMob > Uygulamalar > Top Potada ~2846880835) gösterim olup olmadığını kontrol et. Üretime 1.0.31 yalnız kullanıcı onayıyla gider.

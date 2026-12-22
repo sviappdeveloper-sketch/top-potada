@@ -235,6 +235,12 @@ def main():
             s.evaluate('()=>{ for(let i=0;i<4;i++) __mac.step(.016); }')
             s.mouse.up()
             dene('ŞUT düğmesi atış çıkarır', s.evaluate('()=>{ for(let i=0;i<45;i++){ __mac.step(.016); if(__mac.match.ball.on) return true; } return false; }'))
+            # pas: dokunulan takım arkadaşına gider
+            s.evaluate('()=>{ const m=__mac.match; m.start(0,true); const Q=[[3,0],[6,-4],[6,4.5],[9,-6],[9.5,3]]; m.P.forEach(q=>{ q.x=Q[q.i][0]+(q.t?1.8:0); q.z=Q[q.i][1]*(q.t?.7:1); q.vx=q.vz=q.busy=0; }); m.cx=5; m.give(m.P[0]); for(let i=0;i<12;i++) __mac.step(.016); }')
+            x, y = s.evaluate('()=>{ const m=__mac.match, q=m.P[1], v=m.cam.position.clone().set(q.x,1.2,q.z).project(m.cam); return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]; }')
+            s.mouse.click(x, y)
+            s.evaluate('()=>__mac.step(.016)')
+            dene('Pas dokunulan arkadaşa gider', s.evaluate('()=>!!(__mac.match.pend && __mac.match.pend.to===__mac.match.P[1])'))
             s.evaluate('()=>__mac.cik()')
             s.wait_for_timeout(500)
             dene('Takım maçından menüye dönüldü', gorunur(s, '#ovMenu'))
