@@ -34,8 +34,8 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     hatalar = []
     with sync_playwright() as p:
-        tar = p.chromium.launch()
-        s = tar.new_page(viewport={'width': 390, 'height': 844})
+        tar = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+        s = tar.new_page(viewport={'width': 640, 'height': 300})
         s.on('pageerror', lambda e: None if any(k in str(e) for k in YOK_SAY) else hatalar.append(str(e)))
         s.goto(f'http://127.0.0.1:{port}/index.html')
         s.wait_for_timeout(2500)
@@ -215,6 +215,31 @@ def main():
             dene('Can 10 da durur, şampiyonluk canı eklenir', r == [10, 12], str(r))
         except Exception as e:
             dene('Macera/lig testleri', False, str(e)[:200])
+        # Takım maçı (5'e 5): açılır, ŞUT düğmesi basınca atış çıkarır, kapanınca menüye döner
+        try:
+            s.goto(f'http://127.0.0.1:{port}/index.html')
+            s.wait_for_timeout(1500)
+            if gorunur(s, '#ovSplash'):
+                s.click('#ovSplash', force=True)
+                s.wait_for_timeout(700)
+            dene('3D görüntü açık', s.evaluate('()=>!!(window.TP3D && TP3D.on)'))
+            s.evaluate('()=>{ window.__elle=true; }')
+            s.click('#mMac5', timeout=5000)
+            s.wait_for_function('()=>!!window.__mac', timeout=30000)
+            s.evaluate('()=>{ const m=__mac.match; m.start(0,true); const q=m.P[0]; m.give(q); q.x=6; q.z=1; q.busy=0; m.P.forEach(e=>{ if(e!==q){ e.x=-10; e.z=e.i-3; } }); __mac.step(.016); }')
+            if os.environ.get('EKRAN_DIR'):
+                s.screenshot(path=os.path.join(os.environ['EKRAN_DIR'], 'takim-maci.png'))
+            r = s.locator('#k1').bounding_box()
+            s.mouse.move(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)
+            s.mouse.down()
+            s.evaluate('()=>{ for(let i=0;i<4;i++) __mac.step(.016); }')
+            s.mouse.up()
+            dene('ŞUT düğmesi atış çıkarır', s.evaluate('()=>{ for(let i=0;i<45;i++){ __mac.step(.016); if(__mac.match.ball.on) return true; } return false; }'))
+            s.evaluate('()=>__mac.cik()')
+            s.wait_for_timeout(500)
+            dene('Takım maçından menüye dönüldü', gorunur(s, '#ovMenu'))
+        except Exception as e:
+            dene('Takım maçı', False, str(e)[:200])
         tar.close()
     srv.shutdown()
     dene('Sayfada JavaScript hatası yok', not hatalar, ' | '.join(hatalar[:5]))

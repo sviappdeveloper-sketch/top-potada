@@ -7,3 +7,4 @@ node_modules/
 *.jks
 android.keystore
 __pycache__/
+tool/3d/node_modules/

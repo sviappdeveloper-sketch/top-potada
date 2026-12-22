@@ -4,6 +4,7 @@
     <item name="android:statusBarColor">@color/bg</item>
     <item name="android:navigationBarColor">@color/bg</item>
     <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowFullscreen">true</item>
   </style>
-  <color name="bg">#F8ECDC</color>
+  <color name="bg">#211714</color>
 </resources>

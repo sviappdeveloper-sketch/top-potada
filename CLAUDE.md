@@ -23,8 +23,8 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Güncellemeler hem App Store'a hem Google Play'e gidiyor.
 - AdMob reklamları ve Google ile giriş var. Yönetici hesabıyla giriş yapılınca reklam çıkmıyor. TestFlight'ta dış test grubu var.
 - GitHub Actions iş akışları: `apk.yml`, `ios.yml`, `testflight.yml`, `asc-gonder.yml`, `pages.yml`.
-- `test-apk.yml` (2026-12-15): `macera-harita` dalına push → testler + ekran görüntüleri + debug APK → `test-apk` dalına (TopPotada-deneme.apk, ekran/, test.log). Mağazaya hiçbir şey göndermez.
-- Dallar: main, macera-harita (yeni sürüm, main'e alınmadı), test-apk (deneme APK çıktısı), takimlar (macera-harita'ya katıldı), apk, asc-gonder, dis-test, geri-tusu-reklam-yonetici, hesap-ayri-kayit, ios-surumu, oda-sirali-oyun, test-cift-pota, testflight.
+- `test-apk.yml` (2026-12-15): `macera-harita` veya `yatay-3d` dalına push → testler + ekran görüntüleri + debug APK → `test-apk` dalına (TopPotada-deneme.apk, ekran/, test.log). Mağazaya hiçbir şey göndermez.
+- Dallar: main, yatay-3d (yatay 3D sürüm, main'e alınmadı), macera-harita (yeni sürüm, main'e alınmadı), test-apk (deneme APK çıktısı), takimlar (macera-harita'ya katıldı), apk, asc-gonder, dis-test, geri-tusu-reklam-yonetici, hesap-ayri-kayit, ios-surumu, oda-sirali-oyun, test-cift-pota, testflight.
 
 ## Kullanıcının önemli istekleri (kalıcı)
 - Macera modu 100 level olmalı ve zorluk giderek artmalı.
@@ -41,6 +41,12 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-22: Kullanıcının isteğiyle (Claude sohbeti) oyun **yatay ve 3D** oldu; `yatay-3d` dalında, main'e ALINMADI, mağazaya gönderilmedi. Android 1.1.0 (kod 35) deneme APK'sı `test-apk.yml` ile derlenir.
+  - Fizik, kurallar, 100 level, lig, online, BP/can aynen `public/index.html` içinde; görüntüyü `public/grafik3d.js` (Three.js) çizer. Kaynak ve derleme: `tool/3d/OKU.md`. WebGL açılmazsa eski 2D çizim sürer.
+  - Yeni mod: **Takım maçı 5'e 5** (menüde). Büyük **ŞUT** düğmesi: dokun = şut; basılı tut, gösterge yeşildeyken bırak = isabetli şut; pota dibinde dokununca turnike/smaç. Galibiyet 10 BP. Önceki denemede parmak kaldırma olayı oyuna ulaşmıyordu, düzeltildi.
+  - Kasma: bütün manzaralar ve salon hazır resim oldu (`public/saha/`), gölge haritası yok, oyuncu modelleri hafifledi, çözünürlük yavaş telefonda kendiliğinden iner. Menüde "Görüntü: Otomatik/Akıcı/Güzel" düğmesi ve kare/sn bilgisi var. Gerçek telefonda henüz ölçülmedi.
+  - Sesler `tool/3d/ses.py` ile yeniden üretildi (ElevenLabs kayıtları bu dalda kullanılmıyor; eskileri main'de `tool/sesler_kayit/`). `ses_uret.py` çalıştırılırsa `sesler.js` eskiye döner.
+  - Android `sensorLandscape`, durum çubuğu gizli, üç düğmeli çubuk için kenar boşluğu; iOS yönü de yatay yapıldı (iOS denenmedi). sw tp-v13. Testler 47/47.
 - 2026-12-20 22:00: Kullanıcı "sesleri değiş ve üretime gönder, ikisine de" dedi. `macera-harita` (beyazlık + ElevenLabs sesleri) main'e alındı; Android **1.0.32 (kod 34)**, iOS **1.0.8**. apk.yml kod 34'ü Alpha'ya yükledi/incelemeye gönderdi. Play Console'da üretim sürümü 34 (%100, tüm ülkeler, Türkçe not) oluşturuldu; Yayın özeti 22:17'de üretim 34'ü incelemede gösteriyordu. iOS: testflight.yml derleme 118; asc-gonder (gonder=hayir) 1.0.8'i hazırladı, derleme 118 bağlandı, metin/ekranlar yazıldı. **asc-gonder.yml artık varsayılan yalnız hazırlar**; Apple'a göndermek için elle `gonder=evet` ile çalıştır. 22:19 kullanıcı "Evet" dedi: asc-gonder gonder=evet ile **1.0.8 (derleme 118) Apple incelemesine gönderildi**. Play üretim 34 hızlı kontrolleri geçti, incelemede.
 - 2026-12-20: Kullanıcı oyun seslerini yapay buldu ("sac plakalar yıkılıyor gibi"). Basket sonrası tezahürat (cheer), file (swish), top sekmesi (bounce) ve çember (clang) ElevenLabs ile üretilen doğal kayıtlarla değişti; kayıtlar `tool/sesler_kayit/`, `ses_uret.py` bunları sentezin yerine koyar (sw tp-v12, `macera-harita`). Mağazaya gönderilmedi.
 - 2026-12-20: Kullanıcı top ve oyuncunun çevresindeki beyazlığı istemedi: `draw()` içindeki beyaz `shadowBlur` hale ve `drawBall` içindeki beyaz dış halka kaldırıldı (main üstüne, `macera-harita` dalında; sw tp-v11). Mağazaya gönderilmedi.
@@ -87,6 +93,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - 2026-11-21: Her hesabın kendi canı/BP'si, reklamla +2 can, Güzel/Harika/Efsane yazıları eklendi. iOS 1.0.3 çıktı.
 
 ## Bekleyen işler / kontrol edilecekler
+- **Yatay 3D sürüm (`yatay-3d`):** kullanıcı deneme APK'sını denesin; kasma sürerse menüdeki kare/sn değerini sor. Onaylarsa main'e al (main'e push Play Alpha'ya gider!), `surum-notu.txt` ve mağaza ekran görüntülerini (artık yatay) güncelle, iOS'u TestFlight'ta dene.
 - **Play üretim 1.0.31 (16 Ara'da gönderildi):** Yayın özeti'nden sonucu kontrol et; onaylanınca yeni AdMob birimleri tüm kullanıcılara gider.
 - **AdMob (16 Ara):** Android reklamları Play'e bağlı AdMob uygulaması `~2846880835`'e taşındı (1.0.31). Eski `~3878524389` ve içindeki 3 reklam birimi artık kullanılmıyor (silmek gerekmez); boş `~1364041684` da kullanılmıyor. Yeni birimlerde reklam başlayınca (AdMob > Uygulamalar > Top Potada ~2846880835) gösterim olup olmadığını kontrol et. Üretime 1.0.31 yalnız kullanıcı onayıyla gider.
 - Play Uygulama içeriği (16 Ara): Reklam=evet, Reklam kimliği=kullanılıyor, Veri güvenliği tamam; değişiklik gerekmedi.

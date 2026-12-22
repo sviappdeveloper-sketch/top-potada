@@ -31,7 +31,7 @@ final class GameViewController: UIViewController {
 
   override var prefersStatusBarHidden: Bool { true }
   override var prefersHomeIndicatorAutoHidden: Bool { true }
-  override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
+  override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
 
   override func viewDidLoad() {
     super.viewDidLoad()

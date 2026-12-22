@@ -3,7 +3,7 @@ name: Deneme APK (yeni özellik dalları)
 # "test-apk" dalına koyar. Play Store'a ya da App Store'a hiçbir şey göndermez.
 on:
   push:
-    branches: [macera-harita]
+    branches: [macera-harita, yatay-3d]
   workflow_dispatch:
 permissions:
   contents: write

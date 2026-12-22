@@ -105,7 +105,22 @@ public class MainActivity extends Activity {
         return true;
       }
     });
-    setContentView(web);
+    // Yatay tam ekran: çentik alanı kullanılır; üç düğmeli gezinme çubuğu varsa oyun onun yanında kalır
+    if (android.os.Build.VERSION.SDK_INT >= 28) {
+      android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+      lp.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+      getWindow().setAttributes(lp);
+    }
+    getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    android.widget.FrameLayout kok = new android.widget.FrameLayout(this);
+    kok.setBackgroundColor(0xFF211714);
+    kok.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+    if (android.os.Build.VERSION.SDK_INT >= 30) kok.setOnApplyWindowInsetsListener((v, ins) -> {
+      android.graphics.Insets b = ins.getInsets(android.view.WindowInsets.Type.tappableElement());
+      v.setPadding(b.left, 0, b.right, b.bottom);
+      return ins;
+    });
+    setContentView(kok);
     if (saved != null) web.restoreState(saved);
     else web.loadUrl("https://" + HOST + "/assets/www/index.html?kaynak=android");
     setupAds();
