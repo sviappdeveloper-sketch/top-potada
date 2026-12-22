@@ -50,7 +50,7 @@ function material(o){
         b*=mix(.62,1.,smoothstep(.034,.006,q.y)); float h=1.-st(length(qs-vec2(.0072,.0085))-.0052); h+=.5*(1.-st(length(qs+vec2(.007,.0085))-.0026)); gGlow=vec3(h*.95); if(vR.z<.11) b=uC[0]; gRough=.16; }
       else if(vPt==11){ float v=vAx*10.; b=mix(vec3(.93,.92,.88),b,st(v-.34)); b=mix(b,vec3(.72,.2,.2),st(v-.62+vR.x*vR.x*160.)); b=mix(uC[0]*vec3(.42,.2,.18),b,smoothstep(.06,.3,uOp)); gRough=.35; }
       else if(vPt==14){ gRough=.9; b*=.93+.07*sin(vR.y*1400.); }
-      b*=mix(mix(vec3(.42,.34,.36),vec3(.62,.34,.28),gSkin),vec3(1.),vAo); diffuseColor.rgb=b;`)
+      b*=mix(mix(vec3(.74,.70,.72),vec3(.82,.64,.58),gSkin),vec3(1.),vAo); diffuseColor.rgb=b;`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRough;')
     .replace('#include <opaque_fragment>',`float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
       outgoingLight+=diffuseColor.rgb*(gSkin*vec3(.10,.035,.02)+fr*mix(vec3(.30),vec3(.75,.42,.3),gSkin)); outgoingLight+=gGlow+uHi*fr*vec3(1.,.95,.9);

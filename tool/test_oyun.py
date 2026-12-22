@@ -269,12 +269,12 @@ def main():
             s.mouse.click(x, y)
             s.evaluate('()=>__mac.step(.016)')
             dene('Pas dokunulan arkadaşa gider', s.evaluate('()=>!!(__mac.match.pend && __mac.match.pend.to===__mac.match.P[1])'))
-            # sunucu ve titreşim durdurma menüsünden kapanır
+            # titreşim durdurma menüsünden kapanır
             s.evaluate('()=>__mac.geri()')
-            s.click('#psu'); s.click('#pt')
-            dene('Sunucu ve titreşim kapanıyor', s.inner_text('#psu') == 'Sunucu kapalı' and s.inner_text('#pt') == 'Titreşim kapalı')
-            s.click('#psu'); s.click('#pt'); s.click('#pd')
-            dene('Sunucu cümleleri yüklü', s.evaluate('()=>!!window.TP_SUNUCU && Object.keys(TP_SUNUCU).length>=20'))
+            s.click('#pt')
+            dene('Titreşim kapanıyor', s.inner_text('#pt') == 'Titreşim kapalı')
+            s.click('#pt'); s.click('#pd')
+            dene('Spiker yok', s.evaluate("()=>!window.TP_SUNUCU && !__mac.match.io.sun && !document.querySelector('script[src*=sunucu]')"))
             s.evaluate('()=>__mac.cik()')
             s.wait_for_timeout(500)
             dene('Takım maçından menüye dönüldü', gorunur(s, '#ovMenu'))

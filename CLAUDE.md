@@ -41,6 +41,10 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-23: Kullanıcı "grafikler net değil, topun ve oyuncuların civarında siyahlık var, kaldır; spikeri de kaldır" dedi (`yatay-3d`, Android 1.1.5 kod 40, sw tp-v18, mağazaya gönderilmedi).
+  - Siyahlık: topun koyu kenar çizgisi ile oyuncu/top altındaki koyu gölge lekeleri tamamen kaldırıldı, oyuncudaki gölge tonu ve top çizgileri açıldı. GERİ EKLEME.
+  - Netlik: 100 manzara bulanıklık olmadan 2160x975 yeniden üretildi (sis çok az), salon zemini 3072, tribün 2048. Oyun artık en fazla 2 kat çözünürlükte başlar; yalnız karelerin çoğu yavaşsa (ortanca >21 ms) iner, 1'in altına inmez (`tp3d-net`). Her açılışta bir kademe yukarı dener.
+  - Spiker (sunucu) tamamen çıkarıldı: `sunucu.js`, düğmeleri, kayıtları. Ücretsiz ses aracı (VoiceStudio / Caramel 2) denemesi bu yüzden gereksiz kaldı.
 - 2026-12-22 (5): Kullanıcı Türkçe spikeri beğenmedi ("sunucu asla bu maça olmaz, İngilizce sunsun ama çok ateşli bağırarak"). Spiker artık **İngilizce ve bağırıyor** (32 cümle, ElevenLabs eleven_v4; `yatay-3d`, Android 1.1.4 kod 39, sw tp-v17, mağazaya gönderilmedi). Konuşurken salon uğultusu kısılır. Türkçe yapay sese dönme. Bu kayıtlar da ücretsiz planda üretildi (aşağıdaki lisans maddesi). ElevenLabs'te Aralık için ~165 kredi kaldı.
 - 2026-12-22 (4): Kullanıcı isteği (`yatay-3d`, Android 1.1.3 kod 38, sw tp-v16, mağazaya gönderilmedi): takım maçında tuşlar hafif titrer (oyunun ortak `VIB` ayarı); "civcivli çocuk ayakkabısı" gibi gelen taban gıcırtısı (`gicir`) tamamen kaldırıldı, GERİ EKLEME; adım sesi kısıldı; maç sunucusu (spiker) eklendi.
   - Sunucu: `public/sunucu.js` (35 cümle), index.html `SUNUCU.de(grup, önem, gecikme)`; takım maçı, bilgisayar/online/aynı telefon maçlarında konuşur, Macera'da konuşmaz. Kapatma: takım maçı durdurma ekranı ve oyun menüsü (`store('sunucu')`).
@@ -103,7 +107,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - 2026-11-21: Her hesabın kendi canı/BP'si, reklamla +2 can, Güzel/Harika/Efsane yazıları eklendi. iOS 1.0.3 çıktı.
 
 ## Bekleyen işler / kontrol edilecekler
-- **ElevenLabs lisansı (spiker + cheer, swish, bounce, clang):** mağazaya yeni sürüm göndermeden önce ya ücretli planda (akış "Top Potada sesler") sesleri yeniden üret ya da `tool/sesler_kayit/` yerine ticari izinli kayıt koy.
+- **ElevenLabs lisansı (cheer, swish, bounce, clang):** mağazaya yeni sürüm göndermeden önce ya ücretli planda (akış "Top Potada sesler") sesleri yeniden üret ya da `tool/sesler_kayit/` yerine ticari izinli kayıt koy.
 - **Yatay 3D sürüm (`yatay-3d`):** kullanıcı deneme APK'sını denesin; kasma sürerse menüdeki kare/sn değerini sor. Onaylarsa main'e al (main'e push Play Alpha'ya gider!), `surum-notu.txt` ve mağaza ekran görüntülerini (artık yatay) güncelle, iOS'u TestFlight'ta dene.
 - **Play üretim 1.0.31 (16 Ara'da gönderildi):** Yayın özeti'nden sonucu kontrol et; onaylanınca yeni AdMob birimleri tüm kullanıcılara gider.
 - **AdMob (16 Ara):** Android reklamları Play'e bağlı AdMob uygulaması `~2846880835`'e taşındı (1.0.31). Eski `~3878524389` ve içindeki 3 reklam birimi artık kullanılmıyor (silmek gerekmez); boş `~1364041684` da kullanılmıyor. Yeni birimlerde reklam başlayınca (AdMob > Uygulamalar > Top Potada ~2846880835) gösterim olup olmadığını kontrol et. Üretime 1.0.31 yalnız kullanıcı onayıyla gider.

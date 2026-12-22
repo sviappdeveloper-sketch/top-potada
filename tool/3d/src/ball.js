@@ -2,8 +2,8 @@ import * as THREE from 'three';
 export const BR=.12, G=9.8;
 export function ballMesh(){
   const m=new THREE.MeshLambertMaterial({color:'#e06a1c',emissive:"#5a2204",emissiveIntensity:.5}); m.onBeforeCompile=s=>{ s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=normalize(position);');
-    s.fragmentShader='varying vec3 vO;\n'+s.fragmentShader.replace('#include <color_fragment>','float w=.035; float d=min(abs(vO.x),abs(vO.y)); d=min(d,abs(length(vec2(abs(vO.x)-1.12,vO.y))-.62)); float l=1.-smoothstep(w,w+.025,d); vec3 q=vO*46.; float peb=sin(q.x)*sin(q.y)*sin(q.z); diffuseColor.rgb=mix(diffuseColor.rgb*(1.+.12*peb),vec3(.05,.03,.025),l);'); };
-  const b=new THREE.Mesh(new THREE.SphereGeometry(BR,20,14),m); b.castShadow=true; return b; }
+    s.fragmentShader='varying vec3 vO;\n'+s.fragmentShader.replace('#include <color_fragment>','float w=.026; float d=min(abs(vO.x),abs(vO.y)); d=min(d,abs(length(vec2(abs(vO.x)-1.12,vO.y))-.62)); float aa=max(.012,fwidth(d)); float l=1.-smoothstep(w-aa*.5,w+aa*.8,d); vec3 q=vO*46.; float peb=sin(q.x)*sin(q.y)*sin(q.z); diffuseColor.rgb=mix(diffuseColor.rgb*(1.+.12*peb),vec3(.24,.09,.03),l);'); };
+  const b=new THREE.Mesh(new THREE.SphereGeometry(BR,28,20),m); b.castShadow=true; return b; }
 // atış hızı: hedefe, istenen tepe yüksekliğiyle
 export function lob(s,t,h,out){ h=Math.max(h,Math.max(s.y,t.y)+.15); const vy=Math.sqrt(2*G*(h-s.y)), T=vy/G+Math.sqrt(2*(h-t.y)/G); out.set((t.x-s.x)/T,vy,(t.z-s.z)/T); return T; }
 const n=new THREE.Vector3(), ax=new THREE.Vector3(), dq=new THREE.Quaternion();

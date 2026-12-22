@@ -129,7 +129,7 @@ export function buildHoop(THREE = T3, opts = {}) {
 /* ------------------------------------------------------------------ floor */
 function floorTexture(THREE, aniso) {
   const W = 2048, H = 1216, S = 64; // 32 x 19 m
-  const [c, g] = canvas(W, H);
+  const [c, g] = canvas(W * 1.5, H * 1.5); g.scale(1.5, 1.5); // net zemin
   const R = rng(7);
   const X = x => (x + 16) * S, Z = z => (z + 9.5) * S;
   const planks = (x0, y0, w, h, base, pw) => {
