@@ -125,7 +125,7 @@ public class MainActivity extends Activity {
       lp.rotationAnimation = android.view.WindowManager.LayoutParams.ROTATION_ANIMATION_JUMPCUT;
       getWindow().setAttributes(lp);
     }
-    web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+    web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
     web.setVerticalScrollBarEnabled(false);
     web.setHorizontalScrollBarEnabled(false);
     web.setBackgroundColor(0xFFFBEFDC);
