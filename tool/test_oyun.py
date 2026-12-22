@@ -215,6 +215,34 @@ def main():
             dene('Can 10 da durur, şampiyonluk canı eklenir', r == [10, 12], str(r))
         except Exception as e:
             dene('Macera/lig testleri', False, str(e)[:200])
+        # Yatay menüler: hiçbir ekran aşağı yukarı taşmaz, geri düğmesi görünür
+        try:
+            s.goto(f'http://127.0.0.1:{port}/index.html?test=1')
+            s.wait_for_timeout(1500)
+            if gorunur(s, '#ovSplash'):
+                s.click('#ovSplash', force=True)
+                s.wait_for_timeout(700)
+            tasan = []
+            for ad, js in [('menu', 'goMenu()'), ('solo', 'showSolo()'), ('multi', 'showMulti()'), ('turnuva', 'showTours()'), ('lig', 'showLeague()'), ('puan', 'showStand()'),
+                           ('istatistik', 'showStats()'), ('kurallar', "document.getElementById('mRules').click()"), ('takimlar', 'showTeams()'), ('oyuncu', 'showPlayer()'),
+                           ('hesap', 'showAccount()'), ('rakip', 'showCpuHub()'), ('macera', 'showLevels()'), ('kurulum', "showOnly('ovStart')"), ('oda', "showOnly('ovLobby')"), ('can', '(goMenu(), showLives())')]:
+                s.evaluate('c=>window.__tpEval(c)', '()=>{ closeLives(); goMenu(); ' + js + '; }')
+                s.wait_for_timeout(350)
+                k = s.evaluate('''()=>{ const o=[...document.querySelectorAll('.ov:not(.hidden)')].sort((a,b)=>(+getComputedStyle(b).zIndex||0)-(+getComputedStyle(a).zIndex||0))[0], c=o.querySelector('.card'), r=c.getBoundingClientRect();
+                  return o.scrollHeight>o.clientHeight+1 || r.top<0 || r.bottom>innerHeight+1 || c.scrollHeight>c.clientHeight+18; }''')
+                if k:
+                    tasan.append(ad)
+            dene('Yatayda hiçbir menü dikey taşmıyor', not tasan, ', '.join(tasan))
+            s.evaluate('c=>window.__tpEval(c)', "()=>{ closeLives(); goMenu(); document.getElementById('mRules').click(); }")
+            s.wait_for_timeout(300)
+            s.click('#yp button:last-child')
+            s.wait_for_timeout(200)
+            dene('Kurallar yana sayfa çevriliyor', s.inner_text('#yp span').startswith('2 /') and s.evaluate("()=>document.querySelector('#ovRules .card').scrollLeft>200"))
+            s.click('#rulesBack')
+            s.wait_for_timeout(400)
+            dene('Geri düğmesi menüye döner', gorunur(s, '#ovMenu'))
+        except Exception as e:
+            dene('Yatay menü testleri', False, str(e)[:200])
         # Takım maçı (5'e 5): açılır, ŞUT düğmesi basınca atış çıkarır, kapanınca menüye döner
         try:
             s.goto(f'http://127.0.0.1:{port}/index.html')

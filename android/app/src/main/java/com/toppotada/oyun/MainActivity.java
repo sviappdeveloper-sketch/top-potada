@@ -66,6 +66,14 @@ public class MainActivity extends Activity {
   private static final String WEB_CLIENT_ID = "746866370670-sts0eebodr8nm0d1f8p5brsqc971p6tu.apps.googleusercontent.com";
 
   private WebView web;
+  private android.widget.FrameLayout kok;
+  private boolean acildi = false;
+  private void acilisBitti() {
+    if (acildi || kok == null) return;
+    acildi = true;
+    kok.setBackgroundColor(0xFF211714);
+    kok.invalidate();
+  }
   private CredentialManager creds;
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Executor onMain = main::post;
@@ -112,15 +120,33 @@ public class MainActivity extends Activity {
       getWindow().setAttributes(lp);
     }
     getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-    android.widget.FrameLayout kok = new android.widget.FrameLayout(this);
-    kok.setBackgroundColor(0xFF211714);
+    { // telefon dik dururken açılınca dönme animasyonu görünmesin
+      android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+      lp.rotationAnimation = android.view.WindowManager.LayoutParams.ROTATION_ANIMATION_JUMPCUT;
+      getWindow().setAttributes(lp);
+    }
+    web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+    web.setVerticalScrollBarEnabled(false);
+    web.setHorizontalScrollBarEnabled(false);
+    web.setBackgroundColor(0xFFFBEFDC);
+    kok = new android.widget.FrameLayout(this);
+    kok.setBackgroundColor(0xFFFBEFDC);
     kok.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
     if (android.os.Build.VERSION.SDK_INT >= 30) kok.setOnApplyWindowInsetsListener((v, ins) -> {
-      android.graphics.Insets b = ins.getInsets(android.view.WindowInsets.Type.tappableElement());
+      android.graphics.Insets b = android.graphics.Insets.max(ins.getInsets(android.view.WindowInsets.Type.tappableElement()), ins.getInsets(android.view.WindowInsets.Type.ime()));   // klavye açılınca oyun küçülür, yazı kutusu altında kalmaz
       v.setPadding(b.left, 0, b.right, b.bottom);
       return ins;
     });
     setContentView(kok);
+    // Sistem açılış ekranı, oyunun kendi açılışı çizilene kadar kalır (en fazla 5 sn); arada boş/yarım ekran görünmez
+    main.postDelayed(this::acilisBitti, 5000);
+    kok.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+      @Override public boolean onPreDraw() {
+        if (!acildi) return false;
+        kok.getViewTreeObserver().removeOnPreDrawListener(this);
+        return true;
+      }
+    });
     if (saved != null) web.restoreState(saved);
     else web.loadUrl("https://" + HOST + "/assets/www/index.html?kaynak=android");
     setupAds();
@@ -275,6 +301,7 @@ public class MainActivity extends Activity {
   }
 
   private class Bridge {
+    @JavascriptInterface public void hazir() { main.post(MainActivity.this::acilisBitti); }
     @JavascriptInterface public void googleSignIn() { main.post(MainActivity.this::googleSignIn); }
     @JavascriptInterface public void googleSignOut() { main.post(MainActivity.this::googleSignOut); }
     @JavascriptInterface public void showInterstitial() { main.post(MainActivity.this::showInterstitial); }

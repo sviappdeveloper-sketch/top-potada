@@ -41,6 +41,9 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-22 (3): Kullanıcı "açılışta bir an başka ekran geliyor" ve "menüler yatay ekrana sığsın, aşağı yukarı oynamasın" dedi (`yatay-3d`, Android 1.1.2 kod 37, sw tp-v15, mağazaya gönderilmedi).
+  - Menüler: `duzen()` (index.html) her ekranı açılınca/değişince ölçer; içerik 1-3 sütuna bölünür, sığmazsa ◀ ▶ ile ya da yana kaydırarak sayfa çevrilir. Dikey kaydırma YOK; yeni ekran eklerken de böyle kalsın. Başlık (`h1`/`h2`) ve `.back`/`.cta` üst şeritte sabit. Ana menü 3 büyük + 4 + 5 düğme. Macera haritası solda, leveller sağda.
+  - Açılış: Android sistem açılış ekranı oyun `TPAndroid.hazir()` diyene kadar (en fazla 5 sn) kalır, renk aynı krem; dönme animasyonu kapalı. Klavye açılınca kök görünüm IME kadar küçülür.
 - 2026-12-22 (2): Kullanıcı "gerçek basket maçındaki gibi ses" ve "pas atınca oyuncuyu seçsin" dedi (`yatay-3d`, Android 1.1.1 kod 36, sw tp-v14, mağazaya gönderilmedi).
   - Pas: takım arkadaşına dokun = ona pas; ya da PAS düğmesine basıp yönüne kaydır. Hedefte mavi ok + halka, düğmede forma numarası. Pas hızlandı; yol kapalıysa savunmanın üstünden aşırtma atılır.
   - Sesler `tool/3d/ses_mac.py` ile gerçek kayıtlardan: salon uğultusu, tezahürat, kaçınca "ooh", tempolu alkış, parke adımı, taban gıcırtısı, pas/yakalama, smaç. Kaynak ve lisanslar `tool/3d/kayit/KAYNAK.md` (Meta kayıtları CC BY: Kurallar'daki kaynak satırını SİLME). `ses.py` artık kullanılmıyor.
