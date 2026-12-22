@@ -17,6 +17,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
 </script>
 <script src="sesler.js"></script>
 <script src="grafik3d.js"></script>
+<script src="sunucu.js" defer></script>
 <script type="module" src="backend.js"></script>
 <style>
   :root{--bg:#f8ecdc;--ink:#26221e;--muted:#958e83;--ball:#d9ccb1;--hot:#b8644a}
@@ -396,6 +397,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
   <div class="menu-btns">
     <button id="pzResume">Devam et</button>
     <button class="btn-ghost" id="pzSound">Ses: Açık</button>
+    <button class="btn-ghost" id="pzSun">Sunucu: Açık</button>
     <button class="btn-ghost" id="pzVib">Titreşim: Açık</button>
     <button class="btn-ghost" id="pzRestart" style="display:none">↻ Leveli baştan başlat</button>
     <button class="btn-ghost pz-quit" id="pzQuit">Oyunu bitir</button>
@@ -477,7 +479,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
 
     <h3>Oyun modları</h3>
     <ul>
-      <li><b>Takım maçı (5'e 5):</b> sol tarafta parmağını sürükleyerek koş. Pas için takım arkadaşına dokun ya da <b>PAS</b> düğmesine basıp ona doğru kaydır; mavi ok pası alacak oyuncuyu gösterir. <b>ŞUT</b> düğmesine dokun ya da basılı tutup gösterge yeşildeyken bırak.</li>
+      <li><b>Takım maçı (5'e 5):</b> sol tarafta parmağını sürükleyerek koş. Pas için takım arkadaşına dokun ya da <b>PAS</b> düğmesine basıp ona doğru kaydır; mavi ok pası alacak oyuncuyu gösterir. <b>ŞUT</b> düğmesine dokun ya da basılı tutup gösterge yeşildeyken bırak. Sunucuyu ve titreşimi durdurma menüsünden kapatabilirsin.</li>
       <li><b>Tek oyuncu → Rakiple oyna:</b> Bilgisayar rakiplere karşı. <b>Hızlı maç</b>ta seviyeyi seçersin: Kolay, Orta, Zor, Efsane (zorlaştıkça savunmacı da artar). Bilgisayar oyuncusunun adı her maçta değişir. <b>Bilgisayar ligi</b> 4 kademelidir (Bronz, Gümüş, Altın, Elmas; Bronz savunmacısız, Gümüş 1, Altın 2, Elmas 2 savunmacı). Her kademedeki şampiyonlukların istatistiklerde ayrı görünür. <b>Bilgisayar turnuvası</b> da yalnızca Efsane'dir. Rakiplerin adının yanında seviye yazmaz (zorluk seçimi yalnızca hızlı maçta var): 10 takımlık ligde herkesle 1 maç yaparsın (9 hafta, her hafta başka saha ve manzara); ilk 2 üst lige çıkar, son 2 düşer, Altın ligin birincisi şampiyon olur. <b>Turnuva</b> online turnuvalarla aynı kurallarla, eleme ya da grup usulü 8/16 kişilik oynanır. Bilgisayar her maçta sahada <b>önce kendi 5 atışını yapar</b> (izlerken sağ alttaki hız düğmesiyle hızlandırabilirsin); sonra sen onun skorunu geçmeye çalışırsın.</li>
       <li><b>Tek oyuncu → Online oyna:</b> <b>Hızlı maç</b>ta rastgele gerçek bir oyuncunun son skoruna karşı oynarsın; online oda ve turnuvalara da buradan geçebilirsin.</li>
       <li><b>Tek oyuncu → Macera:</b> bir <b>dünya haritası</b> üzerinde şehir şehir ilerlersin: İstanbul, Atina, Roma, Paris, Londra, Rio, Barselona, Sidney, Katmandu, Zermatt, Machu Picchu, Las Vegas, Tokyo, Hong Kong, Harbin, Moskova, Reykjavik, Dubai, New York ve Los Angeles. Her şehirde 5 level var, 100 level, en çok puan usulü. Her levelde <b>saha, zemin, pota ve manzara</b> değişir (sokak, park, sahil, çatı, meydan, buz, salon; gündüz, gün batımı, gece). Bir şehri bitirince uçakla sıradaki şehre geçersin. Bazı levellerde pota <b>3 saniyede bir yer değiştirir</b> (zıplamadan önce çember yanıp söner, yeni yeri kesikli görünür); bazılarında <b>tek topla</b> süre bitene kadar en çok basketi atarsın (top her atıştan sonra eline döner, her sayı sabit puan). Çoğu levelde 5 top var (bazılarında 3, 7 ya da 9) ve her levelin kendi macerası var: rüzgâr, fırtına, gece, sis, kar, yağmur, ağır ya da hafif top, uzak, kayan, her topta yer değiştiren potalar, dar ya da daralıp genişleyen çember, altın son top, zıplayan ve kayan savunmacılar, <b>çift pota</b> (iki uçta pota, sen ortadasın; sayıdan sonra öbür potaya atmalısın, aynı potaya üst üste sayı geçmez); her bölümün sonunda da bir patron. Zorluk level level artar. Yıldızsız biten ya da yarıda bırakılan level 1 can götürür; can yoksa Macera açılmaz. Puanına göre 1–3 yıldız kazanırsın; 1 yıldız sonraki leveli açar. Bitirdiğin bir leveli sonuç ekranından ya da level haritasından istediğin kadar <b>tekrar oynayabilirsin</b>; oyun içi menüden de leveli baştan başlatabilirsin (1 can gider). Toplam puanın, her levelin en iyi skorlarının toplamıdır ve bu cihazda saklanır.</li>
@@ -617,7 +619,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
     <h3>Vazgeçme</h3>
     <p>Topu elinde tutup 7 saniye hiç atmazsan oyuncun önce duraksar, sonra yere oturur. Sahaya dokununca kalkar; ama <b>süre bu sırada işlemeye devam eder</b>. Atmadığın şutların hepsi zaten kaçmış sayılır.</p>
 
-    <p style="font-size:12px;opacity:.7">Ses kaynakları: Oculus Audio Pack, Meta (CC BY 4.0, düzenlenerek kullanıldı) · Kenney (CC0) · Freesound: bastianpusch, synthnisse (CC0) · elevenlabs.io</p>
+    <p style="font-size:12px;opacity:.7">Ses kaynakları: Oculus Audio Pack, Meta (CC BY 4.0, düzenlenerek kullanıldı) · Kenney (CC0) · Freesound: bastianpusch, synthnisse (CC0) · Sunucu: Piper, fettah sesi (CC0) · elevenlabs.io</p>
     <div class="cta"><button id="rulesBack">Menüye dön</button></div>
   </div>
 </div>
@@ -883,7 +885,7 @@ window.addEventListener('resize', resize); resize();
 // bağlı tutulur (anahtarın başına hesap kimliği eklenir). Ses, titreşim, hız ve aynı telefondaki
 // oyuncu adları gibi telefon ayarları ortaktır. Çıkış yapıp başka hesapla girince o hesabın kendi
 // hakları yüklenir.
-const STORE_DEV = new Set(['muted','vib','botSpeed','players','name0','name1','name2','name3','acc','cikis']);
+const STORE_DEV = new Set(['muted','vib','sunucu','botSpeed','players','name0','name1','name2','name3','acc','cikis']);
 let STORE_ACC = (()=>{ try{ return localStorage.getItem('atmaya-devam-acc')||''; }catch(e){ return ''; } })();
 function storeKey(k){ return 'atmaya-devam-' + (STORE_ACC && !STORE_DEV.has(k) ? 'u.'+STORE_ACC+'.' : '') + k; }
 function store(k, v){ try { if(v===undefined) return localStorage.getItem(storeKey(k)); localStorage.setItem(storeKey(k), String(v));
@@ -952,14 +954,26 @@ setInterval(()=>{ try{ if(!ac || ac.state!=='running') return; const mac=documen
   const k=!oyunda || muted || document.hidden ? null : mac || (THEME && THEME.venue==='salon') ? 'ortSalon' : THEME && (THEME.venue==='sahil' || THEME.water==='deniz') ? 'ortDeniz' : (THEME && THEME.time==='night') || (MODE==='level' && curLevel && curLevel.night) ? 'ortGece' : 'ortAcik';
   if((ORT && ORT.k)!==(k||null)){ ortDur(); if(k) ortBasla(k, k==='ortSalon' ? (mac?.42:.3) : k==='ortDeniz' ? .22 : .16); } }catch(e){} }, 600);
 document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('button,.back,.mode,.tap')) sesCal('dokun', .3, jit(.04)); }, true);
+// ---------- maç sunucusu (spiker): aynı anda tek cümle; önem 0-4, düşük önemli cümleler seyrek ----------
+const SUNUCU=(()=>{ let acik=store('sunucu')!=='0', cal=null, son=-1e9, onem=0, z=0; const D={}, S={};
+  const sus=()=>{ clearTimeout(z); z=0; if(cal){ const c=cal; cal=null; try{ c.g.gain.setTargetAtTime(.0001, ac.currentTime, .04); c.s.stop(ac.currentTime+.2); }catch(e){} } };
+  const coz=(k,i)=>{ const a=k+i; if(D[a]) return D[a]; const bin=atob(TP_SUNUCU[k][i]), u=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) u[j]=bin.charCodeAt(j); return D[a]=new Promise((ok,no)=>{ const p=ac.decodeAudioData(u.buffer, ok, no); if(p && p.catch) p.catch(no); }); };
+  function de(k, o=1, gec=.1){
+    const L=window.TP_SUNUCU && TP_SUNUCU[k]; if(!acik || muted || !ac || !L) return false;
+    const t=performance.now(), ara=t-son; if((cal || z) && o<=onem) return false; if(ara<(o===0?9000:o===1?4500:o===2?1800:0)) return false; if(o===0 && Math.random()<.45) return false;
+    sus(); let i=Math.floor(Math.random()*L.length); if(L.length>1 && i===S[k]) i=(i+1)%L.length; S[k]=i; onem=o; son=t; de.son=k; const hazir=coz(k,i);
+    const bu=z=setTimeout(()=>hazir.then(b=>{ if(z!==bu) return; z=0; if(!acik || muted) return; const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; g.gain.value=1.05; s.connect(g).connect(ac.destination); const c=cal={ s, g }; s.onended=()=>{ if(cal===c) cal=null; son=performance.now(); }; s.start(); }).catch(()=>{ z=0; }), gec*1000);
+    return true; }
+  return { de, sus, acik:()=>acik, degis(){ acik=!acik; store('sunucu', acik?'1':'0'); if(!acik) sus(); return acik; }, get son(){ return de.son; } }; })();
+const macta = () => MODE==='match' || MODE==='online' || MODE==='local';
 const jit = (a=.06) => 1 + (Math.random()*2-1)*a;
 const sfx = {
-  kacti(){ sesCal('kacti', .3, jit(.05)); },
-  son(x){ setTimeout(()=>{ if(x==='w'){ sesCal('galip', .6); sesCal('cheer', .4); } else if(x==='l') sesCal('maglup', .5); else sesCal('turn', .5); }, 250); },
+  kacti(){ sesCal('kacti', .3, jit(.05)); if(macta()) SUNUCU.de('kacan', 0, .3); },
+  son(x){ if(macta() && x!=='d') SUNUCU.de(x==='w' ? 'kazan' : 'kaybet', 4, 1.1); setTimeout(()=>{ if(x==='w'){ sesCal('galip', .6); sesCal('cheer', .4); } else if(x==='l') sesCal('maglup', .5); else sesCal('turn', .5); }, 250); },
   bounce(v){ sesCal('bounce', Math.min(.9, v/900), jit(.07)) || tone(95, .09, 'sine', Math.min(.3, v/2000), 60); },
   clang(v){ const k=Math.min(.16, v/3500); sesCal('clang', Math.min(.8, v/1500), jit(.03)) || (tone(720,.18,'triangle',k), tone(1130,.12,'sine',k*.6)); },
   board(v){ sesCal('board', Math.min(.8, v/1400), jit(.05)) || tone(180,.08,'square',Math.min(.07, v/9000)); },
-  swish(){ if(sesCal('swish', .9, jit(.05))){ setTimeout(()=>{ const n=Math.max(1, Math.min(5, court.streak||1)); sesCal('seri'+n, .5+n*.06, jit(.04)); }, 130); return; } noise(.28,.22,2400); setTimeout(()=>{ tone(660,.12,'sine',.12); setTimeout(()=>tone(990,.18,'sine',.12),90); },120); },
+  swish(){ if(sesCal('swish', .9, jit(.05))){ setTimeout(()=>{ const n=Math.max(1, Math.min(5, court.streak||1)); sesCal('seri'+n, .5+n*.06, jit(.04)); if(macta()) n>=3 ? SUNUCU.de('seri'+n, 2, .3) : SUNUCU.de('basket', 1, .3); }, 130); return; } noise(.28,.22,2400); setTimeout(()=>{ tone(660,.12,'sine',.12); setTimeout(()=>tone(990,.18,'sine',.12),90); },120); },
   throw(){ sesCal('throw', .45, jit(.08)) || noise(.1,.06,900); },
   turn(){ sesCal('turn', .45) || tone(520,.08,'sine',.07); },
   hop(){ sesCal('hop', .55, jit(.05)) || tone(330, .2, 'sine', .1, 620); },
@@ -2405,7 +2419,7 @@ soundLabel();
   if(G3){ yaz(); setInterval(()=>{ if(game==='menu') yaz(); }, 1500); b.onclick=()=>{ const K=Object.keys(A); TP3D.kalite=K[(K.indexOf(TP3D.kalite)+1)%3]; yaz(); }; } else b.style.display='none'; }
 mSound.onclick=()=>{ muted=!muted; store('muted', muted?'1':'0'); soundLabel(); if(!muted){ audio(); sfx.turn(); } };
 document.getElementById('mMac5').onclick=()=>{ audio(); if(!G3){ toastAll('Bu telefonda 3D açılamadı'); return; } sesHazirla(); PAUSED=true; document.body.classList.add('mac5');
-  TP3D.takimMaci({ ses:(k,v)=>sesCal(k,v,jit(.05)), sessiz:()=>muted, sesDegis:()=>document.getElementById('mSound').click(), bitti:x=>{ if(x==='w') earn(null, BP_WIN, 0, 'takım maçı galibiyeti'); }, kapat:()=>{ PAUSED=false; document.body.classList.remove('mac5'); goMenu(); }, elle:!!window.__elle }); };
+  TP3D.takimMaci({ ses:(k,v)=>sesCal(k,v,jit(.05)), sessiz:()=>muted, sesDegis:()=>{ document.getElementById('mSound').click(); if(muted) SUNUCU.sus(); }, sunucu:SUNUCU, titre:ms=>buzz(ms), titreAcik:()=>VIB, titreDegis:()=>document.getElementById('pzVib').click(), bitti:x=>{ if(x==='w') earn(null, BP_WIN, 0, 'takım maçı galibiyeti'); }, kapat:()=>{ PAUSED=false; document.body.classList.remove('mac5'); goMenu(); }, elle:!!window.__elle }); };
 document.getElementById('mSolo').onclick=()=>{ audio(); showSolo(); };
 document.getElementById('mMulti').onclick=()=>{ audio(); showMulti(); };
 document.getElementById('mTours').onclick=()=>{ audio(); showTours(); };
@@ -5338,7 +5352,7 @@ function buzz(p){ if(!VIB) return; try{ navigator.vibrate && navigator.vibrate(p
 const pzEl = id => document.getElementById(id);
 function inGame(){ return game!=='menu' && !visible('ovRound') && !visible('ovCount'); }
 function gameMenuSync(){ pzEl('gameMenuBtn').classList.toggle('show', inGame() && !visible('ovPause')); pzEl('hud').classList.toggle('off', visible('ovSplash')); }
-function pzLabels(){
+function pzLabels(){ pzEl('pzSun').textContent = SUNUCU.acik() ? 'Sunucu: Açık' : 'Sunucu: Kapalı';
   pzEl('pzSound').textContent = muted ? 'Ses: Kapalı' : 'Ses: Açık';
   pzEl('pzVib').textContent = VIB ? 'Titreşim: Açık' : 'Titreşim: Kapalı';
 }
@@ -5362,7 +5376,7 @@ function pzConfirm(on, kind){
 }
 function openPause(){
   if(!inGame() && !visible('ovTurn')) return;
-  PAUSED = MODE!=='online';            // online odada diğer oyuncular beklemez
+  SUNUCU.sus(); PAUSED = MODE!=='online';            // online odada diğer oyuncular beklemez
   pzEl('pzSub').textContent = PAUSED ? 'Oyun durdu' : 'Online oyunda süre işlemeye devam eder';
   court.aim=null; activePointer=null;
   pzLabels(); pzConfirm(false);
@@ -5376,6 +5390,7 @@ pzEl('gameMenuBtn').addEventListener('click', e=>{ e.stopPropagation(); audio();
 pzEl('gameMenuBtn').addEventListener('pointerdown', e=>e.stopPropagation());
 pzEl('pzResume').onclick=()=>closePause();
 pzEl('pzSound').onclick=()=>{ muted=!muted; store('muted', muted?'1':'0'); soundLabel(); pzLabels(); if(!muted){ audio(); sfx.turn(); } };
+pzEl('pzSun').onclick=()=>{ SUNUCU.degis(); pzLabels(); };
 pzEl('pzVib').onclick=()=>{ VIB=!VIB; store('vib', VIB?'1':'0'); pzLabels(); buzz(60); };
 pzEl('pzQuit').onclick=()=>pzConfirm(true);
 pzEl('pzNo').onclick=()=>pzConfirm(false);

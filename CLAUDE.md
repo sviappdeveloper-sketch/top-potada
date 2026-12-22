@@ -41,6 +41,8 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-22 (4): Kullanıcı isteği (`yatay-3d`, Android 1.1.3 kod 38, sw tp-v16, mağazaya gönderilmedi): takım maçında tuşlar hafif titrer (oyunun ortak `VIB` ayarı); "civcivli çocuk ayakkabısı" gibi gelen taban gıcırtısı (`gicir`) tamamen kaldırıldı, GERİ EKLEME; adım sesi kısıldı; maç sunucusu (spiker) eklendi.
+  - Sunucu: `public/sunucu.js` (35 cümle), index.html `SUNUCU.de(grup, önem, gecikme)`; takım maçı, bilgisayar/online/aynı telefon maçlarında konuşur, Macera'da konuşmaz. Kapatma: takım maçı durdurma ekranı ve oyun menüsü (`store('sunucu')`).
 - 2026-12-22 (3): Kullanıcı "açılışta bir an başka ekran geliyor" ve "menüler yatay ekrana sığsın, aşağı yukarı oynamasın" dedi (`yatay-3d`, Android 1.1.2 kod 37, sw tp-v15, mağazaya gönderilmedi).
   - Menüler: `duzen()` (index.html) her ekranı açılınca/değişince ölçer; içerik 1-3 sütuna bölünür, sığmazsa ◀ ▶ ile ya da yana kaydırarak sayfa çevrilir. Dikey kaydırma YOK; yeni ekran eklerken de böyle kalsın. Başlık (`h1`/`h2`) ve `.back`/`.cta` üst şeritte sabit. Ana menü 3 büyük + 4 + 5 düğme. Macera haritası solda, leveller sağda.
   - Açılış: Android sistem açılış ekranı oyun `TPAndroid.hazir()` diyene kadar (en fazla 5 sn) kalır, renk aynı krem; dönme animasyonu kapalı. Klavye açılınca kök görünüm IME kadar küçülür.

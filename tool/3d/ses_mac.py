@@ -75,10 +75,8 @@ wh=[kes(oku(K+f'esinti{i}.ogg')) for i in (1,2)]
 for i in range(2): O['pas'+(str(i) if i else '')]=bit(filt(wh[i],150,3800,1),.5,.03); O['throw'+(str(i) if i else '')]=bit(filt(hiz(wh[i],.72),110,2400,1),.4,.04)
 el=kes(oku(K+'el.ogg'))
 for i,r in enumerate([1,1.12]): a=hiz(al[0],.72*r)[:int(.07*SR)]; y=np.zeros(int(.22*SR)); at(y,filt(a,120,2200,1),0,.6/np.abs(a).max()); at(y,hiz(el,r*1.2),0,1/np.abs(el).max()); O['yakala'+(str(i) if i else '')]=bit(salon(y,.5,.12,2600,s=i+1),.7,.05)
-# ---- ayakkabı: parke üstünde adım ve gıcırtı
+# ---- ayakkabı: parke üstünde adım (gıcırtı 22 Aralık'ta kullanıcı isteğiyle kaldırıldı, geri ekleme)
 for i in range(5): O['ayak'+(str(i) if i else '')]=bit(salon(kes(oku(K+f'adim{i+1}.ogg')),.5,.2,2400,s=i+1),.6,.03)
-for i in range(6):  # lastik tabanın takılıp kayması
-    d=rg.uniform(.07,.15); t=T(d); f0=rg.uniform(1050,1750); f=f0*np.interp(t/d,[0,.2,.7,1],[.86,1.0,1.07,.93])*(1+.012*np.cumsum(rg.standard_normal(len(t)))/np.sqrt(len(t))*3); p=2*np.pi*np.cumsum(f)/SR; x=sum(np.sin(k*p+k)*a for k,a in ((1,1),(2,.62),(3,.5),(4,.22),(5,.14))); x*=1+.35*filt(rg.standard_normal(len(t)),0,160); x=x*np.interp(t/d,[0,.08,.75,1],[0,1,.75,0])+filt(rg.standard_normal(len(t)),1500,6000)*.18*np.exp(-t/.02); O['gicir'+(str(i) if i else '')]=bit(salon(filt(x,700,6500),1.1,.5,4200,s=i+1),.5,.2)
 # ---- düdük (Fox 40 tipi üç sesli hakem düdüğü) ve skorbord kornası
 d=.5; t=T(d); vib=1+.004*np.sin(2*np.pi*38*t); x=sum(np.sin(2*np.pi*np.cumsum(f*vib)/SR+i)*a for i,(f,a) in enumerate(((3130,1),(3340,.9),(3730,.75),(6260,.18)))); x=np.tanh(x*.7)+filt(rg.standard_normal(len(t)),2500,7000)*.22; O['duduk']=bit(salon(x*np.minimum(1,t/.012)*np.clip((d-t)/.03,0,1),1.5,.45,6000),.6,.2)
 d=1.25; t=T(d); x=sum(np.sign(np.sin(2*np.pi*f*t))*a for f,a in ((220,1),(277.5,.8),(331,.6),(440.8,.35))); x=np.tanh(filt(x,150,2600,1)*.8)*np.minimum(1,t/.015)*np.clip((d-t)/.04,0,1); O['buzzer']=bit(salon(x,1.8,.55,3000),.75,.3)
