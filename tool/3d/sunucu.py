@@ -1,44 +1,21 @@
 #!/usr/bin/env python3
-"""Maç sunucusu (spiker) cümleleri -> public/sunucu.js. Ses: Piper tr_TR (CC0 veri), piper-tts ile.
-Kullanım: python3 sunucu.py MODEL_KLASORU  (github.com/k2-fsa/sherpa-onnx tts-models: vits-piper-tr_TR-fahrettin-medium)"""
-import sys,os,glob,json,base64,subprocess,numpy as np
-C={ 'bas':["Maç başlıyor! Herkese iyi seyirler!","Ve maç başladı! Top oyunda!"],
- 'basket':["Basket! Çok güzel sayı!","Ve top içeride! İki sayı!","Attı, ve girdi! Harika!","Güzel atış, sayı geldi!"],
- 'uc':["Üçlük! Harika bir atış!","Çok uzaktan attı, ve girdi! Üç sayı!"],
- 'smac':["Smaç! Muhteşem bir smaç!","Potayı salladı! Bu nasıl bir smaç!"],
- 'seri3':["Güzel! Üst üste üç basket!"],'seri4':["Harika! Dört basket oldu!"],'seri5':["Efsane! Onları kimse durduramıyor!"],
- 'rbasket':["Kartal takımı sayıyı buldu.","Bu kez rakip attı.","Kartal da cevap verdi."],
- 'ruc':["Kartal takımından üçlük geldi."],
- 'kacan':["Olmadı! Çemberden döndü.","Kaçtı! Top girmedi.","Bu sefer olmadı."],
- 'calma':["Topu çaldı! Harika savunma!","Topu kaptı! Şimdi hücum zamanı!"],'rcalma':["Top kaybı! Kartal topu kaptı."],
- 'blok':["Şutu engelledi! Geçit yok!","Harika savunma! Topa dokundu!"],
- 'sure':["Hücum süresi doldu."],'dis':["Top dışarıda."],
- 'c2':["İkinci çeyrek başlıyor."],'c3':["Üçüncü çeyrek başlıyor."],'c4':["Son çeyrek başlıyor!"],'uzatma':["Skor eşit! Maç uzatmaya gidiyor!"],
- 'son10':["Son on saniye!"],
- 'kazan':["Maç bitti! Tebrikler, kazandınız!","Ve maç bitti! Harika bir galibiyet!"],'kaybet':["Maç bitti. Bu kez olmadı."] }
-B=os.path.dirname(os.path.abspath(__file__))
-PUAN=None   # isteğe bağlı: (mp3, metin) -> 0..1 anlaşılırlık; en iyi deneme seçilir
-def yap(d):
-    from piper import PiperVoice, SynthesisConfig
-    v=PiperVoice.load(glob.glob(d+'/*.onnx')[0]); k=SynthesisConfig(length_scale=.88,noise_scale=.8,noise_w_scale=.9)
-    def uret(c): p=[a.audio_float_array for a in v.synthesize(c,k)]; z=np.zeros(int(.09*v.config.sample_rate)); return np.concatenate([y for q in p for y in (q,z)]).astype(float),v.config.sample_rate
-    return uret
-def salon(x,sr):  # salon hoparlörü: tizi bası kısılmış, hafif sıkıştırılmış, kısa yankılı
-    X=np.fft.rfft(x); f=np.fft.rfftfreq(len(x),1/sr); X*=1/np.sqrt(1+(170/np.maximum(f,1))**4)/np.sqrt(1+(f/6800)**6)*(1+.5*np.exp(-((f-2600)/1300)**2)); x=np.fft.irfft(X,len(x)); x/=np.abs(x).max()
-    x=np.tanh(x*2.1); r=np.random.default_rng(3); t=np.arange(int(.75*sr))/sr; ir=r.standard_normal(len(t))*np.exp(-t/.13); I=np.fft.rfft(ir); q=np.fft.rfftfreq(len(ir),1/sr); ir=np.fft.irfft(I/np.sqrt(1+(q/2600)**2),len(ir)); ir/=np.sqrt((ir**2).sum())
-    n=len(x)+len(ir); w=np.fft.irfft(np.fft.rfft(x,n)*np.fft.rfft(ir,n),n); g=np.zeros(n); k=int(.03*sr); g[:len(x)]=x; o=g; o[k:]+=w[:-k]*.16; o[-2000:]*=np.linspace(1,0,2000); return o/np.abs(o).max()*.9
-def calis():
-    tts=yap(sys.argv[1]); out={}; ham=sys.argv[2] if len(sys.argv)>2 else None
-    for g,L in C.items():
-        out[g]=[]
-        for i,c in enumerate(L):
-            en=(-1,None)
-            for _ in range(6 if PUAN else 1):
-              x,sr=tts(c); i0=np.where(np.abs(x)>.02*np.abs(x).max())[0]; x=x[max(0,i0[0]-200):i0[-1]+600]; y=salon(x,sr); b=(y*32767).astype('<i2').tobytes()
-              m=subprocess.run(['ffmpeg','-v','error','-f','s16le','-ar',str(sr),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','48k','-f','mp3','-'],input=b,capture_output=True,check=True).stdout; k=PUAN(m,c) if PUAN else 0
-              if k>en[0]: en=(k,m)
-              if k>.985: break
-            m=en[1]; out[g].append(base64.b64encode(m).decode()); PUAN and print(round(en[0],2),c)
-            if ham: os.makedirs(ham,exist_ok=True); open(f'{ham}/{g}{i}.mp3','wb').write(m)
-    p=B+'/../../public/sunucu.js'; open(p,'w').write('// tool/3d/sunucu.py ile üretildi. Elle düzenleme.\nwindow.TP_SUNUCU = '+json.dumps(out)+';\n'); print(sum(map(len,out.values())),'cümle',os.path.getsize(p)//1024,'KB')
-if __name__=='__main__': calis()
+"""Maç sunucusu -> public/sunucu.js. Bağıran İngilizce spiker: kayit/spiker1-2.mp3 (ElevenLabs eleven_v4, ses "Nathaniel - Live Football Commentator"), kesim yerleri kayit/spiker.json."""
+import sys,os,json,base64,subprocess,numpy as np
+B=os.path.dirname(os.path.abspath(__file__)); K=B+'/kayit/'; SR=44100
+def salon(x):  # hafif salon yankısı ve yükseltilmiş, sıkıştırılmış ses
+    X=np.fft.rfft(x); f=np.fft.rfftfreq(len(x),1/SR); X*=1/np.sqrt(1+(150/np.maximum(f,1))**4)*(1+.25*np.exp(-((f-3000)/1500)**2)); x=np.fft.irfft(X,len(x)); e=np.sqrt(np.convolve(x**2,np.ones(2205)/2205,'same'))+.02; x=x/e**.45; x=np.tanh(x/np.abs(x).max()*1.7)
+    r=np.random.default_rng(3); t=np.arange(int(.9*SR))/SR; ir=r.standard_normal(len(t))*np.exp(-t/.16); q=np.fft.rfftfreq(len(ir),1/SR); ir=np.fft.irfft(np.fft.rfft(ir)/np.sqrt(1+(q/3200)**2),len(ir)); ir/=np.sqrt((ir**2).sum())
+    n=len(x)+len(ir); w=np.fft.irfft(np.fft.rfft(x,n)*np.fft.rfft(ir,n),n); o=np.zeros(n); k=int(.035*SR); o[:len(x)]=x; o[k:]+=w[:-k]*.13; m=int(.35*SR); o=o[:len(x)+m]; o[-m//2:]*=np.linspace(1,0,m//2+m%2)[:m//2] if False else np.linspace(1,0,len(o[-m//2:])); return o/np.abs(o).max()*.92
+out={}; ham=sys.argv[1] if len(sys.argv)>1 else None
+for dosya,L in json.load(open(K+'spiker.json')).items():
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',K+dosya,'-f','f32le','-ar',str(SR),'-ac','1','-'],capture_output=True,check=True).stdout,'<f4').astype(float); n=int(.02*SR); en=np.sqrt(np.convolve(x**2,np.ones(n)/n,'same'))
+    def kes(a,b):  # iki cümle arasındaki en sessiz yer
+        i,j=int(max(0,a)*SR),int(min(len(x)/SR,b)*SR); return i+int(np.argmin(en[i:j])) if j>i else i
+    yer=[0]+[kes(L[i][3]-.03,L[i+1][2]+.05) for i in range(len(L)-1)]+[len(x)]
+    for i,(g,metin,a,b) in enumerate(L):
+        y=x[yer[i]:yer[i+1]]; e=en[yer[i]:yer[i+1]]; s=np.where(e>.045*e.max())[0]; y=y[max(0,s[0]-900):s[-1]+2600].copy(); y[:200]*=np.linspace(0,1,200); y[-900:]*=np.linspace(1,0,900)
+        m=subprocess.run(['ffmpeg','-v','error','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','64k','-f','mp3','-'],input=(salon(y)*32767).astype('<i2').tobytes(),capture_output=True,check=True).stdout
+        L_=out.setdefault(g,[]); 
+        if ham: os.makedirs(ham,exist_ok=True); open(f'{ham}/{g}{len(L_)}.mp3','wb').write(m)
+        L_.append(base64.b64encode(m).decode())
+p=B+'/../../public/sunucu.js'; open(p,'w').write('// tool/3d/sunucu.py ile üretildi. Elle düzenleme.\nwindow.TP_SUNUCU = '+json.dumps(out)+';\n'); print(sum(map(len,out.values())),'cümle',os.path.getsize(p)//1024,'KB')

@@ -619,7 +619,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
     <h3>Vazgeçme</h3>
     <p>Topu elinde tutup 7 saniye hiç atmazsan oyuncun önce duraksar, sonra yere oturur. Sahaya dokununca kalkar; ama <b>süre bu sırada işlemeye devam eder</b>. Atmadığın şutların hepsi zaten kaçmış sayılır.</p>
 
-    <p style="font-size:12px;opacity:.7">Ses kaynakları: Oculus Audio Pack, Meta (CC BY 4.0, düzenlenerek kullanıldı) · Kenney (CC0) · Freesound: bastianpusch, synthnisse (CC0) · Sunucu: Piper, fettah sesi (CC0) · elevenlabs.io</p>
+    <p style="font-size:12px;opacity:.7">Ses kaynakları: Oculus Audio Pack, Meta (CC BY 4.0, düzenlenerek kullanıldı) · Kenney (CC0) · Freesound: bastianpusch, synthnisse (CC0) · Sunucu, tezahürat, top ve pota sesleri: elevenlabs.io</p>
     <div class="cta"><button id="rulesBack">Menüye dön</button></div>
   </div>
 </div>
@@ -948,13 +948,15 @@ function sesCal(k, v=1, rate=1){
 }
 // mekân uğultusu: salonda kalabalık, sahilde dalga, dışarıda rüzgâr ve kuş, gece cırcır böceği
 let ORT=null; function ortDur(){ if(ORT){ const o=ORT; ORT=null; clearTimeout(o.z); try{ o.g.gain.setTargetAtTime(.0001, ac.currentTime, .25); setTimeout(()=>{ o.s.forEach(x=>{ try{ x.stop(); }catch(e){} }); o.g.disconnect(); }, 1200); }catch(e){} } }
-function ortBasla(k, v){ const b=SES[k]; if(!b) return; const o=ORT={ k, s:[], g:ac.createGain(), z:0 }; o.g.gain.value=.0001; o.g.gain.setTargetAtTime(v, ac.currentTime, .6); o.g.connect(ac.destination);
+function ortBasla(k, v){ const b=SES[k]; if(!b) return; const o=ORT={ k, v, s:[], g:ac.createGain(), z:0 }; o.g.gain.value=.0001; o.g.gain.setTargetAtTime(v, ac.currentTime, .6); o.g.connect(ac.destination);
   const tur=()=>{ if(ORT!==o) return; const s=ac.createBufferSource(), g=ac.createGain(), t=ac.currentTime, d=b.duration, x=.7; s.buffer=b; g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(1,t+x); g.gain.setValueAtTime(1,t+d-x); g.gain.linearRampToValueAtTime(.0001,t+d); s.connect(g).connect(o.g); s.start(); o.s=[...o.s.slice(-1), s]; o.z=setTimeout(tur,(d-x)*1000); }; tur(); }
 setInterval(()=>{ try{ if(!ac || ac.state!=='running') return; const mac=document.body.classList.contains('mac5'), oyunda=mac || (game!=='menu' && !PAUSED && !document.hidden);
   const k=!oyunda || muted || document.hidden ? null : mac || (THEME && THEME.venue==='salon') ? 'ortSalon' : THEME && (THEME.venue==='sahil' || THEME.water==='deniz') ? 'ortDeniz' : (THEME && THEME.time==='night') || (MODE==='level' && curLevel && curLevel.night) ? 'ortGece' : 'ortAcik';
   if((ORT && ORT.k)!==(k||null)){ ortDur(); if(k) ortBasla(k, k==='ortSalon' ? (mac?.42:.3) : k==='ortDeniz' ? .22 : .16); } }catch(e){} }, 600);
 document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('button,.back,.mode,.tap')) sesCal('dokun', .3, jit(.04)); }, true);
 // ---------- maç sunucusu (spiker): aynı anda tek cümle; önem 0-4, düşük önemli cümleler seyrek ----------
+// spiker bağırırken salon uğultusu kısa süre kısılır
+function ortKis(d){ try{ if(!ORT || !ORT.v) return; const p=ORT.g.gain, t=ac.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(ORT.v*.45, t, .08); p.setTargetAtTime(ORT.v, t+Math.max(.4,d-.5), .35); }catch(e){} }
 const SUNUCU=(()=>{ let acik=store('sunucu')!=='0', cal=null, son=-1e9, onem=0, z=0; const D={}, S={};
   const sus=()=>{ clearTimeout(z); z=0; if(cal){ const c=cal; cal=null; try{ c.g.gain.setTargetAtTime(.0001, ac.currentTime, .04); c.s.stop(ac.currentTime+.2); }catch(e){} } };
   const coz=(k,i)=>{ const a=k+i; if(D[a]) return D[a]; const bin=atob(TP_SUNUCU[k][i]), u=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) u[j]=bin.charCodeAt(j); return D[a]=new Promise((ok,no)=>{ const p=ac.decodeAudioData(u.buffer, ok, no); if(p && p.catch) p.catch(no); }); };
@@ -962,14 +964,14 @@ const SUNUCU=(()=>{ let acik=store('sunucu')!=='0', cal=null, son=-1e9, onem=0, 
     const L=window.TP_SUNUCU && TP_SUNUCU[k]; if(!acik || muted || !ac || !L) return false;
     const t=performance.now(), ara=t-son; if((cal || z) && o<=onem) return false; if(ara<(o===0?9000:o===1?4500:o===2?1800:0)) return false; if(o===0 && Math.random()<.45) return false;
     sus(); let i=Math.floor(Math.random()*L.length); if(L.length>1 && i===S[k]) i=(i+1)%L.length; S[k]=i; onem=o; son=t; de.son=k; const hazir=coz(k,i);
-    const bu=z=setTimeout(()=>hazir.then(b=>{ if(z!==bu) return; z=0; if(!acik || muted) return; const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; g.gain.value=1.05; s.connect(g).connect(ac.destination); const c=cal={ s, g }; s.onended=()=>{ if(cal===c) cal=null; son=performance.now(); }; s.start(); }).catch(()=>{ z=0; }), gec*1000);
+    const bu=z=setTimeout(()=>hazir.then(b=>{ if(z!==bu) return; z=0; if(!acik || muted) return; const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; g.gain.value=1.3; ortKis(b.duration); s.connect(g).connect(ac.destination); const c=cal={ s, g }; s.onended=()=>{ if(cal===c) cal=null; son=performance.now(); }; s.start(); }).catch(()=>{ z=0; }), gec*1000);
     return true; }
   return { de, sus, acik:()=>acik, degis(){ acik=!acik; store('sunucu', acik?'1':'0'); if(!acik) sus(); return acik; }, get son(){ return de.son; } }; })();
 const macta = () => MODE==='match' || MODE==='online' || MODE==='local';
 const jit = (a=.06) => 1 + (Math.random()*2-1)*a;
 const sfx = {
   kacti(){ sesCal('kacti', .3, jit(.05)); if(macta()) SUNUCU.de('kacan', 0, .3); },
-  son(x){ if(macta() && x!=='d') SUNUCU.de(x==='w' ? 'kazan' : 'kaybet', 4, 1.1); setTimeout(()=>{ if(x==='w'){ sesCal('galip', .6); sesCal('cheer', .4); } else if(x==='l') sesCal('maglup', .5); else sesCal('turn', .5); }, 250); },
+  son(x){ if(macta() && x==='w') SUNUCU.de('kazan', 4, 1.1); setTimeout(()=>{ if(x==='w'){ sesCal('galip', .6); sesCal('cheer', .4); } else if(x==='l') sesCal('maglup', .5); else sesCal('turn', .5); }, 250); },
   bounce(v){ sesCal('bounce', Math.min(.9, v/900), jit(.07)) || tone(95, .09, 'sine', Math.min(.3, v/2000), 60); },
   clang(v){ const k=Math.min(.16, v/3500); sesCal('clang', Math.min(.8, v/1500), jit(.03)) || (tone(720,.18,'triangle',k), tone(1130,.12,'sine',k*.6)); },
   board(v){ sesCal('board', Math.min(.8, v/1400), jit(.05)) || tone(180,.08,'square',Math.min(.07, v/9000)); },
