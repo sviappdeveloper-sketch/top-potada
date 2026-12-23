@@ -41,6 +41,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-23 (2): Kullanıcı "oradan seçecek bir şey yapma, tek çeşit olsun, net ve akıcı olsun" dedi (`yatay-3d`, Android 1.1.6 kod 41, sw tp-v19, mağazaya gönderilmedi). Ana menüdeki "Görüntü: Otomatik/Akıcı/Güzel" düğmesi kaldırıldı, GERİ EKLEME. Tek ayar: çözünürlük 2 kattan başlar; kareler yavaşsa (ortanca >19 ms) sessizce 1.3'e kadar iner, inmek işe yaramazsa geri döner (`olc()`, `tp3d-o`). Eski seçim kayıtları açılışta silinir. Ölçüm: karede 12-18 çizim. Testler 54/54.
 - 2026-12-23: Kullanıcı "grafikler net değil, topun ve oyuncuların civarında siyahlık var, kaldır; spikeri de kaldır" dedi (`yatay-3d`, Android 1.1.5 kod 40, sw tp-v18, mağazaya gönderilmedi).
   - Siyahlık: topun koyu kenar çizgisi ile oyuncu/top altındaki koyu gölge lekeleri tamamen kaldırıldı, oyuncudaki gölge tonu ve top çizgileri açıldı. GERİ EKLEME.
   - Netlik: 100 manzara bulanıklık olmadan 2160x975 yeniden üretildi (sis çok az), salon zemini 3072, tribün 2048. Oyun artık en fazla 2 kat çözünürlükte başlar; yalnız karelerin çoğu yavaşsa (ortanca >21 ms) iner, 1'in altına inmez (`tp3d-net`). Her açılışta bir kademe yukarı dener.
@@ -108,7 +109,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 
 ## Bekleyen işler / kontrol edilecekler
 - **ElevenLabs lisansı (cheer, swish, bounce, clang):** mağazaya yeni sürüm göndermeden önce ya ücretli planda (akış "Top Potada sesler") sesleri yeniden üret ya da `tool/sesler_kayit/` yerine ticari izinli kayıt koy.
-- **Yatay 3D sürüm (`yatay-3d`):** kullanıcı deneme APK'sını denesin; kasma sürerse menüdeki kare/sn değerini sor. Onaylarsa main'e al (main'e push Play Alpha'ya gider!), `surum-notu.txt` ve mağaza ekran görüntülerini (artık yatay) güncelle, iOS'u TestFlight'ta dene.
+- **Yatay 3D sürüm (`yatay-3d`):** kullanıcı deneme APK'sını denesin; kasma sürerse telefon modelini sor (menüde artık kare/sn yok). Onaylarsa main'e al (main'e push Play Alpha'ya gider!), `surum-notu.txt` ve mağaza ekran görüntülerini (artık yatay) güncelle, iOS'u TestFlight'ta dene.
 - **Play üretim 1.0.31 (16 Ara'da gönderildi):** Yayın özeti'nden sonucu kontrol et; onaylanınca yeni AdMob birimleri tüm kullanıcılara gider.
 - **AdMob (16 Ara):** Android reklamları Play'e bağlı AdMob uygulaması `~2846880835`'e taşındı (1.0.31). Eski `~3878524389` ve içindeki 3 reklam birimi artık kullanılmıyor (silmek gerekmez); boş `~1364041684` da kullanılmıyor. Yeni birimlerde reklam başlayınca (AdMob > Uygulamalar > Top Potada ~2846880835) gösterim olup olmadığını kontrol et. Üretime 1.0.31 yalnız kullanıcı onayıyla gider.
 - Play Uygulama içeriği (16 Ara): Reklam=evet, Reklam kimliği=kullanılıyor, Veri güvenliği tamam; değişiklik gerekmedi.

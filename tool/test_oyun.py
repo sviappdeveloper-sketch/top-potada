@@ -73,6 +73,7 @@ def main():
         except Exception as e:
             dene('Tek oyuncu açıldı', False, str(e)[:120])
         dene('Oyun tuvali var', s.query_selector('canvas#c') is not None)
+        dene('Görüntü seçimi yok, tek ayar', s.evaluate("()=>!document.getElementById('mKal') && !(window.TP3D && 'kalite' in TP3D)"))
         s.wait_for_timeout(1500)
         # Macera: dünya haritası, şehir levelleri, zıplayan pota, tek top, lig sahası
         ekran = os.environ.get('EKRAN_DIR')
