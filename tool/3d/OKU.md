@@ -8,3 +8,6 @@
 - Resimleri yeniden üretmek: `src/uret3d.js` (`doga.js`, `kent.js`, `sehir.js` burada kullanılır) derlenip `uret.py`, salon için `src/uret_salon.js` + `uret_salon.py`. Bir levelin saha/pota yeri değişirse o levelin resmi yeniden üretilmeli.
 - Oyuncu modelleri: `python3 bake/bake.py` (yakın) ve `LOD=.22 python3 bake/bake.py` (oyun içi).
 - Sesler: `python3 ses_mac.py` → `public/sesler.js` (kayıtlar `kayit/` ve `../sesler_kayit/`).
+
+## Kulüp ve takım maçı
+`public/kulup.js` elle yazılır (derlenmez). Maç motoru `src/match.js`, maç ekranı ve kumanda `src/takim.js`; ikisi `grafik3d.js` içine derlenir.

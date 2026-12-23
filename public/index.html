@@ -17,6 +17,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
 </script>
 <script src="sesler.js"></script>
 <script src="grafik3d.js"></script>
+<script src="kulup.js"></script>
 <script type="module" src="backend.js"></script>
 <style>
   :root{--bg:#f8ecdc;--ink:#26221e;--muted:#958e83;--ball:#d9ccb1;--hot:#b8644a}
@@ -358,6 +359,23 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
     #ovLevels .wmap{grid-column:1;grid-row:1/3;height:100%;margin:0;box-sizing:border-box;overflow-y:hidden;touch-action:pan-x} #ovLevels .lv-tot{grid-column:2;grid-row:1;margin:0;max-width:none;gap:8px} #ovLevels .lv-tot div{padding:5px} #ovLevels .lv-tot b{font-size:19px}
     #ovLevels #cityPanel{grid-column:2;grid-row:2;align-self:center;min-width:0} #ovLevels .note{display:none} #ovLevels .city-h b{font-size:19px} #ovLevels .lvgrid.lv5{grid-template-columns:repeat(3,1fr);margin:4px 0 0} #ovLevels .lv5 .lv{padding:4px 2px} #ovLevels .lv5 .lv .n{font-size:18px} #ovLevels .lv5 .lv .nm{min-height:0;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #ovLevels .lv5 .lv .bs{display:none}
     @media (max-height:340px){ #ovLevels .lv5 .lv .vn{display:none} #ovLevels .lv5 .lv .n{font-size:15px} #ovLevels .city-h{margin:0} #ovLevels .city-h small{display:none} #ovLevels .lv-tot b{font-size:16px} #ovLevels .lv-tot small{font-size:9px} }
+    /* kulüp: takım maçı ekranları */
+    #ovKulup .card.yt{position:static;width:100%;height:100%;max-width:1040px;columns:auto;overflow:visible;text-align:left}
+    #ovKulup button{letter-spacing:0;text-transform:none;font-weight:800;padding:8px 14px;font-size:14px;border-radius:12px;min-width:0} #ovKulup button:disabled{opacity:.38} #ovKulup p{margin:0;font-size:12.5px;line-height:1.35} #ovKulup canvas{position:static;display:block}
+    .ku-ana{height:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto minmax(0,1.25fr) minmax(0,1fr);gap:10px;max-height:430px}
+    .ku-kim{grid-column:1/7;display:flex;align-items:center;gap:6px 18px;font-size:13.5px;white-space:nowrap;overflow:hidden} .ku-kim>b{font-size:20px;letter-spacing:.02em} #ovKulup .ku-kim .mini{padding:5px 12px;font-size:12px;margin-left:auto} .ku-kim input{font:inherit;font-size:16px;font-weight:700;border:1.5px solid var(--ink);border-radius:10px;padding:4px 10px;background:#fff;width:190px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+    #ovKulup .ku-b{grid-column:span 3;background:#fff;color:#26221e;font-size:clamp(16px,5.4vh,21px);line-height:1.15;border-radius:18px;box-shadow:0 1px 0 #0002} #ovKulup .ku-b small{display:block;font-size:clamp(11px,3.4vh,13px);font-weight:600;opacity:.8;margin-top:4px} #ovKulup .ku-b.b1,#ovKulup .ku-b.b2,#ovKulup .ku-b.b3{grid-column:span 2;color:#fff} #ovKulup .ku-b.b1{background:#e8590c} #ovKulup .ku-b.b2{background:#0f938a} #ovKulup .ku-b.b3{background:#2f5fc4}
+    .ku-kad{height:100%;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:center} .ku-s5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px} .ku-s7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px} .ku-et{font-size:12px;font-weight:700;margin:7px 0 4px}
+    #ovKulup .ku-k{position:relative;background:#fff;color:#26221e;padding:4px 2px 5px;display:flex;flex-direction:column;align-items:center;border:2px solid transparent;line-height:1.15;font-size:12px} .ku-k canvas{width:auto;height:min(15vh,62px);aspect-ratio:1} .ku-s7 .ku-k canvas{height:min(11vh,46px)} .ku-k b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ku-k small{font-size:10.5px;font-weight:600;opacity:.75} .ku-k u{color:#c0392b;text-decoration:none} .ku-k i{position:absolute;top:3px;right:4px;font-style:normal;font-size:12px;font-weight:800;background:#26221e;color:#fff;border-radius:7px;padding:1px 5px} #ovKulup .ku-k.on{border-color:#e8590c} #ovKulup .ku-k.deg{background:#ffe9a8}
+    .ku-det{background:#fff;border-radius:16px;padding:9px 12px;min-width:0} .ku-dt{display:flex;gap:10px;align-items:center;margin-bottom:4px} .ku-dt canvas{width:min(15vh,60px);height:min(15vh,60px)} .ku-dt b{display:block;font-size:16px;line-height:1.2} .ku-dt span{display:block;font-size:12px;opacity:.8} .ku-dt .uy{color:#c0392b;opacity:1;font-weight:700}
+    .ku-oz{display:grid;grid-template-columns:62px minmax(0,1fr) 24px 96px;gap:8px;align-items:center;font-size:12.5px;font-weight:600;margin:min(1.2vh,5px) 0} .ku-oz div{height:8px;border-radius:5px;background:#ece3d6;overflow:hidden} .ku-oz u{display:block;height:100%;background:#0f938a;border-radius:5px} #ovKulup .ku-oz button{padding:min(1.7vh,7px) 4px;font-size:12px;border-radius:9px;background:#e8590c;color:#fff;white-space:nowrap}
+    .ku-al{display:flex;gap:8px;margin-top:6px} #ovKulup .ku-al button{flex:1;padding:min(2.2vh,9px) 6px;font-size:13px;white-space:nowrap} #ovKulup .ku-det p{font-size:11px;margin-top:5px;opacity:.8}
+    .ku-paz{height:calc(100% - 46px);max-height:360px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:9px} .ku-t{position:relative;background:#fff;border-radius:16px;padding:7px 9px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:4px 8px;align-items:center} .ku-t canvas{width:min(15vh,64px);height:min(15vh,64px)} .ku-tb b{font-size:14.5px;line-height:1.2} .ku-tb>b{display:block;padding-right:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ku-tb span{display:block;font-size:12px} .ku-tb .oz{white-space:nowrap} .ku-tb .oz b{font-size:12.5px;margin:0 2px} .ku-t>i{position:absolute;top:7px;right:8px;font-style:normal;font-weight:800;font-size:15px;background:#26221e;color:#fff;border-radius:8px;padding:1px 7px} #ovKulup .ku-t button{grid-column:1/3;padding:min(2vh,8px);background:#e8590c;color:#fff;font-size:13px} .ku-alt{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;margin-top:9px} .ku-alt button{white-space:nowrap}
+    .ku-lig{height:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:center} .ku-lig table{width:100%;border-collapse:collapse;font-size:clamp(11.5px,3.5vh,14px);font-variant-numeric:tabular-nums} .ku-lig th{font-size:11px;font-weight:700;opacity:.65} .ku-lig td,.ku-lig th{padding:clamp(1px,.75vh,5px) 5px;text-align:center;border-bottom:1px solid #26221e1c;line-height:1.25} .ku-lig td:nth-child(2),.ku-lig th:nth-child(2){text-align:left} .ku-lig .ben td{background:#0f938a;color:#fff;font-weight:800} .ku-lig .ust td:first-child{box-shadow:inset 4px 0 #2fae5b} .ku-lig .alt td:first-child{box-shadow:inset 4px 0 #d9483b}
+    .ku-mac{background:#fff;border-radius:18px;border-top:7px solid var(--tc);padding:14px;text-align:center;display:grid;gap:8px} .ku-mac small{font-size:12.5px;font-weight:600} .ku-mac>b{font-size:24px;line-height:1.1} .ku-mac i{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-1px} .ku-mac span{font-size:12.5px} #ovKulup .ku-mac button{background:#e8590c;color:#fff;font-size:18px;padding:13px}
+    .ku-bos{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center} #ovKulup .ku-bos p{font-size:14px} .ku-kod{font-size:56px;font-weight:800;letter-spacing:.18em;line-height:1;margin-right:-.18em} #ovKulup .ku-dur{font-weight:700;color:#b3420a;min-height:17px}
+    .ku-krs{height:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center} .ku-kt{background:#fff;border-radius:18px;padding:14px;display:grid;gap:9px} .ku-kt>b{font-size:19px} #ovKulup .ku-kt>button{font-size:16px;padding:12px;background:#2f5fc4;color:#fff} .ku-gir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px} .ku-gir input{font:inherit;font-size:18px;font-weight:800;letter-spacing:.2em;text-align:center;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:12px;padding:7px;min-width:0;width:100%;box-sizing:border-box;background:#fff;user-select:text;-webkit-user-select:text}
+    @media (max-height:330px){ .ku-det p{display:none} .ku-et{margin:3px 0 2px} #ovKulup .ku-kt{gap:6px;padding:9px} .ku-kod{font-size:42px} .ku-bos{gap:7px} .ku-s7 .ku-k canvas{display:none} .ku-mac{gap:5px;padding:9px} #ovKulup .ku-mac button{padding:9px} }
     /* sayfa çevirme */
     #yp.on{display:flex;position:fixed;z-index:11;left:50%;bottom:calc(env(safe-area-inset-bottom) + 7px);transform:translateX(-50%);align-items:center;gap:14px;font-size:14px;font-weight:800} #yp button{width:58px;height:32px;padding:0;font-size:17px;line-height:1} #yp button:disabled{opacity:.25}
     /* ana menü */
@@ -471,6 +489,8 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
     <h2 style="text-align:center">Nasıl oynanır</h2>
     <h1>Oyun kuralları</h1>
 
+    <h3>Takım maçı</h3>
+    <ul><li>Takımında 8-12 oyuncu olur; 5'i sahada, kalanı yedek. Oyuncular koştukça yorulur, <b>Kadro</b> düğmesinden değiştir.</li><li>Her oyuncunun şut, hız, savunma ve gücü var. Antrenman puanı (galibiyet 2, mağlubiyet 1) ya da basketpuanla güçlendir.</li><li>Transferde oyuncu alıp satarsın. Takım liginde 10 takım var: ilk 2 yükselir, son 2 düşer, şampiyon +2 can alır.</li><li>Karşılıklı maç online (oda koduyla) ya da aynı telefonda oynanır.</li></ul>
     <h3>Amaç</h3>
     <p>3 tur sonunda en çok puanı toplayan turnuvayı kazanır. Puan iki şeyden gelir: <b>isabet</b> ve <b>hız</b>.</p>
 
@@ -748,6 +768,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
 </div></div>
 <div class="ov hidden" id="ovCpu"><div class="card wide" id="cpuBody"></div></div>
 
+<div class="ov hidden" id="ovKulup"><div class="card wide" id="kuBody"></div></div>
 <div class="ov hidden" id="ovLevels"><div class="card wide" id="lvBody"></div></div>
 
 <div class="ov hidden" id="ovRound">
@@ -2381,7 +2402,7 @@ function showRewarded(onReward){
   ADS.cb = ok=>{ if(ok){ ADS.last=Date.now(); onReward(); } else toastAll('Reklam şu an hazır değil, biraz sonra tekrar dene.'); };
   try{ window.TPAndroid.showRewarded(); }catch(e){ ADS.cb=null; }
 }
-function showOnly(id){ ['ovPlayer','ovSplash','ovMenu','ovRules','ovStart','ovTurn','ovRound','ovMulti','ovLobby','ovCount','ovTours','ovTour','ovStand','ovLevels','ovSolo','ovCpu','ovStats','ovLeague','ovAccount','ovTeam'].forEach(o=>document.getElementById(o).classList.toggle('hidden', o!==id)); }
+function showOnly(id){ ['ovPlayer','ovSplash','ovMenu','ovRules','ovStart','ovTurn','ovRound','ovMulti','ovLobby','ovCount','ovTours','ovTour','ovStand','ovLevels','ovSolo','ovCpu','ovStats','ovLeague','ovAccount','ovTeam','ovKulup'].forEach(o=>document.getElementById(o).classList.toggle('hidden', o!==id)); }
 function goMenu(){
   if(MODE!=='level' && THEME) setTheme(null), SKY={ ...SKY_DEF };
   if(EXTRA_ASK) PAUSED=false; EXTRA_ASK=false; document.getElementById('ovExtra').classList.add('hidden');
@@ -2402,8 +2423,19 @@ const soundLabel=()=>{ mSound.textContent = muted ? 'Ses: Kapalı' : 'Ses: Açı
 soundLabel();
 
 mSound.onclick=()=>{ muted=!muted; store('muted', muted?'1':'0'); soundLabel(); if(!muted){ audio(); sfx.turn(); } };
-document.getElementById('mMac5').onclick=()=>{ audio(); if(!G3){ toastAll('Bu telefonda 3D açılamadı'); return; } sesHazirla(); PAUSED=true; document.body.classList.add('mac5');
-  TP3D.takimMaci({ ses:(k,v)=>sesCal(k,v,jit(.05)), sessiz:()=>muted, sesDegis:()=>{ document.getElementById('mSound').click(); }, titre:ms=>buzz(ms), titreAcik:()=>VIB, titreDegis:()=>document.getElementById('pzVib').click(), bitti:x=>{ if(x==='w') earn(null, BP_WIN, 0, 'takım maçı galibiyeti'); }, kapat:()=>{ PAUSED=false; document.body.classList.remove('mac5'); goMenu(); }, elle:!!window.__elle }); };
+// ---------- takım maçı ve kulüp (public/kulup.js): kadro, güçlendirme, transfer, takım ligi, karşılıklı maç ----------
+const ekoBp = n => { if(walletBp()<n) return false; ECO.spent=num(ECO.spent)+n; ecoSave(); hudSync(); hudPop('hudBp'); return true; };
+let KU_=null; const kulup = () => KU_ || (KU_ = window.TPKulup && TPKulup({ el:document.getElementById('kuBody'), store, esc, fmt, BP:10, bp:()=>walletBp(), harca:ekoBp, iade:n=>{ ECO.spent=num(ECO.spent)-n; ecoSave(); hudSync(); hudPop('hudBp'); },
+  kazan:(n,why)=>earn(null, n, 0, why), sampiyon:(n,why)=>earn(null, n, LIFE_CHAMP, why, true), ligBp:t=>lgWinBp(t), onlineSonuc:x=>onlineResult(x), canVar:()=>hasLife(), canGit:()=>showLives('empty'), canGitti:why=>loseLife(why),
+  toast:toastAll, menu:()=>goMenu(), goster:()=>showOnly('ovKulup'),
+  paylas:async kod=>{ const text=`Top Potada'da karşılıklı takım maçı yapalım! 🏀\nOda kodu: ${kod}\nUygulamada Takım maçı → Karşılıklı kısmına kodu yaz.`;
+    if(window.TPAndroid && typeof window.TPAndroid.share==='function'){ try{ window.TPAndroid.share(text); return; }catch(e){} }
+    if(navigator.share){ try{ await navigator.share({ text }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+    toastAll(await copyText(text) ? 'Davet kopyalandı' : 'Oda kodu: '+kod, 4000); },
+  mac:o=>{ sesHazirla(); PAUSED=true; document.body.classList.add('mac5');
+    TP3D.takimMaci({ ses:(k,v)=>sesCal(k,v,jit(.05)), sessiz:()=>muted, sesDegis:()=>{ document.getElementById('mSound').click(); }, titre:ms=>buzz(ms), titreAcik:()=>VIB, titreDegis:()=>document.getElementById('pzVib').click(), elle:!!window.__elle, ...o,
+      kapat:(...x)=>{ PAUSED=false; document.body.classList.remove('mac5'); o.kapat && o.kapat(...x); } }); } }));
+document.getElementById('mMac5').onclick=()=>{ audio(); if(!G3 || !kulup()){ toastAll('Bu telefonda 3D açılamadı'); return; } kulup().ac(); };
 document.getElementById('mSolo').onclick=()=>{ audio(); showSolo(); };
 document.getElementById('mMulti').onclick=()=>{ audio(); showMulti(); };
 document.getElementById('mTours').onclick=()=>{ audio(); showTours(); };
@@ -5399,7 +5431,7 @@ function duzen(yeni){
   const ic=c.children.length===1 && c.firstElementChild.id ? c.firstElementChild : c;   // bazı ekranlar içeriği tek kutuya yazar
   if(ic!==c && getComputedStyle(ic).display!=='contents') ic.style.display='contents';
   const h1=ic.querySelector(':scope>h1'), h2=ic.querySelector(':scope>h2'); if(h1){ h1.classList.add('tt'); h2&&h2.classList.add('kk'); } else if(h2){ h2.classList.add('tt'); h2.classList.remove('kk'); }
-  if(o.id==='ovLevels'){ c.style.cssText=''; yp.classList.remove('on'); return; }
+  if(o.id==='ovLevels' || o.id==='ovKulup'){ c.style.cssText=''; yp.classList.remove('on'); return; }
   const cs=getComputedStyle(o), W=innerWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), H=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom), G=28;
   const dene=(n,w)=>{ c.style.cssText=`columns:${n};width:${w}px;height:auto`; return c.scrollHeight<=H+1 && c.getBoundingClientRect().height<=H+1 && c.scrollWidth<=w+2; };
   if(dene(1,Math.min(W,520)) || dene(2,Math.min(W,820)) || dene(3,W)){ c.scrollLeft=0; yp.classList.remove('on'); return; }
@@ -5426,11 +5458,11 @@ function duzen(yeni){
 // geri basılınca o ekranın kendi geri butonu çalıştırılır.
 const BACK_SEL = {
   ovRules:'#rulesBack', ovMulti:'#multiBack', ovLobby:'#lbLeave', ovTours:'#tsBack', ovStand:'#sdBack',
-  ovStart:'#setupBack', ovSolo:'#soloBack', ovStats:'#stBack', ovAccount:'#accBack', ovTeam:'#tmBack', ovPlayer:'#plBack', ovLevels:'#lvBack',
+  ovStart:'#setupBack', ovSolo:'#soloBack', ovStats:'#stBack', ovAccount:'#accBack', ovTeam:'#tmBack', ovPlayer:'#plBack', ovLevels:'#lvBack', ovKulup:'#kuBack',
   ovTour:'[data-act="back"]', ovLeague:'[data-lg="back"]', ovCpu:'[data-go="back"],[data-go="hub"],[data-go="solo"]'
 };
 const OV_ORDER = ['ovLives','ovPause','ovCount','ovRound','ovTurn','ovSplash','ovMenu','ovRules','ovStart','ovMulti','ovLobby','ovTours','ovTour',
-  'ovStand','ovLevels','ovSolo','ovCpu','ovStats','ovLeague','ovAccount','ovTeam','ovPlayer'];
+  'ovStand','ovLevels','ovSolo','ovCpu','ovStats','ovLeague','ovAccount','ovTeam','ovPlayer','ovKulup'];
 // Geri adımları yalnızca kullanıcı dokunuşu sırasında eklenir: WebView, dokunuşsuz eklenen geçmiş kayıtlarını geri tuşunda atlayabilir.
 let navSkipPop=false;
 const navDepth = () => (history.state && history.state.tpG) || 0;

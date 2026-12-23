@@ -226,7 +226,7 @@ def main():
             tasan = []
             for ad, js in [('menu', 'goMenu()'), ('solo', 'showSolo()'), ('multi', 'showMulti()'), ('turnuva', 'showTours()'), ('lig', 'showLeague()'), ('puan', 'showStand()'),
                            ('istatistik', 'showStats()'), ('kurallar', "document.getElementById('mRules').click()"), ('takimlar', 'showTeams()'), ('oyuncu', 'showPlayer()'),
-                           ('hesap', 'showAccount()'), ('rakip', 'showCpuHub()'), ('macera', 'showLevels()'), ('kurulum', "showOnly('ovStart')"), ('oda', "showOnly('ovLobby')"), ('can', '(goMenu(), showLives())')]:
+                           ('hesap', 'showAccount()'), ('kulup', 'kulup().ac()'), ('kadro', "(kulup().ac(), kulup().sayfa('kadro'))"), ('transfer', "(kulup().ac(), kulup().sayfa('pazar'))"), ('takim ligi', "(kulup().ac(), kulup().sayfa('lig'))"), ('karsilikli', "(kulup().ac(), kulup().sayfa('kars'))"), ('rakip', 'showCpuHub()'), ('macera', 'showLevels()'), ('kurulum', "showOnly('ovStart')"), ('oda', "showOnly('ovLobby')"), ('can', '(goMenu(), showLives())')]:
                 s.evaluate('c=>window.__tpEval(c)', '()=>{ closeLives(); goMenu(); ' + js + '; }')
                 s.wait_for_timeout(350)
                 k = s.evaluate('''()=>{ const o=[...document.querySelectorAll('.ov:not(.hidden)')].sort((a,b)=>(+getComputedStyle(b).zIndex||0)-(+getComputedStyle(a).zIndex||0))[0], c=o.querySelector('.card'), r=c.getBoundingClientRect();
@@ -254,6 +254,19 @@ def main():
             dene('3D görüntü açık', s.evaluate('()=>!!(window.TP3D && TP3D.on)'))
             s.evaluate('()=>{ window.__elle=true; }')
             s.click('#mMac5', timeout=5000)
+            s.wait_for_timeout(300)
+            dene('Takım maçı ekranı açıldı', gorunur(s, '#ovKulup'))
+            # kadro: güçlendirme antrenman puanı harcar, yer değiştirme kaydedilir
+            s.click('[data-v=kadro]')
+            k0 = s.evaluate("()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.endsWith('kulup'))))")
+            s.click('[data-ku=art][data-v=sut]')
+            s.click('[data-ku=deg]')
+            s.click('.ku-k[data-v="5"]')
+            k1 = s.evaluate("()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.endsWith('kulup'))))")
+            dene('Oyuncu güçlendirme', k1['ap'] < k0['ap'] and k1['oy'][5]['sut'] > k0['oy'][0]['sut'])
+            dene('İlk 5 değiştirme', k1['oy'][0]['id'] == k0['oy'][5]['id'] and k1['oy'][5]['id'] == k0['oy'][0]['id'])
+            s.click('#kuBack')
+            s.click('[data-ku=hizli]')
             s.wait_for_function('()=>!!window.__mac', timeout=30000)
             s.evaluate('()=>{ const m=__mac.match; m.start(0,true); const q=m.P[0]; m.give(q); q.x=6; q.z=1; q.busy=0; m.P.forEach(e=>{ if(e!==q){ e.x=-10; e.z=e.i-3; } }); __mac.step(.016); }')
             if os.environ.get('EKRAN_DIR'):
@@ -270,6 +283,9 @@ def main():
             s.mouse.click(x, y)
             s.evaluate('()=>__mac.step(.016)')
             dene('Pas dokunulan arkadaşa gider', s.evaluate('()=>!!(__mac.match.pend && __mac.match.pend.to===__mac.match.P[1])'))
+            # maç içinde oyuncu değiştirme
+            d = s.evaluate('''()=>{ const M=__mac, m=M.match; M.kadroAc(); const e=m.T[0].oy[6].ad; m.pend=null; m.give(m.P[0]); M.sh.querySelectorAll('#ks button')[3].click(); M.sh.querySelectorAll('#ky button')[1].click(); M.sh.getElementById('kx').click(); M.step(.016); return [e, m.P[3].o.ad]; }''')
+            dene('Maçta oyuncu değişiyor', d[0] == d[1], str(d))
             # titreşim durdurma menüsünden kapanır
             s.evaluate('()=>__mac.geri()')
             s.click('#pt')
@@ -278,7 +294,39 @@ def main():
             dene('Spiker yok', s.evaluate("()=>!window.TP_SUNUCU && !__mac.match.io.sun && !document.querySelector('script[src*=sunucu]')"))
             s.evaluate('()=>__mac.cik()')
             s.wait_for_timeout(500)
-            dene('Takım maçından menüye dönüldü', gorunur(s, '#ovMenu'))
+            dene('Takım maçından geri dönüldü', gorunur(s, '#ovKulup'))
+            # aynı telefonda iki kişi
+            s.click('[data-v=kars]')
+            s.click('[data-ku=ayni]')
+            s.wait_for_function('()=>!!window.__mac', timeout=30000)
+            dene('Aynı telefonda iki kumanda', s.evaluate('()=>__mac.K.length===2 && __mac.match.ins[0] && __mac.match.ins[1]'))
+            s.evaluate('()=>__mac.cik()')
+            s.wait_for_timeout(300)
+            # takım ligi: bütün sezon (maçlar kısaltılarak), puan durumu ve yeni sezon
+            s.click('#kuBack')
+            s.click('[data-v=lig]')
+            s.click('[data-ku=ligbas]')
+            for h in range(9):
+                s.click('[data-ku=ligmac]')
+                s.wait_for_function('()=>!!window.__mac', timeout=30000)
+                s.evaluate('()=>{ const m=__mac.match; m.score=[20,8]; m.end(); __mac.cik(); }')
+                s.wait_for_timeout(120)
+            s.wait_for_timeout(600)
+            L = s.evaluate("()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.endsWith('kulup')))).lig")
+            dene('Takım ligi sezonu bitiyor', L['h'] == 9 and L['bitti'] == 1 and all(len(w) == 5 for w in L['r']))
+            s.click('[data-ku=ligbas]')
+            dene('Şampiyon üst lige çıkıyor', s.evaluate("()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.endsWith('kulup')))).lig.kd") == 1)
+            # transfer: 45 + şampiyonluk BP'siyle en ucuz oyuncu alınır
+            s.click('#kuBack')
+            s.click('[data-v=pazar]')
+            if s.locator('[data-ku=al]:not([disabled])').count():
+                s.click('[data-ku=al]:not([disabled])')
+                s.click('[data-ku=al]:not([disabled]) >> text=Emin misin?')
+                dene('Transferle oyuncu geldi', s.evaluate("()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.endsWith('kulup')))).oy.length") == 10)
+            s.click('#kuBack')
+            s.click('#kuBack')
+            s.wait_for_timeout(300)
+            dene('Kulüpten ana menüye dönüldü', gorunur(s, '#ovMenu'))
         except Exception as e:
             dene('Takım maçı', False, str(e)[:200])
         tar.close()

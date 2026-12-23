@@ -41,6 +41,12 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-23 (3): Kullanıcı "oyuncu değiştirme, güçlendirme, transfer, tam takım ligi olsun, karşılıklı da oynanabilsin" dedi (`yatay-3d`, Android 1.2.0 kod 42, sw tp-v20, mağazaya gönderilmedi). Menüdeki "Takım maçı" artık `ovKulup` ekranını açar.
+  - `public/kulup.js` (`TPKulup`, index.html'de `kulup()`): kadro 8-12 oyuncu (`store('kulup')`, hesaba bağlı, buluta gider), 4 özellik (şut, hız, savunma, güç), +3 güçlendirme antrenman puanı (AP: galibiyet 2, mağlubiyet 1) ya da BP ile; transfer listesi 6 oyuncu, her gün ve her lig haftasında yenilenir, elle yenileme 10 BP; satış değerin %40'ı. Harcama `ECO.spent` üzerinden (genel puan düşmez).
+  - Takım ligi: 10 takım, 9 hafta, 2/1 puan, ilk 2 çıkar, son 2 düşer, 4 kademe. Can ister; mağlubiyet ve yarıda bırakma 1 can (0-20 hükmen). Galibiyet `lgWinBp` BP, şampiyon +2 can ve 40-100 BP. "Hemen oyna" can istemez, galibiyet 10 BP (eskisi gibi).
+  - Maç içi: Kadro düğmesi, yorgunluk (`o.en`), oyuncu topla meşgulse boşalınca değişir. Motor iki insana açık: `match.ins`, `match.U`, `match.ben`, `match.cift`.
+  - Karşılıklı: aynı telefonda (ekran ikiye bölünür, ödül yok) ve online. Online: 4 harfli kod, eşleşme mevcut `rooms/mac5-KOD/peers` ile (Firestore kuralı değişmedi), oyun WebRTC veri kanalıyla doğrudan; kurucu maçı yürütür (`ozet()`), misafir izler (`uzak()`) ve kumanda yollar. 20 sn kopma/ayrılma = hükmen. TURN sunucusu YOK: bazı mobil hatlar bağlanamaz, uyarı çıkar. "Rakip bul" (tanımadık kişi) bilerek yok: doğrudan bağlantı IP adresini karşı tarafa gösterir.
+  - İki sekmeyle (demo mod) online maç, değişiklik, rövanş, ayrılma denendi; gerçek iki telefonda ve gerçek Firebase'le DENENMEDİ. Testler 63/63.
 - 2026-12-23 (2): Kullanıcı "oradan seçecek bir şey yapma, tek çeşit olsun, net ve akıcı olsun" dedi (`yatay-3d`, Android 1.1.6 kod 41, sw tp-v19, mağazaya gönderilmedi). Ana menüdeki "Görüntü: Otomatik/Akıcı/Güzel" düğmesi kaldırıldı, GERİ EKLEME. Tek ayar: çözünürlük 2 kattan başlar; kareler yavaşsa (ortanca >19 ms) sessizce 1.3'e kadar iner, inmek işe yaramazsa geri döner (`olc()`, `tp3d-o`). Eski seçim kayıtları açılışta silinir. Ölçüm: karede 12-18 çizim. Testler 54/54.
 - 2026-12-23: Kullanıcı "grafikler net değil, topun ve oyuncuların civarında siyahlık var, kaldır; spikeri de kaldır" dedi (`yatay-3d`, Android 1.1.5 kod 40, sw tp-v18, mağazaya gönderilmedi).
   - Siyahlık: topun koyu kenar çizgisi ile oyuncu/top altındaki koyu gölge lekeleri tamamen kaldırıldı, oyuncudaki gölge tonu ve top çizgileri açıldı. GERİ EKLEME.
@@ -109,6 +115,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 
 ## Bekleyen işler / kontrol edilecekler
 - **ElevenLabs lisansı (cheer, swish, bounce, clang):** mağazaya yeni sürüm göndermeden önce ya ücretli planda (akış "Top Potada sesler") sesleri yeniden üret ya da `tool/sesler_kayit/` yerine ticari izinli kayıt koy.
+- **Karşılıklı online takım maçı:** iki gerçek telefonda denensin (biri Wi-Fi, biri mobil hat). Bağlanamayan çok olursa TURN sunucusu gerekir (ücretli olabilir, kullanıcıya sor).
 - **Yatay 3D sürüm (`yatay-3d`):** kullanıcı deneme APK'sını denesin; kasma sürerse telefon modelini sor (menüde artık kare/sn yok). Onaylarsa main'e al (main'e push Play Alpha'ya gider!), `surum-notu.txt` ve mağaza ekran görüntülerini (artık yatay) güncelle, iOS'u TestFlight'ta dene.
 - **Play üretim 1.0.31 (16 Ara'da gönderildi):** Yayın özeti'nden sonucu kontrol et; onaylanınca yeni AdMob birimleri tüm kullanıcılara gider.
 - **AdMob (16 Ara):** Android reklamları Play'e bağlı AdMob uygulaması `~2846880835`'e taşındı (1.0.31). Eski `~3878524389` ve içindeki 3 reklam birimi artık kullanılmıyor (silmek gerekmez); boş `~1364041684` da kullanılmıyor. Yeni birimlerde reklam başlayınca (AdMob > Uygulamalar > Top Potada ~2846880835) gösterim olup olmadığını kontrol et. Üretime 1.0.31 yalnız kullanıcı onayıyla gider.
