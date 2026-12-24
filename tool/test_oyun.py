@@ -290,8 +290,18 @@ def main():
             s.evaluate('()=>__mac.geri()')
             s.click('#pt')
             dene('Titreşim kapanıyor', s.inner_text('#pt') == 'Titreşim kapalı')
-            s.click('#pt'); s.click('#pd')
-            dene('Spiker yok', s.evaluate("()=>!window.TP_SUNUCU && !__mac.match.io.sun && !document.querySelector('script[src*=sunucu]')"))
+            s.click('#pt')
+            if s.evaluate('()=>!!window.TP_SUNUCU'):
+                s.click('#psu')
+                dene('Spiker kapanıyor', s.inner_text('#psu') == 'Spiker kapalı')
+                s.click('#psu')
+                dene('Spiker konuşuyor', s.evaluate("()=>{ const L=Object.keys(TP_SUNUCU); return ['basket','uc','smac','calma','blok','bitis'].every(k=>L.includes(k)) && !!__mac.match.io.sun; }"))
+            else:
+                dene('Spiker düğmesi gizli (ses yok)', s.evaluate("()=>__mac.sh.getElementById('psu').hidden"))
+            s.click('#pd')
+            dene('Takım arkadaşları yarı güçte', s.evaluate('()=>{ const m=__mac.match; return m.kg(m.P[2])===.5 && m.kg(m.P[7])===1; }'))
+            # top çalma: kullanıcı biraz uzaktan basınca oyuncusu topa atılır
+            dene('Top çalmada atılma', s.evaluate('''()=>{ const m=__mac.match; m.start(1,true); const o=m.P[5]; m.give(o); o.x=0; o.z=0; o.busy=0; const u=m.P[0]; m.U[0]=u; u.x=-2.6; u.z=0; u.busy=0; u.dash=0; m.doSteal(u); const x0=u.x; for(let i=0;i<5;i++) __mac.step(.016); return u.x>x0+.3; }'''))
             s.evaluate('()=>__mac.cik()')
             s.wait_for_timeout(500)
             dene('Takım maçından geri dönüldü', gorunur(s, '#ovKulup'))

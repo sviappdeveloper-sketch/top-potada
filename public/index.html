@@ -17,6 +17,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;g('Promi
 </script>
 <script src="sesler.js"></script>
 <script src="grafik3d.js"></script>
+<script src="sunucu.js" defer></script>
 <script src="kulup.js"></script>
 <script type="module" src="backend.js"></script>
 <style>
@@ -903,7 +904,7 @@ window.addEventListener('resize', resize); resize();
 // bağlı tutulur (anahtarın başına hesap kimliği eklenir). Ses, titreşim, hız ve aynı telefondaki
 // oyuncu adları gibi telefon ayarları ortaktır. Çıkış yapıp başka hesapla girince o hesabın kendi
 // hakları yüklenir.
-const STORE_DEV = new Set(['muted','vib','botSpeed','players','name0','name1','name2','name3','acc','cikis']);
+const STORE_DEV = new Set(['muted','vib','sunucu','botSpeed','players','name0','name1','name2','name3','acc','cikis']);
 let STORE_ACC = (()=>{ try{ return localStorage.getItem('atmaya-devam-acc')||''; }catch(e){ return ''; } })();
 function storeKey(k){ return 'atmaya-devam-' + (STORE_ACC && !STORE_DEV.has(k) ? 'u.'+STORE_ACC+'.' : '') + k; }
 function store(k, v){ try { if(v===undefined) return localStorage.getItem(storeKey(k)); localStorage.setItem(storeKey(k), String(v));
@@ -973,6 +974,19 @@ setInterval(()=>{ try{ if(!ac || ac.state!=='running') return; const mac=documen
   if((ORT && ORT.k)!==(k||null)){ ortDur(); if(k) ortBasla(k, k==='ortSalon' ? (mac?.42:.3) : k==='ortDeniz' ? .22 : .16); } }catch(e){} }, 600);
 document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('button,.back,.mode,.tap')) sesCal('dokun', .3, jit(.04)); }, true);
 const jit = (a=.06) => 1 + (Math.random()*2-1)*a;
+// ---------- maç spikeri (takım maçı): aynı anda tek cümle; önem 0-4, önemsiz cümleler seyrek ----------
+// spiker konuşurken salon uğultusu kısa süre kısılır
+function ortKis(d){ try{ if(!ORT || !ORT.v) return; const p=ORT.g.gain, t=ac.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(ORT.v*.45, t, .08); p.setTargetAtTime(ORT.v, t+Math.max(.4,d-.5), .35); }catch(e){} }
+const SUNUCU=(()=>{ let acik=store('sunucu')!=='0', cal=null, son=-1e9, onem=0, z=0; const D={}, S={};
+  const sus=()=>{ clearTimeout(z); z=0; if(cal){ const c=cal; cal=null; try{ c.g.gain.setTargetAtTime(.0001, ac.currentTime, .04); c.s.stop(ac.currentTime+.2); }catch(e){} } };
+  const coz=(k,i)=>{ const a=k+i; if(D[a]) return D[a]; const bin=atob(TP_SUNUCU[k][i]), u=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) u[j]=bin.charCodeAt(j); return D[a]=new Promise((ok,no)=>{ const p=ac.decodeAudioData(u.buffer, ok, no); if(p && p.catch) p.catch(no); }); };
+  function de(k, o=1, gec=.1){
+    const L=window.TP_SUNUCU && TP_SUNUCU[k]; if(!acik || muted || !ac || !L || !L.length) return false;
+    const t=performance.now(), ara=t-son; if((cal || z) && o<=onem) return false; if(ara<(o===0?9000:o===1?4000:o===2?1500:0)) return false; if(o===0 && Math.random()<.5) return false;
+    sus(); let i=Math.floor(Math.random()*L.length); if(L.length>1 && i===S[k]) i=(i+1)%L.length; S[k]=i; onem=o; son=t; const hazir=coz(k,i);
+    const bu=z=setTimeout(()=>hazir.then(b=>{ if(z!==bu) return; z=0; if(!acik || muted) return; const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; g.gain.value=1.25; ortKis(b.duration); s.connect(g).connect(ac.destination); const c=cal={ s, g }; s.onended=()=>{ if(cal===c) cal=null; son=performance.now(); }; s.start(); }).catch(()=>{ z=0; }), (gec||.1)*1000);
+    return true; }
+  return { de, sus, var:()=>!!window.TP_SUNUCU, acik:()=>acik, degis(){ acik=!acik; store('sunucu', acik?'1':'0'); if(!acik) sus(); return acik; } }; })();
 const sfx = {
   kacti(){ sesCal('kacti', .3, jit(.05)); },
   son(x){ setTimeout(()=>{ if(x==='w'){ sesCal('galip', .6); sesCal('cheer', .4); } else if(x==='l') sesCal('maglup', .5); else sesCal('turn', .5); }, 250); },
@@ -2433,8 +2447,8 @@ let KU_=null; const kulup = () => KU_ || (KU_ = window.TPKulup && TPKulup({ el:d
     if(navigator.share){ try{ await navigator.share({ text }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
     toastAll(await copyText(text) ? 'Davet kopyalandı' : 'Oda kodu: '+kod, 4000); },
   mac:o=>{ sesHazirla(); PAUSED=true; document.body.classList.add('mac5');
-    TP3D.takimMaci({ ses:(k,v)=>sesCal(k,v,jit(.05)), sessiz:()=>muted, sesDegis:()=>{ document.getElementById('mSound').click(); }, titre:ms=>buzz(ms), titreAcik:()=>VIB, titreDegis:()=>document.getElementById('pzVib').click(), elle:!!window.__elle, ...o,
-      kapat:(...x)=>{ PAUSED=false; document.body.classList.remove('mac5'); o.kapat && o.kapat(...x); } }); } }));
+    TP3D.takimMaci({ ses:(k,v)=>sesCal(k,v,jit(.05)), sessiz:()=>muted, sesDegis:()=>{ document.getElementById('mSound').click(); if(muted) SUNUCU.sus(); }, sunucu:SUNUCU, titre:ms=>buzz(ms), titreAcik:()=>VIB, titreDegis:()=>document.getElementById('pzVib').click(), elle:!!window.__elle, ...o,
+      kapat:(...x)=>{ SUNUCU.sus(); PAUSED=false; document.body.classList.remove('mac5'); o.kapat && o.kapat(...x); } }); } }));
 document.getElementById('mMac5').onclick=()=>{ audio(); if(!G3 || !kulup()){ toastAll('Bu telefonda 3D açılamadı'); return; } kulup().ac(); };
 document.getElementById('mSolo').onclick=()=>{ audio(); showSolo(); };
 document.getElementById('mMulti').onclick=()=>{ audio(); showMulti(); };
