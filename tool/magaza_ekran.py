@@ -20,19 +20,21 @@ def main():
         tar = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         s = tar.new_page(viewport={'width': 1100, 'height': 550}, device_scale_factor=2, has_touch=True)
         foto = lambda ad: (s.screenshot(path=os.path.join(CIK, ad + '.png')), print('foto', ad, flush=True))
-        s.goto(url); s.wait_for_timeout(3000)
+        tik = lambda sec: s.evaluate('q=>{ const e=document.querySelector(q); if(e){ e.click(); return true; } return false; }', sec)
+        s.goto(url); s.wait_for_timeout(1500)
         try: foto('acilis')
         except Exception as e: print('acilis', e)
-        s.click('#ovSplash', force=True); s.wait_for_timeout(1200)
+        if s.evaluate("()=>{ const e=document.getElementById('ovSplash'); return !!e && !e.classList.contains('hidden'); }"):
+            s.mouse.click(4, 4); s.wait_for_timeout(1200)
         foto('menu')
-        s.click('#mMac5', timeout=8000); s.wait_for_timeout(1200)
+        print('mMac5', tik('#mMac5')); s.wait_for_timeout(1500)
         foto('kulup')
         for v in ['kadro', 'lig', 'pazar']:
             try:
-                s.click(f'[data-v={v}]', timeout=3000); s.wait_for_timeout(900); foto(v)
-                s.click('#kuBack', timeout=3000); s.wait_for_timeout(600)
+                print(v, tik(f'[data-v={v}]')); s.wait_for_timeout(1000); foto(v)
+                tik('#kuBack'); s.wait_for_timeout(700)
             except Exception as e: print(v, e)
-        s.click('[data-ku=hizli]')
+        print('hizli', tik('[data-ku=hizli]'))
         s.wait_for_function('()=>!!window.__mac', timeout=60000)
         s.wait_for_timeout(5000)
         s.evaluate('''()=>{ const m=__mac.match; m.demo=true; window.__ol=[];
