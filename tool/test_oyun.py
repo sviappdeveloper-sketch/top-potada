@@ -299,7 +299,7 @@ def main():
             else:
                 dene('Spiker düğmesi gizli (ses yok)', s.evaluate("()=>__mac.sh.getElementById('psu').hidden"))
             s.click('#pd')
-            dene('Takım arkadaşları yarı güçte', s.evaluate('()=>{ const m=__mac.match; return m.kg(m.P[2])===.5 && m.kg(m.P[7])===1; }'))
+            dene('Takım arkadaşları yarı güçte', s.evaluate('()=>{ const m=__mac.match; return m.kg(m.P[2])===.5 && m.sev>=0 && m.sev<=3 && m.kg(m.P[7])===[.85,1,1.1,1.2][m.sev]; }'))
             # top çalma: kullanıcı biraz uzaktan basınca oyuncusu topa atılır
             dene('Top çalmada atılma', s.evaluate('''()=>{ const m=__mac.match; m.start(1,true); const o=m.P[5]; m.give(o); o.x=0; o.z=0; o.busy=0; const u=m.P[0]; m.U[0]=u; u.x=-2.6; u.z=0; u.busy=0; u.dash=0; m.doSteal(u); const x0=u.x; for(let i=0;i<5;i++) __mac.step(.016); return u.x>x0+.3; }'''))
             s.evaluate('()=>__mac.cik()')

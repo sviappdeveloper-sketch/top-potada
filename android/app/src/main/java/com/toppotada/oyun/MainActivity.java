@@ -315,10 +315,28 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void cloudSignIn() { main.post(() -> pgsCheck(true)); }
     @JavascriptInterface public void cloudLoad(final String name) { main.post(() -> pgsLoad(name)); }
     @JavascriptInterface public void cloudSave(final String name, final String data) { main.post(() -> pgsSave(name, data)); }
+    // Titreşim: "55,40,55" gibi süreler (ms; titreşim, ara, titreşim...), tam güçte
+    @JavascriptInterface public void vibrate(final String pat) { main.post(() -> titret(pat)); }
     // Oyundaki JavaScript hataları: Firebase Crashlytics'e (çökme olmayan hata olarak) gider
     @JavascriptInterface public void logErr(String msg) {
       try { FirebaseCrashlytics.getInstance().recordException(new RuntimeException("JS: " + (msg == null ? "" : msg))); } catch (Throwable ignored) {}
     }
+  }
+
+  @SuppressWarnings("deprecation")
+  private void titret(String pat) {
+    try {
+      android.os.Vibrator v;
+      if (android.os.Build.VERSION.SDK_INT >= 31) v = ((android.os.VibratorManager) getSystemService(VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator();
+      else v = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+      if (v == null || !v.hasVibrator() || pat == null) return;
+      String[] p = pat.split(","); int n = Math.min(p.length, 12); long[] t = new long[n + 1]; int[] a = new int[n + 1];
+      for (int i = 0; i < n; i++) { t[i + 1] = Math.max(0, Math.min(1000, Long.parseLong(p[i].trim()))); a[i + 1] = i % 2 == 0 ? 255 : 0; }
+      if (android.os.Build.VERSION.SDK_INT >= 26) {
+        android.media.AudioAttributes aa = new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_GAME).build();
+        v.vibrate(android.os.VibrationEffect.createWaveform(t, a, -1), aa);
+      } else v.vibrate(t, -1);
+    } catch (Throwable ignored) {}
   }
 
   private void shareText(String text) {

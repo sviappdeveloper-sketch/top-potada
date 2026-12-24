@@ -12,8 +12,8 @@ android {
     applicationId 'com.toppotada.oyun'
     minSdk 24
     targetSdk 36
-    versionCode 43
-    versionName '1.2.1'
+    versionCode 44
+    versionName '1.2.2'
     // Google Play Games kayıtlı oyunlar: Play Console > Play Games Services > Yapılandırma'daki
     // "Proje kimliği" (yalnız rakamlar). Boşken Play Games hiç kullanılmaz, oyun eskisi gibi çalışır.
     resValue 'string', 'games_app_id', GAMES_APP_ID

@@ -32,14 +32,16 @@ export class Match{
   yorgunluk(dt){ for(const q of this.P) q.o.en=Math.max(0,q.o.en-Math.hypot(q.vx,q.vz)/6*dt*(.98-q.r.gc*.007)); for(const T of this.T) for(let j=5;j<T.oy.length;j++) T.oy[j].en=Math.min(100,T.oy[j].en+dt*.85); }
   // bilgisayar çeyrek aralarında yorulanı dinlendirir
   dinlendir(t){ const o=this.T[t].oy; for(let i=0;i<5;i++) if(o[i].en<58){ let b=-1,bs=-1e9; for(let j=5;j<o.length;j++) if(o[j].en>75&&!this.tk.some(k=>k[0]===t&&k[2]===j)){ const s=o[j].sut+o[j].hiz+o[j].sav+o[j].guc-Math.abs(o[j].poz-i)*25; if(s>bs){bs=s;b=j;} } if(b>=0) this.takas(t,i,b); } }
-  kg(q){ return this.ins[q.t]&&!this.demo?ARK:1; }
+  // sev: rakip bilgisayarın kademesi (0 Bronz, 1 Gümüş, 2 Altın, 3 Elmas)
+  kg(q){ if(this.demo) return 1; return this.ins[q.t]?ARK:this.ins[1-q.t]?[.85,1,1.1,1.2][this.sev|0]:1; }
+  cpu(t){ return !this.ins[t]&&!this.demo; }
   get user(){ return this.U[this.ben]; } get hedef(){ return this.hd[this.ben]; } isU(q){ return this.ins[q.t]&&!this.demo&&this.U[q.t]===q; }
   hafif(){}
   reset(){ this.score=[0,0]; this.per=1; this.clock=60; this.shot=24; this.over=false; this.seri=[0,0]; this.tk=[]; for(const T of this.T) for(const o of T.oy) o.en=100; this.sk=''; this.pos=R()<.5?0:1; this.start(0,true); this.sb(); }
   dirOf(t){ return t===0?1:-1; } hoopOf(t){ return this.hoops[t===0?1:0]; }
   start(t,tip){ this.pend=null;this.sh=null;this.shootT=null;this.pass=null; this.pos=t; this.shot=24; this.own=null; this.live=true; this.ball.on=false; this.wait=0; const d=this.dirOf(t); for(const q of this.P){ q.busy=0;q.air=false;q.y=0;q.stun=0;q.cel=q.sad=0;q.fly=null;q.jd=q.jumpAt=null;q.m.open=0;q.m.mood=.35; q.m.act=null; if(tip){ const s=q.t===t?1:-1; q.x=-d*s*[2.2,3,3,5,6][q.i]*(q.t===t?1:1); q.z=[0,-4,4,-2.4,2.4][q.i]; q.vx=q.vz=0; q.yaw=Math.PI/2*d*s; } }
     this.give(this.P[t*5]); if(tip) this.U=[this.P[0],this.P[5]]; }
-  give(q){ this.dead=0; this.own=q; for(const e of this.P){ e.lunge=0; e.dash=0; } this.ball.on=false; this.pass=null; this.shooter=null; q.m.dr=1; q.m.drp=.0; q.think=.5+R()*.6; q.hold=0; if(q.t!==this.pos){ this.pos=q.t; this.shot=24; } else if(this.shot<14&&this.reb) this.shot=14; this.reb=false; for(let t=0;t<2;t++) if(this.ins[t]){ if(q.t===t) this.U[t]=q; else if(this.last!==q) this.pickUser(t); } this.last=q; }
+  give(q){ this.dead=0; this.own=q; for(const e of this.P){ e.lunge=0; e.dash=0; e.pk=null; e.perde=0; } this.ball.on=false; this.pass=null; this.shooter=null; q.m.dr=1; q.m.drp=.0; q.think=.5+R()*.6; q.hold=0; if(q.t!==this.pos){ this.pos=q.t; this.shot=24; this.gecis={t:q.t,T:3}; } else if(this.shot<14&&this.reb) this.shot=14; this.reb=false; for(let t=0;t<2;t++) if(this.ins[t]){ if(q.t===t) this.U[t]=q; else if(this.last!==q) this.pickUser(t); } this.last=q; }
   pickUser(t){ const b=this.ball.p; let best=null,bd=1e9; for(const q of this.P) if(q.t===t){ const d=D2(q,b); if(d<bd){bd=d;best=q;} } this.U[t]=best; }
   open(q){ let d=9; for(const e of this.P) if(e.t!==q.t) d=Math.min(d,D2(q,e)); return d; }
   ekranda(o){ const v=this.pv||(this.pv=V(0,0,0)); v.set(o.x,1.1,o.z).project(this.cam); return v.z<1&&Math.abs(v.x)<.97&&Math.abs(v.y)<.97; }
@@ -63,8 +65,8 @@ export class Match{
   // top çalma: kullanıcı biraz uzaktan basarsa oyuncusu topa doğru atılır. Çalamazsa top bazen elden seker (boşta top)
   doSteal(e){ if(e.busy>0||e.air||e.dash>0) return; const o=this.own; if(!o||o.t===e.t) return; const u=this.isU(e),d=D2(e,o);
     if(u&&d>=1.9&&d<3.4){ e.dash=.2; e.dashTo=o; e.busy=.2; return; } e.busy=u?.28:.4; e.reach=.25; if(o.busy>0) return; if(d<(u?1.95:1.5)) this.calDene(e,o); }
-  calDene(e,o){ const u=this.isU(e),k=this.kg(e),f=R(),p=(u?.4:.09)*e.r.cal; if(f<p){ this.io.say('TOP ÇALMA!'); this.sun('calma',2,.15); this.io.sfx('yakala',.8); this.benSes(e.t,'cheer','kacti',.4); o.stun=.5; this.give(e); this.io.olay&&this.io.olay('calma',e.t); }
-    else if(f<p+(u?.12:.05)) this.sek(e,o); else o.think=Math.min(o.think,.1); }
+  calDene(e,o){ const u=this.isU(e),k=this.kg(e),f=R(),kor=this.cpu(o.t)?[.9,.8,.72,.65][this.sev|0]:1,p=(u?.3:.09)*e.r.cal*kor; if(f<p){ this.io.say('TOP ÇALMA!'); this.sun('calma',2,.15); this.io.sfx('yakala',.8); this.benSes(e.t,'cheer','kacti',.4); o.stun=.5; this.give(e); this.io.olay&&this.io.olay('calma',e.t); }
+    else if(f<p+(u?.08:.05)*kor) this.sek(e,o); else o.think=Math.min(o.think,.1); }
   sek(e,o){ const b=this.ball; o.m.ball(b.p); b.on=true; b.scored=null; b.touch=1; b.rim=0; b.kc=0; this.own=null; this.sh=null; this.shootT=null; this.pend=null; this.dead=0; o.stun=.35; o.m.dr=0; const a=Math.atan2(o.z-e.z,o.x-e.x)+(R()-.5)*1.8; b.v.set(Math.cos(a)*2.4,1.3,Math.sin(a)*2.4); this.io.say('TOP SEKTİ!'); this.sun('sek',1,.2); this.io.sfx('bounce',.5); this.io.olay&&this.io.olay('sek',e.t); }
   release(){ const b=this.ball,o=this.pend,q=o.q; q.m.ball(b.p); b.on=true; b.scored=null; b.touch=0; b.rim=0; b.kc=0; this.own=null; if(o.k!=='pas') this.io.sfx('throw',.55);
     if(o.k==='pas'){ const to=o.to,l=D2(q,to),kap=this.yol(q,to),lob_=kap>0&&l>3; let T=l/(lob_?9.4:14.5)+(lob_?.22:.06); const kx=cl(to.vx*T*.75,-2,2),kz=cl(to.vz*T*.75,-2,2), tx=cl(to.x+kx,-13.8,13.8),tz=cl(to.z+kz,-7.1,7.1),ty=lob_?1.75:1.3; // yol kapalıysa savunmanın üstünden aşırtma pas
@@ -85,7 +87,8 @@ export class Match{
   update(dt,inp){ const b=this.ball,P=this.P,I=Array.isArray(inp)?inp:[inp,null]; if(!this.over){ this.yorgunluk(dt); if(this.tk.length) this.tk=this.tk.filter(k=>{ if(!this.bosta(P[k[0]*5+k[1]])) return true; this.takasYap(...k); return false; }); }
     if(!this.over){ if(this.live&&!this.over){ this.clock-=dt; if(this.clock<=10&&this.clock+dt>10&&this.per>=4) this.sun('son10',3); if(!b.on||this.pass) this.shot-=dt; if(this.shot<=0&&this.own){ this.io.say('HÜCUM SÜRESİ',''); this.sun('sure',2); this.io.sfx('buzzer',.3); this.wait=1; this.live=false; this.next=1-this.pos; this.own.m.dr=0; }
         if(this.clock<=0&&(this.clock<-4||!(b.on&&!this.pass)&&!(this.shootT))){ this.clock=0; this.io.sfx('buzzer',.35); if(this.per>=4&&this.score[0]!==this.score[1]){ this.end(); } else { this.per++; this.clock=this.per>4?40:60; this.io.say(this.per>4?'UZATMA':this.per+'. ÇEYREK'); this.sun(this.per>4?'uzatma':'c'+this.per,3,1); for(let t=0;t<2;t++) if(!this.ins[t]) this.dinlendir(t); this.start(this.per%2?0:1,true); this.io.ceyrek&&this.io.ceyrek(this.per); setTimeout(()=>this.io.sfx('duduk',.4),900); } } }
-      else if(!this.live){ this.wait-=dt; if(this.wait<=0){ const t=this.next,g=P[t*5],d=this.dirOf(t); for(const o of P){o.cel=0;o.sad=0;o.m.open=0;o.m.mood=.35;} this.live=true; this.shot=24; this.pos=t; b.scored=null; g.x=-d*13.2; g.z=1.6; g.vx=g.vz=0; g.busy=0; g.air=false; g.y=0; this.give(g); for(let k=0;k<2;k++) if(k!==t&&this.ins[k]) this.pickUser(k); this.shootT=null; } } }
+      else if(!this.live){ this.wait-=dt; if(this.wait<=0){ const t=this.next,g=P[t*5],d=this.dirOf(t); for(const o of P){o.cel=0;o.sad=0;o.m.open=0;o.m.mood=.35;} this.live=true; this.shot=24; this.pos=t; b.scored=null; g.x=-d*13.2; g.z=1.6; g.vx=g.vz=0; g.busy=0; g.air=false; g.y=0; this.give(g); this.gecis=null; for(let k=0;k<2;k++) if(k!==t&&this.ins[k]) this.pickUser(k); this.shootT=null; } } }
+    if(this.gecis){ this.gecis.T-=dt; if(this.gecis.T<=0||this.sh) this.gecis=null; } this.perdeCd=Math.max(0,(this.perdeCd||0)-dt);
     if(this.pend){ this.pend.t-=dt; if(this.pend.t<=0){ if(this.own===this.pend.q||this.pend.force) this.release(); this.pend=null; } }
     // kullanıcı
     const play=!this.over&&this.live;
@@ -93,9 +96,9 @@ export class Match{
       if(play&&!this.demo){ if(n.pass){ if(this.own===u) this.doPass(u,n.x,n.y,n.to||this.hd[t]); else if(!atk) this.pickNext(t); } if(n.shoot!=null&&this.own===u) this.doShot(u,n.shoot); if(n.steal&&!atk) this.doSteal(u); if(n.block&&!atk) this.jump(u); }
       const v=play&&this.own===u&&!u.fly&&!(this.pend&&this.pend.q===u); u.hz=(u.hz||0)-dt; if(!v) this.hd[t]=null; else if(n.sx||n.sy) this.hd[t]=this.pasHedef(u,n.sx,n.sy,true); else if(!this.hd[t]||u.hz<=0){ u.hz=.15; this.hd[t]=this.pasHedef(u,n.x,n.y); } }
     for(const q of P){ q.think-=dt; q.busy=Math.max(0,q.busy-dt); q.stun=Math.max(0,q.stun-dt); q.cel=Math.max(0,(q.cel||0)-dt); q.sad=Math.max(0,(q.sad||0)-dt); if(q.jd!=null){ q.jd-=dt; if(q.jd<=0){ q.jd=null; this.jump(q); } }
-      let wx=0,wz=0,sp=q.r.sp*yor(q); const U_=this.isU(q); if(U_&&I[q.t]&&play&&!(b.on&&this.pass&&this.pass.to===q)){ wx=I[q.t].x;wz=I[q.t].y; } else if(play) { this.ai(q,dt); const dx=q.tx-q.x,dz=q.tz-q.z,l=Math.hypot(dx,dz),k=Math.min(1,l/.7)*(q.urg||.85); if(l>.1){wx=dx/l*k;wz=dz/l*k;} }
+      let wx=0,wz=0,sp=q.r.sp*yor(q); const U_=this.isU(q); if(U_&&I[q.t]&&play&&!(b.on&&this.pass&&this.pass.to===q)){ wx=I[q.t].x;wz=I[q.t].y; } else if(play) { this.ai(q,dt); const ks=1-Math.exp(-dt*12); if(q.stx==null||Math.hypot(q.tx-q.stx,q.tz-q.stz)>6){ q.stx=q.tx; q.stz=q.tz; } q.stx+=(q.tx-q.stx)*ks; q.stz+=(q.tz-q.stz)*ks; const dx=q.stx-q.x,dz=q.stz-q.z,l=Math.hypot(dx,dz),k=Math.min(1,Math.max(0,l-.12)/.6)*(q.urg||.85); if(l>.2){wx=dx/l*k;wz=dz/l*k;} }
       if(q.dash>0){ q.dash-=dt; const o=q.dashTo; if(!play||!o||this.own!==o){ q.dash=0; } else { const dx=o.x-q.x,dz=o.z-q.z,l=Math.hypot(dx,dz)||1; wx=dx/l*1.55; wz=dz/l*1.55; if(l<1.5||q.dash<=0){ q.dash=0; q.busy=Math.max(q.busy,.24); if(o.busy<=0) this.calDene(q,o); } } }
-      else if(q.busy>0&&!q.air||q.stun>0||q.cel>0||q.sad>0||q.fly){ wx=wz=0; } if(this.own===q) sp*=.9; const acc=q.air?0:1-Math.exp(-dt*(U_?16:9+4*this.kg(q))); q.vx+=(wx*sp-q.vx)*acc; q.vz+=(wz*sp-q.vz)*acc; q.x+=q.vx*dt;q.z+=q.vz*dt;
+      else if(q.busy>0&&!q.air||q.stun>0||q.cel>0||q.sad>0||q.fly){ wx=wz=0; } if(this.own===q) sp*=.9; if(!q.air){ const ax=wx*sp-q.vx,az=wz*sp-q.vz,dl=Math.hypot(ax,az); if(dl>1e-4){ const A=(U_?34:22+6*Math.min(1.2,this.kg(q)))*((q.vx*ax+q.vz*az)<0?1.5:1)*dt, f_=Math.min(1,A/dl); q.vx+=ax*f_; q.vz+=az*f_; } } q.x+=q.vx*dt;q.z+=q.vz*dt;
       if(q.jumpAt!=null){ q.jumpAt-=dt; if(q.jumpAt<=0){ q.jumpAt=null; q.air=true; q.vy=3.0; } }
       if(q.fly){ const f=q.fly; f.t+=dt; const w=cl((f.t-.12)/f.T,0,1), s=w*w*(3-2*w); q.x=f.x0+(f.x1-f.x0)*s; q.z=f.z0+(f.z1-f.z0)*s; q.y=f.y1*Math.sin(Math.min(1,w)*Math.PI/2); if(w>=1&&!f.done){ f.done=true; const h=this.hoopOf(q.t); if(this.own===q){ b.on=true; b.scored=null; b.touch=0; this.own=null; this.shooter=q; this.sh={q,pts:2,blk:0,dunk:f.dunk}; const ok=R()<f.qual; if(f.dunk&&ok){ b.p.set(h.x,3.24,0); b.v.set(0,-4.5,0); this.io.sfx('smac',.95); this.shake=.25; } else { q.m.ball(b.p); lob(b.p,V(h.x+(ok?0:-h.dir*.24),3.05,ok?0:(R()-.5)*.4),3.62,b.v); } } }
         if(f.t>.12+f.T+(f.dunk?.24:.02)){ q.fly=null; q.air=true; q.vy=0; q.vx=q.vz=0; } }
@@ -114,8 +117,8 @@ export class Match{
     if(this.own&&this.own.busy<=0&&!this.own.fly&&this.shootT===this.own) this.shootT=null;
     for(const q of P){ const m=q.m; // yön
       let f=q.yaw; const sp=Math.hypot(q.vx,q.vz), h=this.hoopOf(q.t); const defend=this.pos!==q.t&&this.live, tb=Math.atan2(b.p.x-q.x,b.p.z-q.z);
-      if(q.fly||q.busy>0&&q.face!=null&&q===((this.pend&&this.pend.q)||this.shootT||q)&&!q.blk) f=q.face; else if(defend&&this.own&&D2(q,this.own)<4.5) f=Math.atan2(this.own.x-q.x,this.own.z-q.z); else if(sp>1.1) f=Math.atan2(q.vx,q.vz); else f=q===this.own?Math.atan2(h.x-q.x,h.z-q.z):tb; if(q.busy<=0&&!q.fly) q.face=null;
-      let da=((f-q.yaw+Math.PI*3)%(Math.PI*2))-Math.PI; q.yaw+=da*(1-Math.exp(-dt*(q.fly?18:15))); m.group.position.set(q.x,q.y,q.z); m.group.rotation.y=q.yaw;
+      if(q.fly||q.busy>0&&q.face!=null&&q===((this.pend&&this.pend.q)||this.shootT||q)&&!q.blk) f=q.face; else if(defend&&this.own&&D2(q,this.own)<4.5) f=Math.atan2(this.own.x-q.x,this.own.z-q.z); else if(sp>(q.fv?.8:1.5)){ q.fv=1; f=Math.atan2(q.vx,q.vz); } else { q.fv=0; f=q===this.own?Math.atan2(h.x-q.x,h.z-q.z):tb; } if(q.busy<=0&&!q.fly) q.face=null;
+      let da=((f-q.yaw+Math.PI*3)%(Math.PI*2))-Math.PI; q.yaw+=da*(1-Math.exp(-dt*(q.fly?18:sp>4?11:17))); m.group.position.set(q.x,q.y,q.z); m.group.rotation.y=q.yaw;
       m.stance=this.pass&&this.pass.to===q?'tut':q.cel>0?'sevin':q.sad>0?'uzul':this.own===q?'hazir':defend&&this.own&&D2(q,this.own)<3.2?'savun':this.live?'hazir':'dur'; m.look=q===this.own?null:b.p; m.dr=this.own===q&&!m.act&&q.busy<=0?1:0; const c=Math.cos(q.yaw),s=Math.sin(q.yaw); m.update(dt,(q.air||q.fly)?0:q.vx*c-q.vz*s,(q.air||q.fly)?0:q.vx*s+q.vz*c); }
     if(this.own&&!b.on){ const y=b.p.y; this.own.m.ball(b.p); if(this.own.m.dr&&this.bv<0&&b.p.y>y&&y<.3) this.io.sfx('bounce',.3); this.bv=b.p.y-y; b.m.rotation.x+=dt*4; }
     this.son(dt); }
@@ -143,17 +146,28 @@ export class Match{
     else if(b.on&&this.live){ // ribaund
       const ld=this.P.filter(o=>o.t===q.t).sort((a,c)=>D2(a,b.p)-D2(c,b.p)).indexOf(q); const H=this.sh?this.hoopOf(this.sh.q.t):null; if(ld<(k>=1?3:2)||!H){ const T=H&&!b.rim&&!b.touch?null:Math.max(0,(b.v.y+Math.sqrt(Math.max(0,b.v.y*b.v.y+2*G*Math.max(0,b.p.y-1))))/G); if(T==null){ q.tx=H.x-H.dir*(1.2+q.i*.25); q.tz=(q.i%2?-1:1)*(.7+q.i*.2); } else { q.tx=b.p.x+b.v.x*T*.9; q.tz=b.p.z+b.v.z*T*.9; } q.urg=.95+.12*k; return; } }
     if(this.pos===q.t){ // hücum
-      if(this.own===q){ const dist=D2(q,h),op=this.open(q); q.hold+=dt; if(q.busy>0) return; if(q.think<=0){ q.think=.14+R()*.24; const inH=(h.x-q.x)*d<10; if(inH){ const three=this.is3(q); if(dist<3.1&&op>.45||(dist<6.4&&op>1.15&&R()<.5)||(three&&dist<8&&op>1.3&&R()<q.r.th*1.2)||(this.shot<5&&dist<8.5)||this.shot<1.5){ this.doShot(q,.7); return; } if(q.hold>.9&&!q.drv&&R()<.42||q.drv&&op<.85&&dist>3.4&&R()<.35){ this.doPass(q,0,0); return; } if(R()<.68){ q.drv=1; q.tx=h.x-d*1.7; q.tz=(R()-.5)*3; } else { q.drv=0; q.tx=h.x-d*(6+R()*3); q.tz=q.z+(R()-.5)*5; } } else q.drv=0; }
+      if(this.own===q){ const dist=D2(q,h),op=this.open(q); q.hold+=dt; if(q.busy>0) return; if(q.think<=0){ q.think=.1+R()*.2; const inH=(h.x-q.x)*d<10; if(inH){ const three=this.is3(q); if(dist<3.1&&op>.45||(dist<6.4&&op>1.15&&R()<.5)||(three&&dist<8&&op>1.3&&R()<q.r.th*1.2)||(this.shot<5&&dist<8.5)||this.shot<1.5){ this.doShot(q,.7); return; } const cp=this.cpu(q.t),sv=this.sev|0; if(cp&&sv>=1&&op<1.1&&dist>2.8&&R()<.22+.1*sv){ this.doPass(q,0,0); return; }
+          if(q.hold>(cp&&sv>=3?.5:.9)&&!q.drv&&R()<(cp?[.3,.42,.48,.58][sv]:.42)||q.drv&&op<.85&&dist>3.4&&R()<.35){ this.doPass(q,0,0); return; } if(R()<.68){ q.drv=1; q.tx=h.x-d*1.7; q.tz=(R()-.5)*3; } else { q.drv=0; q.tx=h.x-d*(6+R()*3); q.tz=q.z+(R()-.5)*5; } } else q.drv=0; }
+        if(q.pk&&q.pk.T>0){ q.pk.T-=dt; q.drv=1; q.tx=h.x-d*2.2; q.tz=q.pk.tz; q.urg=1.12; return; }
+        if(this.gecis&&this.gecis.t===q.t&&this.cpu(q.t)&&(this.sev|0)>=2&&(h.x-q.x)*d>7){ q.tx=h.x-d*4; q.tz=q.z*.5; q.urg=1.12; if(R()<dt*2.5){ const o=this.pasHedef(q,d,0); if(o&&(o.x-q.x)*d>2.5&&this.open(o)>1.4){ this.doPass(q,0,0,o); return; } } return; }
         if((h.x-q.x)*d>10&&!q.drv){ q.tx=h.x-d*8; q.tz=q.z*.6; } if(q.drv){ q.urg=1.08; // savunmacıyı dolan
           for(const e of this.P) if(e.t!==q.t&&D2(e,q)<1.3&&(e.x-q.x)*d>0){ q.tz=q.z+(q.z>e.z?1.5:-1.5); } } }
-      else { if(q.think<=0){ q.think=(1.1+R()*1.6)/(.6+.4*k); q.cut=R()<.2+.15*k?1.3:0; q.alt=R()<.5; } q.cut=Math.max(0,q.cut-dt); const S=(q.alt?SPOT2:SPOT)[q.i]; q.tx=h.x-d*(q.cut>0?1.5:S[0]); q.tz=q.cut>0?-Math.sign(S[1])*1.2:S[1]*(q.t?-1:1); if(this.own&&Math.hypot(q.tx-this.own.x,q.tz-this.own.z)<2.4) q.tz=q.tz>0?q.tz-4:q.tz+4; q.urg=q.cut>0||Math.abs(q.tx-q.x)>6?1:.7; } }
+      else { const cp=this.cpu(q.t),sv=this.sev|0,o=this.own;
+        if(cp&&sv>=2&&this.gecis&&this.gecis.t===q.t&&o&&o!==q){ const L=[[5,0],[2.2,-5],[2.2,5],[4.5,-2.2],[3.4,2.2]][q.i]; q.tx=h.x-d*L[0]; q.tz=L[1]; q.urg=1.12; return; }
+        if(cp&&sv>=1&&o&&o!==q&&q.i===(o.i===4?3:4)&&(h.x-o.x)*d<9&&this.perdeCd<=0){ const df=this.P[(1-q.t)*5+o.i]; if(D2(df,o)<2.6){ const nx=o.x-df.x,nz=o.z-df.z,l=Math.hypot(nx,nz)||1, sd=((q.x-df.x)*-nz+(q.z-df.z)*nx)>0?1:-1, px=df.x-nz/l*.72*sd, pz=df.z+nx/l*.72*sd; q.tx=px; q.tz=pz; q.urg=1.05;
+            if(Math.hypot(q.x-px,q.z-pz)<.5){ q.perde=(q.perde||0)+dt; q.urg=0; if(q.perde>.3&&!o.pk) o.pk={T:1.1,tz:Math.max(-6,Math.min(6,o.z+(o.z>=q.z?1:-1)*2.4))}; if(q.perde>1.4){ q.perde=0; this.perdeCd=4.5; q.cut=1.4; q.think=1.6; } } else q.perde=0; return; } }
+        q.perde=0;
+        if(q.think<=0){ q.think=(.8+R()*1.2)/(.6+.4*k); q.cut=R()<.2+.15*k?1.3:0; q.alt=R()<.5; } q.cut=Math.max(0,q.cut-dt); const S=(q.alt?SPOT2:SPOT)[q.i]; q.tx=h.x-d*(q.cut>0?1.5:S[0]); q.tz=q.cut>0?-Math.sign(S[1])*1.2:S[1]*(q.t?-1:1); if(this.own&&Math.hypot(q.tx-this.own.x,q.tz-this.own.z)<2.4) q.tz=q.tz>0?q.tz-4:q.tz+4; q.urg=q.cut>0||Math.abs(q.tx-q.x)>6?1:.7; } }
     else { // savunma: adam adama
       const H=this.hoopOf(1-q.t), base=(1-q.t)*5; let man=this.P[base+q.i]; const c=this.own; if(this.isU(q)) return; 
       // topu sürenin adamı kullanıcıysa ve uzaktaysa en yakın takım arkadaşı topa çıkar
       if(c&&man!==c){ const g=this.P[q.t*5+c.i]; if(this.isU(g)&&D2(g,c)>2.4){ let y=null,yd=1e9; for(const e of this.P) if(e.t===q.t&&!this.isU(e)){ const dd=D2(e,c); if(dd<yd){yd=dd;y=e;} } if(y===q) man=c; } }
 
       // kullanıcının bıraktığı adamı en yakın kapatır
-      const on=man===c, dx=H.x-man.x,dz=H.z-man.z,l=Math.hypot(dx,dz)||1, gap=on?(l>8.5?1.7:.95):Math.min(2.4,.85+l*.15), on_=.15+.2*k; q.tx=man.x+dx/l*gap+man.vx*on_; q.tz=man.z+dz/l*gap+man.vz*on_; if(!on&&c&&c.drv&&D2(c,H)<4.5&&q.i>=3){ q.tx=(c.x+H.x)/2;q.tz=(c.z+H.z)/2; } q.urg=on?.97+.08*k:.9+.06*k;
+      const cp=this.cpu(q.t),sv=this.sev|0;
+      if(cp&&sv>=3&&c&&man!==c&&(D2(c,H)>13||Math.abs(c.z)>5.2)){ let y=null,yd=1e9; for(const e of this.P) if(e.t===q.t&&e!==this.P[q.t*5+c.i]){ const dd=D2(e,c); if(dd<yd){yd=dd;y=e;} } if(y===q&&yd<6) man=c; }
+      for(const e of this.P) if(e.t!==q.t&&e.perde>.2&&D2(e,q)<.85&&!(q.takT>0)){ q.stun=Math.max(q.stun,.32); q.takT=1.5; } q.takT=Math.max(0,(q.takT||0)-dt);
+      const on=man===c, dx=H.x-man.x,dz=H.z-man.z,l=Math.hypot(dx,dz)||1, ger=cp?[.45,0,0,-.15][sv]:0, gap=on?(l>8.5&&!(cp&&sv>=3)?1.7:.95+ger*.6):Math.min(2.4,.85+l*.15)+ger, on_=.15+.2*k; q.tx=man.x+dx/l*gap+man.vx*on_; q.tz=man.z+dz/l*gap+man.vz*on_; if(!on&&c&&c.drv&&D2(c,H)<4.5&&q.i>=3){ q.tx=(c.x+H.x)/2;q.tz=(c.z+H.z)/2; } q.urg=on?.97+.08*k:.9+.06*k;
       if(!c||q.busy>0) return; const dc=D2(q,c);
       // topa atılma: topu süren yakındaysa kısa bir an doğrudan ona koşar
       if(q.lunge>0){ q.lunge-=dt; q.tx=c.x; q.tz=c.z; q.urg=1.1; if(dc<1.25){ q.lunge=0; this.doSteal(q); } return; }

@@ -74,13 +74,13 @@ window.TPKulup = function (D) {
   const oynadi = x => { S.m = num(S.m) + 1; if (x === 'w') S.g = num(S.g) + 1; const a = x === 'w' ? 2 : 1; S.ap = num(S.ap) + a; yaz(); return a; };
   function hizli() {
     const B = BENIM(), g = takimGuc(S.oy), x = RAKIP[Math.floor(R() * RAKIP.length)];
-    D.mac({ mod: 'tek', takimlar: [B, rakipT(x, cl(g - 3 + Math.round(R() * 6), 45, 95), Math.floor(R() * 1e9))], guc, tekrarAd: 'Tekrar oyna',
+    D.mac({ mod: 'tek', takimlar: [B, rakipT(x, cl(g - 3 + Math.round(R() * 6), 45, 95), Math.floor(R() * 1e9))], guc, seviye: g < 59 ? 0 : g < 68 ? 1 : g < 78 ? 2 : 3, tekrarAd: 'Tekrar oyna',
       bitti: s => { const a = oynadi(s); if (s === 'w') D.kazan(D.BP, 'takım maçı galibiyeti'); return (s === 'w' ? `+${D.BP} basketpuan · ` : '') + `+${a} antrenman puanı`; }, kapat: () => ac('ana') });
   }
   function ligMac() {
     if (!D.canVar()) return D.canGit();
     const L = S.lig, p = buHafta(), r = L.t[p[0] === 0 ? p[1] : p[0]]; let bit = false;
-    D.mac({ mod: 'tek', takimlar: [BENIM(), rakipT([r.ad, r.c1, r.tr], r.g, r.s)], guc, tekrar: false, cikUyari: 'Çıkarsan hükmen yenilirsin',
+    D.mac({ mod: 'tek', takimlar: [BENIM(), rakipT([r.ad, r.c1, r.tr], r.g, r.s)], guc, seviye: L.kd, tekrar: false, cikUyari: 'Çıkarsan hükmen yenilirsin',
       bitti: (s, sk) => { bit = true; const a = oynadi(s), bp = D.ligBp(L.kd); haftaYaz(sk[0], sk[1]); if (s === 'w') D.kazan(bp, 'takım ligi galibiyeti'); else D.canGitti('takım ligi mağlubiyeti'); return (s === 'w' ? `+2 lig puanı · +${bp} basketpuan · ` : '+1 lig puanı · -1 can · ') + `+${a} antrenman puanı`; },
       kapat: (s, oynandi) => { if (!bit && oynandi) { haftaYaz(0, 20); D.canGitti('takım ligi maçını bıraktın'); } ac('lig'); } });
   }

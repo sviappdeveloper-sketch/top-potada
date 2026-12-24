@@ -5378,7 +5378,9 @@ requestAnimationFrame(frame);
 
 // ---------- oyun içi menü: ses, titreşim, oyunu bitir ----------
 let PAUSED=false, VIB = store('vib')!=='0';
-function buzz(p){ if(!VIB) return; try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+// titreşim: çok kısa titreşimler telefonda hissedilmez, en az 60 ms olur. Android'de telefonun kendi titreşim motoru tam güçte çalıştırılır
+function buzz(p){ if(!VIB) return; const a=(Array.isArray(p)?p:[p]).map((x,i)=>i%2?Math.max(40,+x||0):Math.max(60,Math.min(400,(+x||0)*3)));
+  try{ if(window.TPAndroid && typeof window.TPAndroid.vibrate==='function'){ window.TPAndroid.vibrate(a.join(',')); return; } navigator.vibrate && navigator.vibrate(a.length>1?a:a[0]); }catch(e){} }
 const pzEl = id => document.getElementById(id);
 function inGame(){ return game!=='menu' && !visible('ovRound') && !visible('ovCount'); }
 function gameMenuSync(){ pzEl('gameMenuBtn').classList.toggle('show', inGame() && !visible('ovPause')); pzEl('hud').classList.toggle('off', visible('ovSplash')); }
