@@ -1039,11 +1039,11 @@ const CHARS = [
   { id:'golge',  ad:'Gölge',      skin:null,      hair:'band',   shoe:null },
   { id:'kaptan', ad:'Kaptan',     skin:'#c68642', hair:'kisa',   hairC:'#2b1d14', shoe:'#f8f9fa' },
   { id:'afro',   ad:'Afro',       skin:'#8d5524', hair:'afro',   hairC:'#1b1210', shoe:'#e03131' },
-  { id:'kuyruk', ad:'At kuyruğu', skin:'#f1c27d', hair:'kuyruk', hairC:'#a0522d', shoe:'#f783ac' },
+  { id:'kuyruk', ad:'Kıvırcık',   skin:'#f1c27d', hair:'afro',   hairC:'#a0522d', shoe:'#339af0' },
   { id:'sapka',  ad:'Şapkalı',    skin:'#e0ac69', hair:'sapka',  hairC:'#1c7ed6', shoe:'#212529' },
-  { id:'topuz',  ad:'Topuz',      skin:'#ffdbac', hair:'topuz',  hairC:'#e9b949', shoe:'#20c997' },
+  { id:'topuz',  ad:'Sarışın',    skin:'#ffdbac', hair:'kisa',   hairC:'#e9b949', shoe:'#20c997' },
   { id:'sakal',  ad:'Sakallı',    skin:'#a8754f', hair:'sakal',  hairC:'#3b2a20', shoe:'#ffd43b' },
-  { id:'uzun',   ad:'Uzun saç',   skin:'#c68642', hair:'uzun',   hairC:'#3b2a20', shoe:'#7950f2' },
+  { id:'uzun',   ad:'Kara sakal', skin:'#c68642', hair:'sakal',  hairC:'#1b1210', shoe:'#7950f2' },
   { id:'robot',  ad:'Robot',      skin:'#9aa5b1', hair:'robot',  hairC:'#ff6b6b', shoe:'#495057' },
 ];
 const KIT_COLORS = ['#2a9d8f','#e03131','#1c7ed6','#f08c00','#7b5ea7','#2f9e44','#212529','#f8f9fa','#e9b949','#d6336c','#0b7285','#8b4513'];
@@ -4176,11 +4176,11 @@ const CPU_CHARS = [
   { id:'riza',  lvl:'Zor',    r:3.7, def:2, c:'#8e6c8a', bio:'Tecrübeli rakip: acele etmez, nadiren kaçırır.' },
   { id:'murat', lvl:'Efsane', r:4.7, def:3, c:'#b03a2e', bio:'Usta rakip: hızlı ve neredeyse kusursuz.' },
 ];
-const CPU_NAMES = [   // erkek isimleri çoğunlukta (yaklaşık dörtte üç)
+const CPU_NAMES = [   // yalnız erkek adları, Türk ve yabancı
   'Emre','Burak','Arda','Baran','Yiğit','Ozan','Efe','Can','Kaan','Mert','Kerem','Onur','Ahmet','Berk','Cem','Ege','Furkan','Hakan',
   'Oğuz','Selim','Tuna','Umut','Alp','Bora','Kuzey','Poyraz','Sarp','Toprak','Doruk','Kaya','Barış','Serkan','Volkan','Murat','Emir','Eren',
-  'Batuhan','Taha','Yusuf','Ömer','Mehmet','Mustafa','Ali','Kemal','Tolga','Cenk','Sinan','Koray','Gökhan','Kerim','Erdem','Deniz',
-  'Selin','Ece','Zeynep','Elif','Defne','Ada','İpek','Ayşe','Melis','Irmak','Duru','Asya','Yağmur','Ceren','Nehir','Lara','Esra'];
+  'Batuhan','Taha','Yusuf','Ömer','Mehmet','Mustafa','Ali','Kemal','Tolga','Cenk','Sinan','Koray','Gökhan','Kerim','Erdem',
+  'Marcus','Jamal','Andre','Darius','Malik','Kevin','Derrick','Jalen','Luka','Nikola','Marko','Stefan','Mateo','Diego','Lucas','Thiago','Marco','Luca','Viktor','Ivan','Pierre','Hugo','Erik','Lars'];
 // bilgisayar ligi zorluk seviyeleri: rakiplerin güç aralığı (kademe yükseldikçe biraz artar)
 const CPU_DIFF = [ { n:'Kolay', r:[1.1,1.9], c:'#7fb069' }, { n:'Orta', r:[2.0,3.0], c:'#3d8eb9' }, { n:'Zor', r:[3.1,4.0], c:'#8e6c8a' }, { n:'Efsane', r:[4.1,4.9], c:'#b03a2e' } ];
 const diffOf = r => r<1.95 ? CPU_DIFF[0] : r<3.05 ? CPU_DIFF[1] : r<4.05 ? CPU_DIFF[2] : CPU_DIFF[3];

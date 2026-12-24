@@ -101,7 +101,7 @@ const ACT={ adim:[[0,'sut1'],[.12,'sut2'],[.6,'sut2'],[.9,'dur']], sut:[[0,'tut'
 const e_=new THREE.Euler(),t1=V(),t2=V(),t3=V(),t4=V(),dir=V(),pole=V(),q1=Q(),q2=Q(),q3=Q(),qi=Q(),AX=V(1,0,0),AZ=V(0,0,1);
 export const LOOKS=[
   {skin:'#c98a5b',hair:'quiff',hairC:'#2a1a12',eye:'#5b3418'},{skin:'#7a4a2c',hair:'dread',hairC:'#17100d',eye:'#3a2010',band:1},{skin:'#f0bf98',hair:'kisa',hairC:'#a5622c',eye:'#2f6d8c',beard:1},
-  {skin:'#8d5834',hair:'afro',hairC:'#1b120e',eye:'#40240f'},{skin:'#e2a878',hair:'topuz',hairC:'#3b2418',eye:'#4a6b2f',beard:1,band:1},{skin:'#5a3520',hairC:'#120c0a',eye:'#2f1a0c',beard:1},{skin:'#efc6a0',hair:'quiff',hairC:'#d8a243',eye:'#3f7fb0'},{skin:'#b87748',hair:'kuyruk',hairC:'#2b1a12',eye:'#57351a',band:1}];
+  {skin:'#8d5834',hair:'afro',hairC:'#1b120e',eye:'#40240f'},{skin:'#e2a878',hair:'kisa',hairC:'#3b2418',eye:'#4a6b2f',beard:1,band:1},{skin:'#5a3520',hairC:'#120c0a',eye:'#2f1a0c',beard:1},{skin:'#efc6a0',hair:'quiff',hairC:'#d8a243',eye:'#3f7fb0'},{skin:'#b87748',hair:'quiff',hairC:'#2b1a12',eye:'#57351a',band:1,beard:1}];
 // 0-7 hazır tipler; sonrası onların karışımı (ten, göz birinden; saç, sakal ötekinden)
 export const bak=n=>{ n=Math.max(0,(n|0)%56); if(n<8) return LOOKS[n]; const a=LOOKS[n%8],b=LOOKS[(n%8+(n>>3))%8],d=/^#[789]/.test(a.skin)||/^#5/.test(a.skin); return {skin:a.skin,eye:a.eye,hair:b.hair,hairC:d?a.hairC:b.hairC,...(n&1?{beard:b.beard||(n>>4)%2}:{}),...(n%3===0?{band:1}:{})}; };
 export class Player{

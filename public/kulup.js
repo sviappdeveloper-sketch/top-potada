@@ -5,8 +5,13 @@ window.TPKulup = function (D) {
   const POZ = ['Oyun kurucu', 'Şutör', 'Kısa forvet', 'Uzun forvet', 'Pivot'], PK = ['OK', 'ŞG', 'KF', 'UF', 'P'];
   const OZ = [['sut', 'Şut'], ['hiz', 'Hız'], ['sav', 'Savunma'], ['guc', 'Güç']];
   const AG = [[.3, .4, .2, .1], [.45, .25, .2, .1], [.3, .25, .25, .2], [.2, .15, .3, .35], [.1, .1, .35, .45]];
-  const AD = 'Kaan Emir Deniz Arda Mert Ege Can Efe Tuna Barış Alp Ozan Koray Selim Yiğit Doruk Kerem Bora Onur Tolga Umut Rüzgar Çınar Atlas Poyraz Toprak Batu Eren Sarp Kuzey'.split(' ');
-  const SOY = 'Demir Kaya Aslan Yıldız Çelik Şahin Koç Kurt Aydın Özkan Polat Güneş Taş Kılıç Bulut Deniz Ateş Toprak Uçar Yaman Tekin Akın Duman Ersoy Soylu Çakır Keskin Tunç'.split(' ');
+  // oyuncular hep erkek: Türk ve yabancı erkek adları (yabancı ad yabancı soyadla gelir)
+  const AD = 'Kaan Emir Arda Mert Ege Can Efe Tuna Barış Alp Ozan Koray Selim Yiğit Doruk Kerem Bora Onur Tolga Umut Poyraz Toprak Batu Eren Sarp Kuzey Burak Emre Hakan Murat Serkan Volkan Oğuz Cenk Kemal Mehmet Ahmet Mustafa Yusuf Ömer'.split(' ');
+  const SOY = 'Demir Kaya Aslan Yıldız Çelik Şahin Koç Kurt Aydın Özkan Polat Güneş Taş Kılıç Bulut Ateş Toprak Uçar Yaman Tekin Akın Duman Ersoy Soylu Çakır Keskin Tunç'.split(' ');
+  const YAD = 'Marcus Jamal Andre Darius Malik Tyrone Kevin Derrick Terrell Jalen Luka Nikola Marko Stefan Goran Dario Mateo Diego Lucas Thiago Pablo Marco Luca Viktor Ivan Dmitri Pierre Hugo Erik Lars'.split(' ');
+  const YSOY = 'Johnson Walker Carter Brooks Turner Hayes Bennett Coleman Mitchell Robinson Novak Horvat Petrov Kovac Ilic Silva Santos Moreno Garcia Ferreira Rossi Bianchi Conti Muller Becker Dubois Moreau Larsen Nilsen Volkov'.split(' ');
+  const KIZ = new Set('Deniz Rüzgar Çınar Atlas Ada Derin Ela Ece Selin Zeynep Elif Defne İpek Ayşe Melis Irmak Duru Asya Yağmur Ceren Nehir Lara Esra'.split(' '));
+  const yeniAd = r => r() < .35 ? YAD[Math.floor(r() * YAD.length)] + ' ' + YSOY[Math.floor(r() * YSOY.length)] : AD[Math.floor(r() * AD.length)] + ' ' + SOY[Math.floor(r() * SOY.length)];
   const RAKIP = [['KARTAL', '#f0560f', '#1b2333'], ['FIRTINA', '#2f5fc4', '#ffffff'], ['ŞİMŞEK', '#f2b705', '#1b2333'], ['VOLKAN', '#c62828', '#ffe14a'], ['POYRAZ', '#5e7fa3', '#ffffff'], ['KASIRGA', '#6a3fb5', '#ffffff'], ['ATMACA', '#8d3b2f', '#f6d9a8'], ['METEOR', '#37474f', '#ff8a3d'], ['PANTER', '#22252b', '#e8c547'], ['KAPLAN', '#e67e22', '#1b1b1b'], ['AKREP', '#b5264f', '#ffffff'], ['YILDIRIM', '#3949ab', '#ffd54a'], ['DALGA', '#1e88c9', '#ffffff'], ['KOMETLER', '#8e24aa', '#ffe082']];
   const LIG = [{ n: 'Bronz', c: '#a86a37', g: [50, 60] }, { n: 'Gümüş', c: '#6f7c89', g: [59, 69] }, { n: 'Altın', c: '#b98a0c', g: [68, 79] }, { n: 'Elmas', c: '#2389b8', g: [78, 92] }];
   const ENCOK = 12, ENAZ = 8, YENILE = 10, ARTI = 3;
@@ -22,7 +27,7 @@ window.TPKulup = function (D) {
     OZ.forEach(([k], i) => { o[k] = cl(Math.round(g + (w[i] - .25) * 34 + (r() - .5) * 12), 35, 99); });
     for (let n = 0; n < 30; n++) { const f = g - guc(o); if (Math.abs(f) < 1) break; const k = OZ[Math.floor(r() * 4)][0]; o[k] = cl(o[k] + Math.sign(f) * 2, 35, 99); }
     do o.no = 1 + Math.floor(r() * 98); while (dolu.some(x => x.no === o.no));
-    do o.ad = AD[Math.floor(r() * AD.length)] + ' ' + SOY[Math.floor(r() * SOY.length)]; while (dolu.some(x => x.ad.split(' ')[0] === o.ad.split(' ')[0]));
+    do o.ad = yeniAd(r); while (dolu.some(x => x.ad.split(' ')[0] === o.ad.split(' ')[0]));
     o.lk = Math.floor(r() * 56); return o;
   }
   const kadroUret = (g, r) => { const L = []; for (const p of [0, 1, 2, 3, 4, 0, 1, 3, 4]) { const o = uret(p, L.length < 5 ? g : g - 5, r, L); o.id = L.length + 1; L.push(o); } return L; };
@@ -31,6 +36,8 @@ window.TPKulup = function (D) {
   let S;
   function yukle() {
     try { S = JSON.parse(D.store('kulup') || 'null'); } catch (e) { S = null; }
+    // eski kayıtlarda kadın ya da iki cinse de verilen adlar varsa erkek adlarıyla değişir
+    if (S && Array.isArray(S.oy)) { let d = 0; for (const o of S.oy) if (o && KIZ.has(String(o.ad || '').split(' ')[0])) { do o.ad = yeniAd(R); while (S.oy.some(x => x !== o && x.ad.split(' ')[0] === o.ad.split(' ')[0])); d = 1; } if (S.pazar && Array.isArray(S.pazar.L)) for (const o of S.pazar.L) if (o && KIZ.has(String(o.ad || '').split(' ')[0])) { o.ad = yeniAd(R); d = 1; } if (d) yaz(); }
     if (!S || !Array.isArray(S.oy) || S.oy.length < 5) { S = { v: 1, ad: 'POTADA', oy: kadroUret(58, R), seq: 20, ap: 4, g: 0, m: 0, pazar: null, lig: null, kupa: 0 }; yaz(); }
   }
   const yaz = () => D.store('kulup', JSON.stringify(S));

@@ -202,6 +202,7 @@ def main():
             # lig maçı: her rakipte başka saha
             ev("()=>{ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); clearLevelEnv(); MODE='solo'; game='menu'; newCpuLeague(0,1); }")
             dene('Lig 10 takım', ev("()=>CPU.league.teams.length===10 && CPU.league.sched.length===9"))
+            dene('Rakip adları erkek', ev("()=>!CPU_NAMES.some(n=>['Selin','Ece','Zeynep','Elif','Deniz','Ayşe'].includes(n)) && !CHARS.some(c=>['kuyruk','topuz','uzun'].includes(c.hair))"))
             temalar = set()
             for w in range(3):
                 ev("w=>{ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden')); ECO.lives=Math.max(ECO.lives,5); CPU.league.week=w; playCpuLeagueWeek(); }", w)
