@@ -7,7 +7,7 @@ Paket kimliği: `com.toppotada.oyun` · Hedef SDK 36 · Ücretsiz, reklamlı (Ad
 - `listing.json`: uygulama adı, kısa açıklama (80 karakter), tam açıklama, kategori, iletişim ve gizlilik adresi
 - `simge-512.png`: uygulama simgesi (512×512)
 - `one-cikan-gorsel-1024x500.png`: öne çıkan görsel
-- `ekran-goruntuleri/1-5.png`: telefon ekran görüntüleri (1080×2160)
+- `ekran-goruntuleri/1-8.png`: yatay telefon ekran görüntüleri (2160×1080)
 
 ## İmzalı paket (AAB)
 

@@ -14,7 +14,7 @@ Derleme, imza ve yükleme Codemagic'te otomatik. Mağaza sayfası da (metinler, 
 
 3. **Codemagic → iOS TestFlight**: `main` dalına her gönderimde kendiliğinden çalışır, derlemeyi App Store Connect'e yükler.
 
-4. **Codemagic → "App Store: sayfayı hazırla"** (Start new build ile): metinleri, 5 ekran görüntüsünü, kategoriyi, yaş derecesini, inceleme notunu yazar ve son derlemeyi sürüme bağlar. Sonunda **EKSİKLER** listesi yazar.
+4. **Codemagic → "App Store: sayfayı hazırla"** (Start new build ile): metinleri, 8 ekran görüntüsünü, kategoriyi, yaş derecesini, inceleme notunu yazar ve son derlemeyi sürüme bağlar. Sonunda **EKSİKLER** listesi yazar.
    - İnceleme için telefon numarası gerekiyor: Codemagic → uygulama → Environment variables → `asc` grubuna `ASC_TEL` = `+905xxxxxxxxx` ekle (ya da App Store Connect'te elle yaz).
 
 5. **App Store Connect → Uygulama Gizliliği** (API ile yapılamıyor, bir kez): aşağıdaki yanıtları gir ve **Yayımla**.
@@ -53,6 +53,6 @@ Reklam açmak için AdMob → Uygulama ekle → **iOS** → Top Potada; oluşan 
 ## Dosyalar
 
 - `metadata.json`: ad, alt başlık, açıklama, anahtar kelimeler, adresler, inceleme notu
-- `ekran-goruntuleri/1-5.png`: 1320×2868 (iPhone 6.9")
+- `ekran-goruntuleri/1-8.png`: yatay 2868×1320 (iPhone 6.9")
 - Destek: https://sviappdeveloper-sketch.github.io/top-potada/destek.html
 - Gizlilik: https://sviappdeveloper-sketch.github.io/top-potada/gizlilik.html
