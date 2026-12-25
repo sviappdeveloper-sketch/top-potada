@@ -1,6 +1,5 @@
-• Daha doğal sesler: tribün tezahüratı, file, top sekmesi ve çember sesi yenilendi.
-• Top ve oyuncunun çevresindeki beyaz parlama kaldırıldı; görüntü daha net.
-• Macera dünya haritasında: 20 şehir, her levelde başka saha, pota ve manzara.
-• Yeni leveller: yer değiştiren pota ve tek topla en çok basket.
-• Bilgisayar ligi 10 takım; her maçta başka saha.
-• İlerlemen Play Games hesabına kaydedilir; telefon değiştirsen de kaybolmaz.
+• Yeni 5'e 5 takım maçı: takımını kur, oyuncularını geliştir, transfer yap, takım liginde yüksel.
+• Oyuncular daha hızlı ve doğal; top çalma, pas kesme ve blok var.
+• Sen bir oyuncuyu yönetirken takım arkadaşların da mücadele ediyor; rakipler lig seviyesine göre taktik oynuyor.
+• Coşkulu maç spikeri (oyun menüsünden kapatılabilir).
+• Yeni logo, yatay ekran ve daha güçlü titreşim.
