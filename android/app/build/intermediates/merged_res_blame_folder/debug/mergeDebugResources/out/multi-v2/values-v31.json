@@ -1,0 +1,28 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.toppotada.oyun.app-mergeDebugResources-40:/values-v31/values-v31.xml",
+            "map": [
+                {
+                    "source": "/home/runner/work/top-potada/top-potada/android/app/src/main/res/values-v31/styles.xml",
+                    "from": {
+                        "startLines": "1",
+                        "startColumns": "2",
+                        "startOffsets": "14",
+                        "endLines": "8",
+                        "endColumns": "10",
+                        "endOffsets": "458"
+                    },
+                    "to": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "9",
+                        "endColumns": "10",
+                        "endOffsets": "499"
+                    }
+                }
+            ]
+        }
+    ]
+}
