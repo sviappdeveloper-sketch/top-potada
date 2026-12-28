@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ElevenLabs (ücretli Creator hesabı, 28 Ara 2026) parti kayıtlarını cümlelere böler -> public/sunucu.js.
 Ses: "Nathaniel - Live Football Commentator" (9rR45HW0vcBmpCbkc4m9), model eleven_v4.
-Kullanım: python3 eleven_kes.py KAYIT_KLASORU   (klasörde p0.mp3..p6.mp3, partiler eleven_satirlar.json sırasıyla; PARTI aşağıda)
+Kullanım: python3 eleven_kes.py KAYIT_KLASORU [--satir eleven_satirlar_en.json]   (klasörde p0.mp3..p6.mp3, partiler eleven_satirlar.json sırasıyla; PARTI aşağıda)
 Her parti cümleleri [long pause] ile ayrılmış tek kayıttır; en uzun N-1 sessizlikten kesilir. --ham KLASOR ile tek tek mp3 yazar."""
 import sys,os,json,base64,subprocess,numpy as np
 B=os.path.dirname(os.path.abspath(__file__)); SR=44100
@@ -30,14 +30,18 @@ def bol(x,N):
     return out
 if __name__=='__main__':
     K=sys.argv[1]; ham=sys.argv[sys.argv.index('--ham')+1] if '--ham' in sys.argv else None
-    J=json.load(open(B+'/eleven_satirlar.json')); out={}; liste=[]
+    J=json.load(open(sys.argv[sys.argv.index('--satir')+1] if '--satir' in sys.argv else B+'/eleven_satirlar.json')); out={}; liste=[]
     for pi,grup in enumerate(PARTI):
         satir=[(k,s) for k in grup for s in J[k]]
         parca=bol(oku(f'{K}/p{pi}.mp3'),len(satir))
-        for (k,s),y in zip(satir,parca):
+        Y=J.get('_yama',{})
+        for i,((k,s),y) in enumerate(zip(satir,parca)):
+            j=sum(1 for kk,_ in satir[:i] if kk==k); yk=Y.get(k,{}).get(str(j))
+            if yk:  # parti kaydında anlaşılmayan cümle tek başına yeniden üretildi
+                s=yk['metin']; y=oku(f"{K}/{yk['dosya']}"); n=int(.02*SR); e=np.sqrt(np.convolve(y**2,np.ones(n)/n,'same')); t=np.where(e>.045*e.max())[0]; y=y[max(0,t[0]-900):t[-1]+2600].copy(); y[:200]*=np.linspace(0,1,200); y[-900:]*=np.linspace(1,0,900)
             m=subprocess.run(['ffmpeg','-v','error','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','64k','-f','mp3','-'],input=(salon(y)*32767).astype('<i2').tobytes(),capture_output=True,check=True).stdout
             L_=out.setdefault(k,[])
             if ham: os.makedirs(ham,exist_ok=True); open(f'{ham}/{k}{len(L_)}.mp3','wb').write(m); liste.append((f'{k}{len(L_)}',s,round(len(y)/SR,2)))
             L_.append(base64.b64encode(m).decode())
     if ham: json.dump(liste,open(f'{ham}/liste.json','w'),ensure_ascii=False,indent=0)
-    p=B+'/../../public/sunucu.js'; open(p,'w').write('// tool/spiker/eleven_kes.py ile üretildi (ElevenLabs Creator, eleven_v4, 28 Ara 2026). Elle düzenleme.\nwindow.TP_SUNUCU = '+json.dumps(out)+';\n'); print(sum(map(len,out.values())),'cümle',os.path.getsize(p)//1024,'KB')
+    p=B+'/../../public/sunucu.js'; open(p,'w').write('// tool/spiker/eleven_kes.py ile üretildi (ElevenLabs Creator, eleven_v4, Türkçe, 28 Ara 2026). Elle düzenleme.\nwindow.TP_SUNUCU = '+json.dumps(out)+';\n'); print(sum(map(len,out.values())),'cümle',os.path.getsize(p)//1024,'KB')
