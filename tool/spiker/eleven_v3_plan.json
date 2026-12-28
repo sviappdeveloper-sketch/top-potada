@@ -1,0 +1,1331 @@
+{
+ "partiler": [
+  [
+   [
+    "bas",
+    "İyi akşamlar sevgili basketbol severler! Dev maça hazır mısınız?!"
+   ],
+   [
+    "bas",
+    "Işıklar yandı, tribünler doldu! Basketbol şöleni başlıyor!"
+   ],
+   [
+    "basket",
+    "İki sayı! Tabela dönüyor!"
+   ],
+   [
+    "basket",
+    "Ve top filede! Sayı geldi!"
+   ],
+   [
+    "basket",
+    "Potaya bıraktı! Kolay iki sayı!"
+   ],
+   [
+    "basket",
+    "Turnike! Pota altında affetmedi!"
+   ],
+   [
+    "basket",
+    "Yumuşacık bir atış! İçeride!"
+   ],
+   [
+    "basket",
+    "Çemberde dans etti ve girdi!"
+   ],
+   [
+    "basket",
+    "Mükemmel zamanlama! İki sayı!"
+   ],
+   [
+    "basket",
+    "Bunu da kaçırmaz! Basket!"
+   ],
+   [
+    "basket",
+    "Hücumu sayıyla bitirdiler!"
+   ],
+   [
+    "basket",
+    "Savunmayı yardı, potaya bıraktı!"
+   ],
+   [
+    "basket",
+    "Ne hareket ama! Sayı!"
+   ],
+   [
+    "basket",
+    "Topu aldı, gitti, attı! Bu kadar basit!"
+   ],
+   [
+    "basket",
+    "Orta mesafeden şık bir atış! Girdi!"
+   ],
+   [
+    "basket",
+    "Çembere bile değmedi! Şuuu!"
+   ],
+   [
+    "basket",
+    "Sayı geldi, tribünler ayakta!"
+   ],
+   [
+    "basket",
+    "Panyaya çarptı, içeri düştü! Biraz şans, biraz yetenek!"
+   ],
+   [
+    "basket",
+    "Bu atışı ders kitaplarına yazın!"
+   ],
+   [
+    "basket",
+    "İçeride! Savunma sadece seyretti!"
+   ]
+  ],
+  [
+   [
+    "basket",
+    "Bir sayı daha! Bu hücum çok verimli!"
+   ],
+   [
+    "basket",
+    "Ve sayı! Bu adam bugün çok iştahlı!"
+   ],
+   [
+    "basket",
+    "Potanın dibinde fırsat vermedi!"
+   ],
+   [
+    "basket",
+    "Pota bu akşam ona kapılarını açmış!"
+   ],
+   [
+    "basket",
+    "Basket! Rakip savunma şaşkın!"
+   ],
+   [
+    "uc",
+    "Üçlük çizgisinin gerisinden! Ve girdi!"
+   ],
+   [
+    "uc",
+    "Bir üçlük daha! Bu ellere sağlık!"
+   ],
+   [
+    "uc",
+    "Köşeden üçlük! Fileler titredi!"
+   ],
+   [
+    "uc",
+    "Üç sayılık bomba! Salon yerinden oynadı!"
+   ],
+   [
+    "uc",
+    "Mesafe umurunda değil! Üçlük!"
+   ],
+   [
+    "uc",
+    "Uzaktan gelen ölüm! Üç sayı daha!"
+   ],
+   [
+    "uc",
+    "Bu atış haritada bile yok! İçeride!"
+   ],
+   [
+    "uc",
+    "Üç sayı! Biri bu adamın çizgisini değiştirsin!"
+   ],
+   [
+    "uc",
+    "Tribünlerden alkış yağıyor! Muhteşem üçlük!"
+   ],
+   [
+    "smac",
+    "Yukarıdan bastı! Pota inliyor!"
+   ],
+   [
+    "smac",
+    "İki elle smaç! Salon yıkılıyor!"
+   ],
+   [
+    "smac",
+    "Uçan adam! Ne smaç!"
+   ],
+   [
+    "smac",
+    "Çember can çekişiyor! Smaç!"
+   ],
+   [
+    "smac",
+    "Yerçekimini unuttu! Muhteşem smaç!"
+   ],
+   [
+    "smac",
+    "Rakibin üstünden bastı! Ayıp olmuş!"
+   ]
+  ],
+  [
+   [
+    "smac",
+    "Potayı parçaladı resmen!"
+   ],
+   [
+    "smac",
+    "Bunu tekrar izlemek istiyorum! Ne smaç!"
+   ],
+   [
+    "smac",
+    "Havada asılı kaldı ve bastı!"
+   ],
+   [
+    "seri",
+    "Seri devam ediyor! Bu takım coştu!"
+   ],
+   [
+    "seri",
+    "Üst üste sayılar! Kimse durduramıyor!"
+   ],
+   [
+    "seri",
+    "Bu ne seri böyle! Rakip şokta!"
+   ],
+   [
+    "seri",
+    "Durmak yok, yavaşlamak yok! Seri sürüyor!"
+   ],
+   [
+    "kritik",
+    "Son anda geldi! İnanılmaz!"
+   ],
+   [
+    "kritik",
+    "Maçın kaderini değiştirebilecek bir sayı!"
+   ],
+   [
+    "kritik",
+    "Baskı altında muhteşem bitiriş!"
+   ],
+   [
+    "kritik",
+    "Saniyeler kala sayı! Salon patladı!"
+   ],
+   [
+    "kritik",
+    "İşte büyük oyuncular böyle anlarda çıkar!"
+   ],
+   [
+    "calma",
+    "Topu kaptı! Ne hız ama!"
+   ],
+   [
+    "calma",
+    "Çaldı ve gidiyor!"
+   ],
+   [
+    "calma",
+    "Elinden aldı, hiç acımadı!"
+   ],
+   [
+    "calma",
+    "Top hırsızı iş başında!"
+   ],
+   [
+    "calma",
+    "Savunmada müthiş bir çalma!"
+   ],
+   [
+    "calma",
+    "Rakibin elinden söktü aldı!"
+   ],
+   [
+    "calma",
+    "Işık hızında el! Top artık onda!"
+   ],
+   [
+    "calma",
+    "Bu top kaybı pahalıya mal olabilir!"
+   ]
+  ],
+  [
+   [
+    "calma",
+    "Çaldı! Hücum yön değiştiriyor!"
+   ],
+   [
+    "calma",
+    "Göz açıp kapayıncaya kadar topu kaptı!"
+   ],
+   [
+    "pasarasi",
+    "Pası okudu, araya girdi!"
+   ],
+   [
+    "pasarasi",
+    "Uzun pas kesildi!"
+   ],
+   [
+    "pasarasi",
+    "Pas yanlış adrese gitti!"
+   ],
+   [
+    "pasarasi",
+    "Bu pası sanki ona atmışlar!"
+   ],
+   [
+    "pasarasi",
+    "Araya atıldı, topu kaptı!"
+   ],
+   [
+    "pasarasi",
+    "Pas yolunda kayboldu!"
+   ],
+   [
+    "pasarasi",
+    "Öngörü harika! Pası kesti!"
+   ],
+   [
+    "sek",
+    "Top yerde yuvarlanıyor! Kim sahip çıkacak?!"
+   ],
+   [
+    "sek",
+    "Kargaşa var! Top sahipsiz!"
+   ],
+   [
+    "sek",
+    "Herkes topun peşinde!"
+   ],
+   [
+    "sek",
+    "Top elden kaydı! Fırsat!"
+   ],
+   [
+    "sek",
+    "Topun sahibi yok, mücadele var!"
+   ],
+   [
+    "blok",
+    "Engelledi! Geçit yok!"
+   ],
+   [
+    "blok",
+    "Bu atışı havada kesti!"
+   ],
+   [
+    "blok",
+    "Kocaman bir blok!"
+   ],
+   [
+    "blok",
+    "Elini uzattı, topu yolladı!"
+   ],
+   [
+    "blok",
+    "Bugün potaya yaklaşmak yasak!"
+   ],
+   [
+    "blok",
+    "Topu fileye değil, tribüne gönderdi!"
+   ]
+  ],
+  [
+   [
+    "blok",
+    "Duvar gibi! Blok!"
+   ],
+   [
+    "kacan",
+    "Kaçtı!"
+   ],
+   [
+    "kacan",
+    "Çemberde döndü, dışarı çıktı!"
+   ],
+   [
+    "kacan",
+    "Sert geldi, sekti!"
+   ],
+   [
+    "kacan",
+    "Uzun kaldı!"
+   ],
+   [
+    "kacan",
+    "Olmadı! Top girmedi!"
+   ],
+   [
+    "kacan",
+    "Havadan geçti! Hiçbir yere değmedi!"
+   ],
+   [
+    "kacan",
+    "Çember bugün çok cimri!"
+   ],
+   [
+    "kacan",
+    "Bu atış biraz aceleydi!"
+   ],
+   [
+    "kacan",
+    "Az farkla dışarıda!"
+   ],
+   [
+    "kacan",
+    "Ah! Neredeyse giriyordu!"
+   ],
+   [
+    "kacan",
+    "Top çemberin üstünde gezdi ama girmedi!"
+   ],
+   [
+    "kacan",
+    "Nişan almayı unuttu!"
+   ],
+   [
+    "kacan",
+    "Bu atışı unutalım!"
+   ],
+   [
+    "kacan",
+    "Ribaund mücadelesi başlıyor!"
+   ],
+   [
+    "kacan",
+    "Şanssızlık! Top dışarı çıktı!"
+   ],
+   [
+    "kacan",
+    "Bu sefer olmadı!"
+   ],
+   [
+    "kacan",
+    "Pota bu atışı reddetti!"
+   ],
+   [
+    "kacan",
+    "Çok zorlama bir atıştı!"
+   ],
+   [
+    "kacan",
+    "Top çemberle kavga etti, çember kazandı!"
+   ]
+  ],
+  [
+   [
+    "kacan",
+    "Hedefi ıskaladı!"
+   ],
+   [
+    "sure",
+    "Hücum süresi bitti, top rakipte!"
+   ],
+   [
+    "sure",
+    "Yirmi dört saniye yetmedi!"
+   ],
+   [
+    "sure",
+    "Saati unuttular! Top el değiştirdi!"
+   ],
+   [
+    "dis",
+    "Top çizgi dışında!"
+   ],
+   [
+    "dis",
+    "Ayağı çizgiye değdi! Top dışarıda!"
+   ],
+   [
+    "dis",
+    "Kontrolden çıktı, dışarı gitti!"
+   ],
+   [
+    "dis",
+    "Uzun pas, top dışarıda!"
+   ],
+   [
+    "dis",
+    "Top dışarı, hücum rakibe geçiyor!"
+   ],
+   [
+    "c2",
+    "İkinci çeyrek! Bakalım kim üstün gelecek!"
+   ],
+   [
+    "c3",
+    "Üçüncü çeyrek! Soyunma odasında ne konuştular acaba?"
+   ],
+   [
+    "c4",
+    "Son çeyrek! Kazanan bu dakikalarda belli olacak!"
+   ],
+   [
+    "uzatma",
+    "Uzatma! Kalpleri sağlam olan izlesin!"
+   ],
+   [
+    "son10",
+    "Son on saniye! Kim cesaret edecek?!"
+   ],
+   [
+    "son10",
+    "Geri sayım başladı! Son on saniye!"
+   ],
+   [
+    "son10",
+    "On saniye! Her şey bu hücumda!"
+   ],
+   [
+    "bitis",
+    "Final sireni çaldı! Maç bitti!"
+   ],
+   [
+    "bitis",
+    "Ve maç sona erdi! Herkese teşekkürler!"
+   ],
+   [
+    "bitis",
+    "Bitti! Bu maç uzun süre konuşulacak!"
+   ],
+   [
+    "dolgu",
+    "Topu sağ kanattan getiriyor."
+   ]
+  ],
+  [
+   [
+    "dolgu",
+    "Oyun kuruluyor, sabırla."
+   ],
+   [
+    "dolgu",
+    "Topu çevirmeye başladılar."
+   ],
+   [
+    "dolgu",
+    "Savunma alan savunmasına geçti."
+   ],
+   [
+    "dolgu",
+    "Adam adama savunma, sıkı takip!"
+   ],
+   [
+    "dolgu",
+    "Pota altına girmeye çalışıyor."
+   ],
+   [
+    "dolgu",
+    "Şimdi ne yapacak? Bekliyoruz!"
+   ],
+   [
+    "dolgu",
+    "Hücum saati işliyor."
+   ],
+   [
+    "dolgu",
+    "Topu şutöre bulmaya çalışıyorlar."
+   ],
+   [
+    "dolgu",
+    "Perde geliyor! Perdeye çıktı!"
+   ],
+   [
+    "dolgu",
+    "Perde ve dönüş! Güzel hareket!"
+   ],
+   [
+    "dolgu",
+    "Pivot pota altında yer tuttu."
+   ],
+   [
+    "dolgu",
+    "Topu dışarı açtı."
+   ],
+   [
+    "dolgu",
+    "Kenardan oyun kurucuya döndü."
+   ],
+   [
+    "dolgu",
+    "Hızlı bir pas trafiği!"
+   ],
+   [
+    "dolgu",
+    "Ritmi yavaşlattılar."
+   ],
+   [
+    "dolgu",
+    "Tempo yükseliyor!"
+   ],
+   [
+    "dolgu",
+    "Savunma ayakta, kimse uyumuyor!"
+   ],
+   [
+    "dolgu",
+    "Bir boşluk arıyorlar, bulamıyorlar."
+   ],
+   [
+    "dolgu",
+    "Tribünler savunma diye bağırıyor!"
+   ],
+   [
+    "dolgu",
+    "Seyirciler ayakta alkışlıyor!"
+   ]
+  ],
+  [
+   [
+    "dolgu",
+    "Ne güzel bir basketbol akşamı!"
+   ],
+   [
+    "dolgu",
+    "Bu maçta nefes almak bile zor!"
+   ],
+   [
+    "dolgu",
+    "İki takım da kazanmak için sahada!"
+   ],
+   [
+    "dolgu",
+    "Antrenör kenarda çılgına dönmüş durumda!"
+   ],
+   [
+    "dolgu",
+    "Koç sakin olun diye işaret ediyor!"
+   ],
+   [
+    "dolgu",
+    "Yedek kulübesi ayakta!"
+   ],
+   [
+    "dolgu",
+    "Sahada müthiş bir enerji var!"
+   ],
+   [
+    "dolgu",
+    "Ter dökülüyor, emek veriliyor!"
+   ],
+   [
+    "dolgu",
+    "Biri bana patlamış mısır getirsin!"
+   ],
+   [
+    "dolgu",
+    "Bu tempoda ben bile yoruldum!"
+   ],
+   [
+    "dolgu",
+    "Seyirciler ellerinde bayraklarla!"
+   ],
+   [
+    "dolgu",
+    "Bu salon bu akşam yanıyor!"
+   ],
+   [
+    "dolgu",
+    "Topu tek elle kontrol ediyor."
+   ],
+   [
+    "dolgu",
+    "Bacak arası! Ne yetenek!"
+   ],
+   [
+    "dolgu",
+    "Arkadan dönüş! Savunmacı arkada kaldı!"
+   ],
+   [
+    "dolgu",
+    "Topu yere vurmadan pasladı!"
+   ],
+   [
+    "dolgu",
+    "Sert savunma, temas çok!"
+   ],
+   [
+    "dolgu",
+    "Ribaund için kavga var!"
+   ],
+   [
+    "dolgu",
+    "Hücum ribaundu! İkinci şans!"
+   ],
+   [
+    "dolgu",
+    "Savunma ribaundunu aldı."
+   ]
+  ],
+  [
+   [
+    "dolgu",
+    "Topu hızlı oyuna çeviriyor."
+   ],
+   [
+    "dolgu",
+    "Kontra atak ihtimali var!"
+   ],
+   [
+    "dolgu",
+    "Geri dönüyorlar, savunmaya koşuyorlar!"
+   ],
+   [
+    "dolgu",
+    "Bu takım savunmada çok disiplinli."
+   ],
+   [
+    "dolgu",
+    "Uzaktan bir şut arıyorlar."
+   ],
+   [
+    "dolgu",
+    "Köşede bir oyuncu boşta!"
+   ],
+   [
+    "dolgu",
+    "Ortalık biraz karıştı!"
+   ],
+   [
+    "dolgu",
+    "Topu sakladı, zaman kazanıyor."
+   ],
+   [
+    "dolgu",
+    "Pas, pas, şut arıyorlar!"
+   ],
+   [
+    "dolgu",
+    "Hücumda sabırlı oynuyorlar."
+   ],
+   [
+    "dolgu",
+    "Kimse topu bırakmak istemiyor!"
+   ],
+   [
+    "dolgu",
+    "Bu maçın tadına doyulmuyor!"
+   ],
+   [
+    "dolgu",
+    "Spiker olarak bugün çok şanslıyım!"
+   ],
+   [
+    "esit",
+    "Skor eşit! Maç yeniden başlıyor!"
+   ],
+   [
+    "esit",
+    "Eşitlik geldi! Her şey baştan!"
+   ],
+   [
+    "esit",
+    "Ve skor eşitlendi! Ne maç ama!"
+   ],
+   [
+    "esit",
+    "Tabela eşit! Kimse geri adım atmıyor!"
+   ],
+   [
+    "esit",
+    "Beraberlik! Gerilim tavan!"
+   ],
+   [
+    "esit",
+    "Eşitledi! Maç kopmuyor!"
+   ],
+   [
+    "esit",
+    "Yine eşitlik! Bu maç kimseye yar olmayacak!"
+   ]
+  ],
+  [
+   [
+    "esit",
+    "Skorlar başa baş! Nefesler tutuldu!"
+   ],
+   [
+    "esit",
+    "Eşitlik sayısı geldi! Tribünler coştu!"
+   ],
+   [
+    "esit",
+    "Ve eşit! Sıfırdan başlıyoruz sanki!"
+   ],
+   [
+    "onde",
+    "Liderlik el değiştirdi!"
+   ],
+   [
+    "onde",
+    "Ve öne geçtiler! Maç tersine döndü!"
+   ],
+   [
+    "onde",
+    "Yeni lider belli oldu!"
+   ],
+   [
+    "onde",
+    "Skorda üstünlük el değiştirdi!"
+   ],
+   [
+    "onde",
+    "Öne geçen sayı! İnanılmaz!"
+   ],
+   [
+    "onde",
+    "Tabela döndü! Artık öndeler!"
+   ],
+   [
+    "onde",
+    "Bu sayıyla öne geçtiler!"
+   ],
+   [
+    "onde",
+    "Maçın kontrolü değişti!"
+   ],
+   [
+    "onde",
+    "Liderlik koltuğu el değiştirdi!"
+   ],
+   [
+    "onde",
+    "Ve önde olan takım artık başka!"
+   ],
+   [
+    "fark",
+    "Fark on sayıyı geçti!"
+   ],
+   [
+    "fark",
+    "Fark açılıyor! Rakip zor durumda!"
+   ],
+   [
+    "fark",
+    "Çift haneli fark! Bu iş bitiyor mu?"
+   ],
+   [
+    "fark",
+    "Fark büyüyor, rakip çaresiz!"
+   ],
+   [
+    "fark",
+    "On sayının üzerinde fark! Muhteşem gidiş!"
+   ],
+   [
+    "fark",
+    "Rakibin işi artık çok zor!"
+   ],
+   [
+    "fark",
+    "Fark açıldıkça açılıyor!"
+   ]
+  ],
+  [
+   [
+    "fark",
+    "Bu fark kapanır mı? Zor görünüyor!"
+   ],
+   [
+    "fark",
+    "Tabela tek taraflı işliyor!"
+   ],
+   [
+    "fark",
+    "Rüzgar tek yönden esiyor!"
+   ],
+   [
+    "yakin",
+    "Maç başa baş gidiyor!"
+   ],
+   [
+    "yakin",
+    "Fark çok az! Her sayı altın değerinde!"
+   ],
+   [
+    "yakin",
+    "Kimse kopamıyor! Müthiş mücadele!"
+   ],
+   [
+    "yakin",
+    "Bu maç son saniyeye kadar gidecek!"
+   ],
+   [
+    "yakin",
+    "Gerilim tırmanıyor! Fark çok yakın!"
+   ],
+   [
+    "yakin",
+    "İki takım da birbirine geçit vermiyor!"
+   ],
+   [
+    "yakin",
+    "Kalbi zayıf olanlar izlemesin!"
+   ],
+   [
+    "yakin",
+    "Nefes nefese bir maç!"
+   ],
+   [
+    "yakin",
+    "Bir sayı bile maçı değiştirebilir!"
+   ],
+   [
+    "yakin",
+    "Bu maçın kazananı son hücumda belli olur!"
+   ],
+   [
+    "geridonus",
+    "İnanılmaz bir geri dönüş!"
+   ],
+   [
+    "geridonus",
+    "Geriden geldiler! Fark kapandı!"
+   ],
+   [
+    "geridonus",
+    "Pes etmek yok! Geri dönüş başladı!"
+   ],
+   [
+    "geridonus",
+    "Fark eridi! Maç yeniden başlıyor!"
+   ],
+   [
+    "geridonus",
+    "Ne karakter ama! Farkı kapattılar!"
+   ],
+   [
+    "geridonus",
+    "Bu takım asla vazgeçmiyor!"
+   ],
+   [
+    "geridonus",
+    "Geri dönüş tamamlanmak üzere!"
+   ],
+   [
+    "geridonus",
+    "Kimse bu geri dönüşü beklemiyordu!"
+   ]
+  ],
+  [
+   [
+    "t.POTADA.hucum",
+    "Potada hücuma çıkıyor!"
+   ],
+   [
+    "t.KARTAL.hucum",
+    "Kartal hücuma çıkıyor!"
+   ],
+   [
+    "t.FIRTINA.hucum",
+    "Fırtına hücuma çıkıyor!"
+   ],
+   [
+    "t.ŞİMŞEK.hucum",
+    "Şimşek hücuma çıkıyor!"
+   ],
+   [
+    "t.VOLKAN.hucum",
+    "Volkan hücuma çıkıyor!"
+   ],
+   [
+    "t.POYRAZ.hucum",
+    "Poyraz hücuma çıkıyor!"
+   ],
+   [
+    "t.KASIRGA.hucum",
+    "Kasırga hücuma çıkıyor!"
+   ],
+   [
+    "t.ATMACA.hucum",
+    "Atmaca hücuma çıkıyor!"
+   ],
+   [
+    "t.METEOR.hucum",
+    "Meteor hücuma çıkıyor!"
+   ],
+   [
+    "t.PANTER.hucum",
+    "Panter hücuma çıkıyor!"
+   ],
+   [
+    "t.KAPLAN.hucum",
+    "Kaplan hücuma çıkıyor!"
+   ],
+   [
+    "t.AKREP.hucum",
+    "Akrep hücuma çıkıyor!"
+   ],
+   [
+    "t.YILDIRIM.hucum",
+    "Yıldırım hücuma çıkıyor!"
+   ],
+   [
+    "t.DALGA.hucum",
+    "Dalga hücuma çıkıyor!"
+   ],
+   [
+    "t.KOMETLER.hucum",
+    "Kometler hücuma çıkıyor!"
+   ]
+  ],
+  [
+   [
+    "t.POTADA.sayi",
+    "Potada sayıyı buldu!"
+   ],
+   [
+    "t.KARTAL.sayi",
+    "Kartal sayıyı buldu!"
+   ],
+   [
+    "t.FIRTINA.sayi",
+    "Fırtına sayıyı buldu!"
+   ],
+   [
+    "t.ŞİMŞEK.sayi",
+    "Şimşek sayıyı buldu!"
+   ],
+   [
+    "t.VOLKAN.sayi",
+    "Volkan sayıyı buldu!"
+   ],
+   [
+    "t.POYRAZ.sayi",
+    "Poyraz sayıyı buldu!"
+   ],
+   [
+    "t.KASIRGA.sayi",
+    "Kasırga sayıyı buldu!"
+   ],
+   [
+    "t.ATMACA.sayi",
+    "Atmaca sayıyı buldu!"
+   ],
+   [
+    "t.METEOR.sayi",
+    "Meteor sayıyı buldu!"
+   ],
+   [
+    "t.PANTER.sayi",
+    "Panter sayıyı buldu!"
+   ],
+   [
+    "t.KAPLAN.sayi",
+    "Kaplan sayıyı buldu!"
+   ],
+   [
+    "t.AKREP.sayi",
+    "Akrep sayıyı buldu!"
+   ],
+   [
+    "t.YILDIRIM.sayi",
+    "Yıldırım sayıyı buldu!"
+   ],
+   [
+    "t.DALGA.sayi",
+    "Dalga sayıyı buldu!"
+   ],
+   [
+    "t.KOMETLER.sayi",
+    "Kometler sayıyı buldu!"
+   ]
+  ],
+  [
+   [
+    "t.POTADA.one",
+    "Potada öne geçti!"
+   ],
+   [
+    "t.KARTAL.one",
+    "Kartal öne geçti!"
+   ],
+   [
+    "t.FIRTINA.one",
+    "Fırtına öne geçti!"
+   ],
+   [
+    "t.ŞİMŞEK.one",
+    "Şimşek öne geçti!"
+   ],
+   [
+    "t.VOLKAN.one",
+    "Volkan öne geçti!"
+   ],
+   [
+    "t.POYRAZ.one",
+    "Poyraz öne geçti!"
+   ],
+   [
+    "t.KASIRGA.one",
+    "Kasırga öne geçti!"
+   ],
+   [
+    "t.ATMACA.one",
+    "Atmaca öne geçti!"
+   ],
+   [
+    "t.METEOR.one",
+    "Meteor öne geçti!"
+   ],
+   [
+    "t.PANTER.one",
+    "Panter öne geçti!"
+   ],
+   [
+    "t.KAPLAN.one",
+    "Kaplan öne geçti!"
+   ],
+   [
+    "t.AKREP.one",
+    "Akrep öne geçti!"
+   ],
+   [
+    "t.YILDIRIM.one",
+    "Yıldırım öne geçti!"
+   ],
+   [
+    "t.DALGA.one",
+    "Dalga öne geçti!"
+   ],
+   [
+    "t.KOMETLER.one",
+    "Kometler öne geçti!"
+   ]
+  ],
+  [
+   [
+    "t.POTADA.esit",
+    "Potada skoru eşitledi!"
+   ],
+   [
+    "t.KARTAL.esit",
+    "Kartal skoru eşitledi!"
+   ],
+   [
+    "t.FIRTINA.esit",
+    "Fırtına skoru eşitledi!"
+   ],
+   [
+    "t.ŞİMŞEK.esit",
+    "Şimşek skoru eşitledi!"
+   ],
+   [
+    "t.VOLKAN.esit",
+    "Volkan skoru eşitledi!"
+   ],
+   [
+    "t.POYRAZ.esit",
+    "Poyraz skoru eşitledi!"
+   ],
+   [
+    "t.KASIRGA.esit",
+    "Kasırga skoru eşitledi!"
+   ],
+   [
+    "t.ATMACA.esit",
+    "Atmaca skoru eşitledi!"
+   ],
+   [
+    "t.METEOR.esit",
+    "Meteor skoru eşitledi!"
+   ],
+   [
+    "t.PANTER.esit",
+    "Panter skoru eşitledi!"
+   ],
+   [
+    "t.KAPLAN.esit",
+    "Kaplan skoru eşitledi!"
+   ],
+   [
+    "t.AKREP.esit",
+    "Akrep skoru eşitledi!"
+   ],
+   [
+    "t.YILDIRIM.esit",
+    "Yıldırım skoru eşitledi!"
+   ],
+   [
+    "t.DALGA.esit",
+    "Dalga skoru eşitledi!"
+   ],
+   [
+    "t.KOMETLER.esit",
+    "Kometler skoru eşitledi!"
+   ]
+  ],
+  [
+   [
+    "t.POTADA.fark",
+    "Potada farkı açıyor!"
+   ],
+   [
+    "t.KARTAL.fark",
+    "Kartal farkı açıyor!"
+   ],
+   [
+    "t.FIRTINA.fark",
+    "Fırtına farkı açıyor!"
+   ],
+   [
+    "t.ŞİMŞEK.fark",
+    "Şimşek farkı açıyor!"
+   ],
+   [
+    "t.VOLKAN.fark",
+    "Volkan farkı açıyor!"
+   ],
+   [
+    "t.POYRAZ.fark",
+    "Poyraz farkı açıyor!"
+   ],
+   [
+    "t.KASIRGA.fark",
+    "Kasırga farkı açıyor!"
+   ],
+   [
+    "t.ATMACA.fark",
+    "Atmaca farkı açıyor!"
+   ],
+   [
+    "t.METEOR.fark",
+    "Meteor farkı açıyor!"
+   ],
+   [
+    "t.PANTER.fark",
+    "Panter farkı açıyor!"
+   ],
+   [
+    "t.KAPLAN.fark",
+    "Kaplan farkı açıyor!"
+   ],
+   [
+    "t.AKREP.fark",
+    "Akrep farkı açıyor!"
+   ],
+   [
+    "t.YILDIRIM.fark",
+    "Yıldırım farkı açıyor!"
+   ],
+   [
+    "t.DALGA.fark",
+    "Dalga farkı açıyor!"
+   ],
+   [
+    "t.KOMETLER.fark",
+    "Kometler farkı açıyor!"
+   ]
+  ],
+  [
+   [
+    "t.POTADA.kazan",
+    "Ve kazanan Potada!"
+   ],
+   [
+    "t.KARTAL.kazan",
+    "Ve kazanan Kartal!"
+   ],
+   [
+    "t.FIRTINA.kazan",
+    "Ve kazanan Fırtına!"
+   ],
+   [
+    "t.ŞİMŞEK.kazan",
+    "Ve kazanan Şimşek!"
+   ],
+   [
+    "t.VOLKAN.kazan",
+    "Ve kazanan Volkan!"
+   ],
+   [
+    "t.POYRAZ.kazan",
+    "Ve kazanan Poyraz!"
+   ],
+   [
+    "t.KASIRGA.kazan",
+    "Ve kazanan Kasırga!"
+   ],
+   [
+    "t.ATMACA.kazan",
+    "Ve kazanan Atmaca!"
+   ],
+   [
+    "t.METEOR.kazan",
+    "Ve kazanan Meteor!"
+   ],
+   [
+    "t.PANTER.kazan",
+    "Ve kazanan Panter!"
+   ],
+   [
+    "t.KAPLAN.kazan",
+    "Ve kazanan Kaplan!"
+   ],
+   [
+    "t.AKREP.kazan",
+    "Ve kazanan Akrep!"
+   ],
+   [
+    "t.YILDIRIM.kazan",
+    "Ve kazanan Yıldırım!"
+   ],
+   [
+    "t.DALGA.kazan",
+    "Ve kazanan Dalga!"
+   ],
+   [
+    "t.KOMETLER.kazan",
+    "Ve kazanan Kometler!"
+   ]
+  ]
+ ],
+ "promptlar": [
+  "[excited] [shouting] İyi akşamlar sevgili basketbol severler! Dev maça hazır mısınız?! [long pause] [excited] [shouting] Işıklar yandı, tribünler doldu! Basketbol şöleni başlıyor! [long pause] [excited] [shouting] İki sayı! Tabela dönüyor! [long pause] [excited] [shouting] Ve top filede! Sayı geldi! [long pause] [excited] [shouting] Potaya bıraktı! Kolay iki sayı! [long pause] [excited] [shouting] Turnike! Pota altında affetmedi! [long pause] [excited] [shouting] Yumuşacık bir atış! İçeride! [long pause] [excited] [shouting] Çemberde dans etti ve girdi! [long pause] [excited] [shouting] Mükemmel zamanlama! İki sayı! [long pause] [excited] [shouting] Bunu da kaçırmaz! Basket! [long pause] [excited] [shouting] Hücumu sayıyla bitirdiler! [long pause] [excited] [shouting] Savunmayı yardı, potaya bıraktı! [long pause] [excited] [shouting] Ne hareket ama! Sayı! [long pause] [excited] [shouting] Topu aldı, gitti, attı! Bu kadar basit! [long pause] [excited] [shouting] Orta mesafeden şık bir atış! Girdi! [long pause] [excited] [shouting] Çembere bile değmedi! Şuuu! [long pause] [excited] [shouting] Sayı geldi, tribünler ayakta! [long pause] [excited] [shouting] Panyaya çarptı, içeri düştü! Biraz şans, biraz yetenek! [long pause] [excited] [shouting] Bu atışı ders kitaplarına yazın! [long pause] [excited] [shouting] İçeride! Savunma sadece seyretti!",
+  "[excited] [shouting] Bir sayı daha! Bu hücum çok verimli! [long pause] [excited] [shouting] Ve sayı! Bu adam bugün çok iştahlı! [long pause] [excited] [shouting] Potanın dibinde fırsat vermedi! [long pause] [excited] [shouting] Pota bu akşam ona kapılarını açmış! [long pause] [excited] [shouting] Basket! Rakip savunma şaşkın! [long pause] [shouting] Üçlük çizgisinin gerisinden! Ve girdi! [long pause] [shouting] Bir üçlük daha! Bu ellere sağlık! [long pause] [shouting] Köşeden üçlük! Fileler titredi! [long pause] [shouting] Üç sayılık bomba! Salon yerinden oynadı! [long pause] [shouting] Mesafe umurunda değil! Üçlük! [long pause] [shouting] Uzaktan gelen ölüm! Üç sayı daha! [long pause] [playful] [shouting] Bu atış haritada bile yok! İçeride! [long pause] [playful] [shouting] Üç sayı! Biri bu adamın çizgisini değiştirsin! [long pause] [shouting] Tribünlerden alkış yağıyor! Muhteşem üçlük! [long pause] [shouting] Yukarıdan bastı! Pota inliyor! [long pause] [shouting] İki elle smaç! Salon yıkılıyor! [long pause] [shouting] Uçan adam! Ne smaç! [long pause] [shouting] Çember can çekişiyor! Smaç! [long pause] [shouting] Yerçekimini unuttu! Muhteşem smaç! [long pause] [playful] [shouting] Rakibin üstünden bastı! Ayıp olmuş!",
+  "[shouting] Potayı parçaladı resmen! [long pause] [playful] [shouting] Bunu tekrar izlemek istiyorum! Ne smaç! [long pause] [shouting] Havada asılı kaldı ve bastı! [long pause] [excited] [shouting] Seri devam ediyor! Bu takım coştu! [long pause] [excited] [shouting] Üst üste sayılar! Kimse durduramıyor! [long pause] [excited] [shouting] Bu ne seri böyle! Rakip şokta! [long pause] [excited] [shouting] Durmak yok, yavaşlamak yok! Seri sürüyor! [long pause] [shouting] Son anda geldi! İnanılmaz! [long pause] [shouting] Maçın kaderini değiştirebilecek bir sayı! [long pause] [shouting] Baskı altında muhteşem bitiriş! [long pause] [shouting] Saniyeler kala sayı! Salon patladı! [long pause] [shouting] İşte büyük oyuncular böyle anlarda çıkar! [long pause] [shouting] Topu kaptı! Ne hız ama! [long pause] [shouting] Çaldı ve gidiyor! [long pause] [shouting] Elinden aldı, hiç acımadı! [long pause] [shouting] Top hırsızı iş başında! [long pause] [shouting] Savunmada müthiş bir çalma! [long pause] [shouting] Rakibin elinden söktü aldı! [long pause] [shouting] Işık hızında el! Top artık onda! [long pause] [shouting] Bu top kaybı pahalıya mal olabilir!",
+  "[shouting] Çaldı! Hücum yön değiştiriyor! [long pause] [shouting] Göz açıp kapayıncaya kadar topu kaptı! [long pause] [shouting] Pası okudu, araya girdi! [long pause] [shouting] Uzun pas kesildi! [long pause] [playful] [shouting] Pas yanlış adrese gitti! [long pause] [playful] [shouting] Bu pası sanki ona atmışlar! [long pause] [shouting] Araya atıldı, topu kaptı! [long pause] [shouting] Pas yolunda kayboldu! [long pause] [shouting] Öngörü harika! Pası kesti! [long pause] [excited] Top yerde yuvarlanıyor! Kim sahip çıkacak?! [long pause] [excited] Kargaşa var! Top sahipsiz! [long pause] [excited] Herkes topun peşinde! [long pause] [excited] Top elden kaydı! Fırsat! [long pause] [excited] Topun sahibi yok, mücadele var! [long pause] [shouting] Engelledi! Geçit yok! [long pause] [shouting] Bu atışı havada kesti! [long pause] [shouting] Kocaman bir blok! [long pause] [shouting] Elini uzattı, topu yolladı! [long pause] [shouting] Bugün potaya yaklaşmak yasak! [long pause] [shouting] Topu fileye değil, tribüne gönderdi!",
+  "[shouting] Duvar gibi! Blok! [long pause] [disappointed] Kaçtı! [long pause] [disappointed] Çemberde döndü, dışarı çıktı! [long pause] [disappointed] Sert geldi, sekti! [long pause] [disappointed] Uzun kaldı! [long pause] [disappointed] Olmadı! Top girmedi! [long pause] [disappointed] Havadan geçti! Hiçbir yere değmedi! [long pause] [playful] [excited] Çember bugün çok cimri! [long pause] [disappointed] Bu atış biraz aceleydi! [long pause] [disappointed] Az farkla dışarıda! [long pause] [disappointed] Ah! Neredeyse giriyordu! [long pause] [disappointed] Top çemberin üstünde gezdi ama girmedi! [long pause] [playful] [excited] Nişan almayı unuttu! [long pause] [playful] [excited] Bu atışı unutalım! [long pause] [disappointed] Ribaund mücadelesi başlıyor! [long pause] [disappointed] Şanssızlık! Top dışarı çıktı! [long pause] [disappointed] Bu sefer olmadı! [long pause] [disappointed] Pota bu atışı reddetti! [long pause] [disappointed] Çok zorlama bir atıştı! [long pause] [playful] [excited] Top çemberle kavga etti, çember kazandı!",
+  "[disappointed] Hedefi ıskaladı! [long pause] [excited] Hücum süresi bitti, top rakipte! [long pause] [excited] Yirmi dört saniye yetmedi! [long pause] [excited] Saati unuttular! Top el değiştirdi! [long pause] [excited] Top çizgi dışında! [long pause] [excited] Ayağı çizgiye değdi! Top dışarıda! [long pause] [excited] Kontrolden çıktı, dışarı gitti! [long pause] [excited] Uzun pas, top dışarıda! [long pause] [excited] Top dışarı, hücum rakibe geçiyor! [long pause] [excited] İkinci çeyrek! Bakalım kim üstün gelecek! [long pause] [excited] Üçüncü çeyrek! Soyunma odasında ne konuştular acaba? [long pause] [dramatically] [shouting] Son çeyrek! Kazanan bu dakikalarda belli olacak! [long pause] [shouting] Uzatma! Kalpleri sağlam olan izlesin! [long pause] [shouting] Son on saniye! Kim cesaret edecek?! [long pause] [shouting] Geri sayım başladı! Son on saniye! [long pause] [shouting] On saniye! Her şey bu hücumda! [long pause] [shouting] Final sireni çaldı! Maç bitti! [long pause] [shouting] Ve maç sona erdi! Herkese teşekkürler! [long pause] [shouting] Bitti! Bu maç uzun süre konuşulacak! [long pause] [excited] Topu sağ kanattan getiriyor.",
+  "[excited] Oyun kuruluyor, sabırla. [long pause] [excited] Topu çevirmeye başladılar. [long pause] [excited] Savunma alan savunmasına geçti. [long pause] [excited] Adam adama savunma, sıkı takip! [long pause] [excited] Pota altına girmeye çalışıyor. [long pause] [excited] Şimdi ne yapacak? Bekliyoruz! [long pause] [excited] Hücum saati işliyor. [long pause] [excited] Topu şutöre bulmaya çalışıyorlar. [long pause] [excited] Perde geliyor! Perdeye çıktı! [long pause] [excited] Perde ve dönüş! Güzel hareket! [long pause] [excited] Pivot pota altında yer tuttu. [long pause] [excited] Topu dışarı açtı. [long pause] [excited] Kenardan oyun kurucuya döndü. [long pause] [excited] Hızlı bir pas trafiği! [long pause] [excited] Ritmi yavaşlattılar. [long pause] [excited] Tempo yükseliyor! [long pause] [excited] Savunma ayakta, kimse uyumuyor! [long pause] [excited] Bir boşluk arıyorlar, bulamıyorlar. [long pause] [excited] Tribünler savunma diye bağırıyor! [long pause] [excited] Seyirciler ayakta alkışlıyor!",
+  "[excited] Ne güzel bir basketbol akşamı! [long pause] [excited] Bu maçta nefes almak bile zor! [long pause] [excited] İki takım da kazanmak için sahada! [long pause] [playful] [excited] Antrenör kenarda çılgına dönmüş durumda! [long pause] [playful] [excited] Koç sakin olun diye işaret ediyor! [long pause] [excited] Yedek kulübesi ayakta! [long pause] [excited] Sahada müthiş bir enerji var! [long pause] [excited] Ter dökülüyor, emek veriliyor! [long pause] [playful] [excited] Biri bana patlamış mısır getirsin! [long pause] [playful] [excited] Bu tempoda ben bile yoruldum! [long pause] [excited] Seyirciler ellerinde bayraklarla! [long pause] [excited] Bu salon bu akşam yanıyor! [long pause] [excited] Topu tek elle kontrol ediyor. [long pause] [excited] Bacak arası! Ne yetenek! [long pause] [excited] Arkadan dönüş! Savunmacı arkada kaldı! [long pause] [excited] Topu yere vurmadan pasladı! [long pause] [excited] Sert savunma, temas çok! [long pause] [excited] Ribaund için kavga var! [long pause] [excited] Hücum ribaundu! İkinci şans! [long pause] [excited] Savunma ribaundunu aldı.",
+  "[excited] Topu hızlı oyuna çeviriyor. [long pause] [excited] Kontra atak ihtimali var! [long pause] [excited] Geri dönüyorlar, savunmaya koşuyorlar! [long pause] [excited] Bu takım savunmada çok disiplinli. [long pause] [excited] Uzaktan bir şut arıyorlar. [long pause] [excited] Köşede bir oyuncu boşta! [long pause] [excited] Ortalık biraz karıştı! [long pause] [excited] Topu sakladı, zaman kazanıyor. [long pause] [excited] Pas, pas, şut arıyorlar! [long pause] [excited] Hücumda sabırlı oynuyorlar. [long pause] [excited] Kimse topu bırakmak istemiyor! [long pause] [excited] Bu maçın tadına doyulmuyor! [long pause] [playful] [excited] Spiker olarak bugün çok şanslıyım! [long pause] [excited] [shouting] Skor eşit! Maç yeniden başlıyor! [long pause] [excited] [shouting] Eşitlik geldi! Her şey baştan! [long pause] [excited] [shouting] Ve skor eşitlendi! Ne maç ama! [long pause] [excited] [shouting] Tabela eşit! Kimse geri adım atmıyor! [long pause] [excited] [shouting] Beraberlik! Gerilim tavan! [long pause] [excited] [shouting] Eşitledi! Maç kopmuyor! [long pause] [excited] [shouting] Yine eşitlik! Bu maç kimseye yar olmayacak!",
+  "[excited] [shouting] Skorlar başa baş! Nefesler tutuldu! [long pause] [excited] [shouting] Eşitlik sayısı geldi! Tribünler coştu! [long pause] [excited] [shouting] Ve eşit! Sıfırdan başlıyoruz sanki! [long pause] [excited] [shouting] Liderlik el değiştirdi! [long pause] [excited] [shouting] Ve öne geçtiler! Maç tersine döndü! [long pause] [excited] [shouting] Yeni lider belli oldu! [long pause] [excited] [shouting] Skorda üstünlük el değiştirdi! [long pause] [excited] [shouting] Öne geçen sayı! İnanılmaz! [long pause] [excited] [shouting] Tabela döndü! Artık öndeler! [long pause] [excited] [shouting] Bu sayıyla öne geçtiler! [long pause] [excited] [shouting] Maçın kontrolü değişti! [long pause] [excited] [shouting] Liderlik koltuğu el değiştirdi! [long pause] [excited] [shouting] Ve önde olan takım artık başka! [long pause] [shouting] Fark on sayıyı geçti! [long pause] [shouting] Fark açılıyor! Rakip zor durumda! [long pause] [shouting] Çift haneli fark! Bu iş bitiyor mu? [long pause] [shouting] Fark büyüyor, rakip çaresiz! [long pause] [shouting] On sayının üzerinde fark! Muhteşem gidiş! [long pause] [shouting] Rakibin işi artık çok zor! [long pause] [shouting] Fark açıldıkça açılıyor!",
+  "[shouting] Bu fark kapanır mı? Zor görünüyor! [long pause] [shouting] Tabela tek taraflı işliyor! [long pause] [shouting] Rüzgar tek yönden esiyor! [long pause] [dramatically] Maç başa baş gidiyor! [long pause] [dramatically] Fark çok az! Her sayı altın değerinde! [long pause] [dramatically] Kimse kopamıyor! Müthiş mücadele! [long pause] [dramatically] Bu maç son saniyeye kadar gidecek! [long pause] [dramatically] Gerilim tırmanıyor! Fark çok yakın! [long pause] [dramatically] İki takım da birbirine geçit vermiyor! [long pause] [playful] [dramatically] Kalbi zayıf olanlar izlemesin! [long pause] [dramatically] Nefes nefese bir maç! [long pause] [dramatically] Bir sayı bile maçı değiştirebilir! [long pause] [dramatically] Bu maçın kazananı son hücumda belli olur! [long pause] [excited] [shouting] İnanılmaz bir geri dönüş! [long pause] [excited] [shouting] Geriden geldiler! Fark kapandı! [long pause] [excited] [shouting] Pes etmek yok! Geri dönüş başladı! [long pause] [excited] [shouting] Fark eridi! Maç yeniden başlıyor! [long pause] [excited] [shouting] Ne karakter ama! Farkı kapattılar! [long pause] [excited] [shouting] Bu takım asla vazgeçmiyor! [long pause] [excited] [shouting] Geri dönüş tamamlanmak üzere! [long pause] [excited] [shouting] Kimse bu geri dönüşü beklemiyordu!",
+  "[excited] Potada hücuma çıkıyor! [long pause] [excited] Kartal hücuma çıkıyor! [long pause] [excited] Fırtına hücuma çıkıyor! [long pause] [excited] Şimşek hücuma çıkıyor! [long pause] [excited] Volkan hücuma çıkıyor! [long pause] [excited] Poyraz hücuma çıkıyor! [long pause] [excited] Kasırga hücuma çıkıyor! [long pause] [excited] Atmaca hücuma çıkıyor! [long pause] [excited] Meteor hücuma çıkıyor! [long pause] [excited] Panter hücuma çıkıyor! [long pause] [excited] Kaplan hücuma çıkıyor! [long pause] [excited] Akrep hücuma çıkıyor! [long pause] [excited] Yıldırım hücuma çıkıyor! [long pause] [excited] Dalga hücuma çıkıyor! [long pause] [excited] Kometler hücuma çıkıyor!",
+  "[excited] [shouting] Potada sayıyı buldu! [long pause] [excited] [shouting] Kartal sayıyı buldu! [long pause] [excited] [shouting] Fırtına sayıyı buldu! [long pause] [excited] [shouting] Şimşek sayıyı buldu! [long pause] [excited] [shouting] Volkan sayıyı buldu! [long pause] [excited] [shouting] Poyraz sayıyı buldu! [long pause] [excited] [shouting] Kasırga sayıyı buldu! [long pause] [excited] [shouting] Atmaca sayıyı buldu! [long pause] [excited] [shouting] Meteor sayıyı buldu! [long pause] [excited] [shouting] Panter sayıyı buldu! [long pause] [excited] [shouting] Kaplan sayıyı buldu! [long pause] [excited] [shouting] Akrep sayıyı buldu! [long pause] [excited] [shouting] Yıldırım sayıyı buldu! [long pause] [excited] [shouting] Dalga sayıyı buldu! [long pause] [excited] [shouting] Kometler sayıyı buldu!",
+  "[excited] [shouting] Potada öne geçti! [long pause] [excited] [shouting] Kartal öne geçti! [long pause] [excited] [shouting] Fırtına öne geçti! [long pause] [excited] [shouting] Şimşek öne geçti! [long pause] [excited] [shouting] Volkan öne geçti! [long pause] [excited] [shouting] Poyraz öne geçti! [long pause] [excited] [shouting] Kasırga öne geçti! [long pause] [excited] [shouting] Atmaca öne geçti! [long pause] [excited] [shouting] Meteor öne geçti! [long pause] [excited] [shouting] Panter öne geçti! [long pause] [excited] [shouting] Kaplan öne geçti! [long pause] [excited] [shouting] Akrep öne geçti! [long pause] [excited] [shouting] Yıldırım öne geçti! [long pause] [excited] [shouting] Dalga öne geçti! [long pause] [excited] [shouting] Kometler öne geçti!",
+  "[excited] [shouting] Potada skoru eşitledi! [long pause] [excited] [shouting] Kartal skoru eşitledi! [long pause] [excited] [shouting] Fırtına skoru eşitledi! [long pause] [excited] [shouting] Şimşek skoru eşitledi! [long pause] [excited] [shouting] Volkan skoru eşitledi! [long pause] [excited] [shouting] Poyraz skoru eşitledi! [long pause] [excited] [shouting] Kasırga skoru eşitledi! [long pause] [excited] [shouting] Atmaca skoru eşitledi! [long pause] [excited] [shouting] Meteor skoru eşitledi! [long pause] [excited] [shouting] Panter skoru eşitledi! [long pause] [excited] [shouting] Kaplan skoru eşitledi! [long pause] [excited] [shouting] Akrep skoru eşitledi! [long pause] [excited] [shouting] Yıldırım skoru eşitledi! [long pause] [excited] [shouting] Dalga skoru eşitledi! [long pause] [excited] [shouting] Kometler skoru eşitledi!",
+  "[excited] [shouting] Potada farkı açıyor! [long pause] [excited] [shouting] Kartal farkı açıyor! [long pause] [excited] [shouting] Fırtına farkı açıyor! [long pause] [excited] [shouting] Şimşek farkı açıyor! [long pause] [excited] [shouting] Volkan farkı açıyor! [long pause] [excited] [shouting] Poyraz farkı açıyor! [long pause] [excited] [shouting] Kasırga farkı açıyor! [long pause] [excited] [shouting] Atmaca farkı açıyor! [long pause] [excited] [shouting] Meteor farkı açıyor! [long pause] [excited] [shouting] Panter farkı açıyor! [long pause] [excited] [shouting] Kaplan farkı açıyor! [long pause] [excited] [shouting] Akrep farkı açıyor! [long pause] [excited] [shouting] Yıldırım farkı açıyor! [long pause] [excited] [shouting] Dalga farkı açıyor! [long pause] [excited] [shouting] Kometler farkı açıyor!",
+  "[excited] [shouting] Ve kazanan Potada! [long pause] [excited] [shouting] Ve kazanan Kartal! [long pause] [excited] [shouting] Ve kazanan Fırtına! [long pause] [excited] [shouting] Ve kazanan Şimşek! [long pause] [excited] [shouting] Ve kazanan Volkan! [long pause] [excited] [shouting] Ve kazanan Poyraz! [long pause] [excited] [shouting] Ve kazanan Kasırga! [long pause] [excited] [shouting] Ve kazanan Atmaca! [long pause] [excited] [shouting] Ve kazanan Meteor! [long pause] [excited] [shouting] Ve kazanan Panter! [long pause] [excited] [shouting] Ve kazanan Kaplan! [long pause] [excited] [shouting] Ve kazanan Akrep! [long pause] [excited] [shouting] Ve kazanan Yıldırım! [long pause] [excited] [shouting] Ve kazanan Dalga! [long pause] [excited] [shouting] Ve kazanan Kometler!"
+ ],
+ "_yama": {
+  "0.4": {
+   "metin": "Potaya bıraktı! Kolay iki sayı!",
+   "dosya": "rt_0.wav"
+  },
+  "3.16": {
+   "metin": "Kocaman bir blok!",
+   "dosya": "rt_1.wav"
+  },
+  "5.4": {
+   "metin": "Top çizgi dışında!",
+   "dosya": "rt_2.wav"
+  },
+  "8.18": {
+   "metin": "Eşitledi! Maç kopmuyor!",
+   "dosya": "rt_3.wav"
+  },
+  "11.5": {
+   "metin": "Poyraz hücuma çıkıyor!",
+   "dosya": "rt_4.wav"
+  },
+  "13.14": {
+   "metin": "Kometler öne geçti!",
+   "dosya": "rt_6.wav"
+  },
+  "16.8": {
+   "metin": "Ve kazanan Meteor!",
+   "dosya": "rt_9.wav"
+  }
+ }
+}

@@ -297,6 +297,7 @@ def main():
                 dene('Spiker kapanıyor', s.inner_text('#psu') == 'Spiker kapalı')
                 s.click('#psu')
                 dene('Spiker konuşuyor', s.evaluate("()=>{ const L=Object.keys(TP_SUNUCU); return ['basket','uc','smac','calma','blok','bitis','dolgu'].every(k=>L.includes(k)&&TP_SUNUCU[k].length>=5) && !!__mac.match.io.sun; }"))
+                dene('Spiker kayıtları yükleniyor', s.evaluate("async()=>{ const y=window.TP_SUNUCU_YOL||'spiker/'; const f=[TP_SUNUCU.basket[0], TP_SUNUCU['t.KARTAL.sayi'][0], TP_SUNUCU.dolgu[TP_SUNUCU.dolgu.length-1]]; const r=await Promise.all(f.map(x=>fetch(y+x).then(q=>q.ok&&q.headers.get('content-length')!=='0'))); return r.every(Boolean) && TP_SUNUCU.dolgu.length>=60 && Object.keys(TP_SUNUCU).filter(k=>k.startsWith('t.')).length>=90; }"))
             else:
                 dene('Spiker düğmesi gizli (ses yok)', s.evaluate("()=>__mac.sh.getElementById('psu').hidden"))
             s.click('#pd')

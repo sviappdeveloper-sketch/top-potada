@@ -27,7 +27,13 @@ export class Match{
   // oyuncu değiştirme: sahadaki i, yedekteki j. Oyuncu topla meşgulse boşta kalınca değişir
   takas(t,i,j){ const o=this.T[t].oy; if(!(i>=0&&i<5&&j>=5&&j<o.length)) return false; this.tk=this.tk.filter(k=>k[0]!==t||k[1]!==i&&k[2]!==j); this.tk.push([t,i,j]); return true; }
   takasYap(t,i,j){ const o=this.T[t].oy,q=this.P[t*5+i]; [o[i],o[j]]=[o[j],o[i]]; this.giy(q,o[i]); this.io.degisti&&this.io.degisti(t,i,j); }
-  sun(k,o,g){ this.sunT=0; this.io.sun&&this.io.sun(k,o,g); }
+  sun(k,o,g,ad,yedek){ this.sunT=0; this.io.sun&&this.io.sun(k,o,g,ad,yedek); }
+  yorum(t,pts){ // skora göre spiker yorumu (sayıdan sonra sıraya girer), bazen takım adıyla
+    const d=this.score[t]-this.score[1-t], dp=d-pts, ad=this.T[t].ad, mx=this.mx||(this.mx=[0,0]); mx[1-t]=Math.max(mx[1-t],d); let y=null;
+    if(d===0) y='esit'; else if(dp<0&&d>0) y='onde'; else if(d>=10&&dp<10) y='fark'; else if(mx[t]>=8&&d>=-2) y='geridonus';
+    if(y==='geridonus'||(y&&mx[t]>=8&&d>=-2)) mx[t]=0;
+    const T_={esit:'t:esit',onde:'t:one',fark:'t:fark'};
+    if(y) this.sun(T_[y]&&R()<.5?T_[y]:y,1,.2,ad,y); else if(R()<.25) this.sun('t:sayi',1,.2,ad,null); }
   bosta(q){ return q!==this.own&&!(this.pend&&(this.pend.q===q||this.pend.to===q))&&!(this.pass&&this.pass.to===q)&&this.shootT!==q&&!q.fly&&!q.air; }
   yorgunluk(dt){ for(const q of this.P) q.o.en=Math.max(0,q.o.en-Math.hypot(q.vx,q.vz)/6*dt*(.98-q.r.gc*.007)); for(const T of this.T) for(let j=5;j<T.oy.length;j++) T.oy[j].en=Math.min(100,T.oy[j].en+dt*.85); }
   // bilgisayar çeyrek aralarında yorulanı dinlendirir
@@ -37,7 +43,7 @@ export class Match{
   cpu(t){ return !this.ins[t]&&!this.demo; }
   get user(){ return this.U[this.ben]; } get hedef(){ return this.hd[this.ben]; } isU(q){ return this.ins[q.t]&&!this.demo&&this.U[q.t]===q; }
   hafif(){}
-  reset(){ this.score=[0,0]; this.per=1; this.clock=60; this.shot=24; this.over=false; this.seri=[0,0]; this.tk=[]; for(const T of this.T) for(const o of T.oy) o.en=100; this.sk=''; this.pos=R()<.5?0:1; this.start(0,true); this.sb(); }
+  reset(){ this.mx=[0,0]; this.score=[0,0]; this.per=1; this.clock=60; this.shot=24; this.over=false; this.seri=[0,0]; this.tk=[]; for(const T of this.T) for(const o of T.oy) o.en=100; this.sk=''; this.pos=R()<.5?0:1; this.start(0,true); this.sb(); }
   dirOf(t){ return t===0?1:-1; } hoopOf(t){ return this.hoops[t===0?1:0]; }
   start(t,tip){ this.pend=null;this.sh=null;this.shootT=null;this.pass=null; this.pos=t; this.shot=24; this.own=null; this.live=true; this.ball.on=false; this.wait=0; const d=this.dirOf(t); for(const q of this.P){ q.busy=0;q.air=false;q.y=0;q.stun=0;q.cel=q.sad=0;q.fly=null;q.jd=q.jumpAt=null;q.m.open=0;q.m.mood=.35; q.m.act=null; if(tip){ const s=q.t===t?1:-1; q.x=-d*s*[2.2,3,3,5,6][q.i]*(q.t===t?1:1); q.z=[0,-4,4,-2.4,2.4][q.i]; q.vx=q.vz=0; q.yaw=Math.PI/2*d*s; } }
     this.give(this.P[t*5]); if(tip) this.U=[this.P[0],this.P[5]]; }
@@ -73,7 +79,7 @@ export class Match{
       b.v.set((tx-b.p.x)/T,(ty-b.p.y)/T+.5*G*T,(tz-b.p.z)/T); this.pass={to,t:0,T,from:q,tx,tz,lob:lob_}; for(const e of this.P) e.tried=0; to.m.look=b.p; if(this.ins[q.t]) this.U[q.t]=to; this.io.sfx('pas',.6); }
     else { const h=this.hoopOf(q.t),in_=R()<o.pr; const a=R()*6.28, e=in_?R()*.05:.2+R()*.17, tg=V(h.x+Math.cos(a)*e-(in_?h.dir*.02:0),3.05,Math.sin(a)*e); lob(b.p,tg,Math.max(4.1,3.35+o.d*.24),b.v); this.sh={q,pts:o.pts||(this.is3(q)?3:2),blk:0}; this.shooter=q; } }
   scoreIt(t,pts,q,dunk){ this.score[t]+=pts; this.live=false; this.wait=2.1; this.next=1-t; this.io.sfx('swish',.8); this.arena.cheer(1); this.seri[t]++; this.seri[1-t]=0; const n=this.ins[t]?this.seri[t]:0; this.sayiSes(t,Math.max(1,n)+(dunk||pts===3?1:0)); this.io.sayi&&this.io.sayi(t,Math.max(1,n)+(dunk||pts===3?1:0));
-    { const sr=this.seri[t]; this.sun(dunk?'smac':sr>=3?'seri':pts===3?'uc':this.clock<=10&&this.per>=4&&Math.abs(this.score[0]-this.score[1])<=3?'kritik':'basket',dunk||sr>=3||pts===3?2:1,.35); }
+    { const sr=this.seri[t]; this.sun(dunk?'smac':sr>=3?'seri':pts===3?'uc':this.clock<=10&&this.per>=4&&Math.abs(this.score[0]-this.score[1])<=3?'kritik':'basket',dunk||sr>=3||pts===3?2:1,.35); this.yorum(t,pts); }
     this.io.say(dunk?'SMAÇ!':n>=5?'EFSANE!':n===4?'HARİKA!':n===3?'GÜZEL!':pts===3?'ÜÇLÜK!':'BASKET!',(t===0&&!this.ins[1]?'':this.T[t].ad+' ')+'+'+pts,t); q.m.open=1; q.m.mood=1; for(const o of this.P){ if(o.t===t&&(o===q||R()<.5)) o.cel=1.7; else if(o.t!==t){ o.m.mood=-.7; o.sad=R()<.5?1.4:0; } } this.sb(); this.shootT=null; this.sh=null; }
   sb(){ const c=Math.max(0,Math.ceil(this.clock)), s=Math.floor(c/60)+':'+String(c%60).padStart(2,'0'), k=[...this.score,s,this.per,Math.ceil(this.shot)].join(); if(k===this.sk) return; this.sk=k; this.arena.setScore(this.score[0],this.score[1],s,this.per>4?'UZATMA':this.per,Math.ceil(this.shot)); this.io.hud(this.score,s,this.per,Math.ceil(this.shot)); }
   benSes(t,iyi,kotu,v){ this.io.sfx(this.cift||t===this.ben?iyi:kotu,v); }
@@ -85,7 +91,7 @@ export class Match{
     if(pl){ this.tz=(this.tz==null?9:this.tz)-dt; if(this.tz<=0){ this.tz=17+R()*14; this.io.sfx('tempo',.42); } } }
   // ---- kare ----
   update(dt,inp){ const b=this.ball,P=this.P,I=Array.isArray(inp)?inp:[inp,null]; if(!this.over){ this.yorgunluk(dt); if(this.tk.length) this.tk=this.tk.filter(k=>{ if(!this.bosta(P[k[0]*5+k[1]])) return true; this.takasYap(...k); return false; }); }
-    if(!this.over){ if(this.live&&!this.over){ this.sunT=(this.sunT||0)+dt; if(this.sunT>1.6) this.sun('dolgu',0); this.clock-=dt; if(this.clock<=10&&this.clock+dt>10&&this.per>=4) this.sun('son10',3); if(!b.on||this.pass) this.shot-=dt; if(this.shot<=0&&this.own){ this.io.say('HÜCUM SÜRESİ',''); this.sun('sure',2); this.io.sfx('buzzer',.3); this.wait=1; this.live=false; this.next=1-this.pos; this.own.m.dr=0; }
+    if(!this.over){ if(this.live&&!this.over){ this.sunT=(this.sunT||0)+dt; if(this.sunT>1.6){ const r_=R(), fk=Math.abs(this.score[0]-this.score[1]); if(this.own&&r_<.2) this.sun('t:hucum',0,0,this.T[this.own.t].ad,'dolgu'); else if(this.per>=3&&fk<=4&&r_<.38) this.sun('yakin',0); else this.sun('dolgu',0); } this.clock-=dt; if(this.clock<=10&&this.clock+dt>10&&this.per>=4) this.sun('son10',3); if(!b.on||this.pass) this.shot-=dt; if(this.shot<=0&&this.own){ this.io.say('HÜCUM SÜRESİ',''); this.sun('sure',2); this.io.sfx('buzzer',.3); this.wait=1; this.live=false; this.next=1-this.pos; this.own.m.dr=0; }
         if(this.clock<=0&&(this.clock<-4||!(b.on&&!this.pass)&&!(this.shootT))){ this.clock=0; this.io.sfx('buzzer',.35); if(this.per>=4&&this.score[0]!==this.score[1]){ this.end(); } else { this.per++; this.clock=this.per>4?40:60; this.io.say(this.per>4?'UZATMA':this.per+'. ÇEYREK'); this.sun(this.per>4?'uzatma':'c'+this.per,3,1); for(let t=0;t<2;t++) if(!this.ins[t]) this.dinlendir(t); this.start(this.per%2?0:1,true); this.io.ceyrek&&this.io.ceyrek(this.per); setTimeout(()=>this.io.sfx('duduk',.4),900); } } }
       else if(!this.live){ this.wait-=dt; if(this.wait<=0){ const t=this.next,g=P[t*5],d=this.dirOf(t); for(const o of P){o.cel=0;o.sad=0;o.m.open=0;o.m.mood=.35;} this.live=true; this.shot=24; this.pos=t; b.scored=null; g.x=-d*13.2; g.z=1.6; g.vx=g.vz=0; g.busy=0; g.air=false; g.y=0; this.give(g); this.gecis=null; for(let k=0;k<2;k++) if(k!==t&&this.ins[k]) this.pickUser(k); this.shootT=null; } } }
     if(this.gecis){ this.gecis.T-=dt; if(this.gecis.T<=0||this.sh) this.gecis=null; } this.perdeCd=Math.max(0,(this.perdeCd||0)-dt);
@@ -173,7 +179,7 @@ export class Match{
       if(q.lunge>0){ q.lunge-=dt; q.tx=c.x; q.tz=c.z; q.urg=1.1; if(dc<1.25){ q.lunge=0; this.doSteal(q); } return; }
       if(q.think<=0){ if(on){ q.think=(.5+R()*.7)/k; if(dc<1.5&&R()<.45) this.doSteal(q); else if(dc<2.6&&R()<.2) q.lunge=.35; }
         else { q.think=(.7+R()*.8)/k; if(dc<1.45&&R()<.3) this.doSteal(q); } } } }
-  end(){ this.over=true; this.live=false; const w=this.score[0]>this.score[1]?0:1; this.kazanan=w; this.sun('bitis',4,.9); for(const q of this.P){ if(q.t===w){q.cel=99;q.m.open=1;q.m.mood=1;} else {q.sad=99;q.m.mood=-.8;} q.vx=q.vz=0; } this.arena.cheer(1); this.bitSes(w); this.io.end(w,this.score); }
+  end(){ this.over=true; this.live=false; const w=this.score[0]>this.score[1]?0:1; this.kazanan=w; this.sun('bitis',4,.9); this.sun('t:kazan',1,.2,this.T[w].ad,null); for(const q of this.P){ if(q.t===w){q.cel=99;q.m.open=1;q.m.mood=1;} else {q.sad=99;q.m.mood=-.8;} q.vx=q.vz=0; } this.arena.cheer(1); this.bitSes(w); this.io.end(w,this.score); }
   bitSes(w){ setTimeout(()=>this.io.sfx(this.cift||w===this.ben?'galip':'maglup',.6),700); this.io.sfx('cheer',.6); }
   camera(dt){ const b=this.ball.p,k=1-Math.exp(-dt*2.6); const d=this.dirOf(this.pos), tx=cl(b.x*.86+d*1.6,-8.9,8.9), nz=Math.max(0,Math.abs(b.x)-6)/6; this.cx+=(tx-this.cx)*k; this.cz+=((b.z>0?Math.min(b.z,7)*.62:Math.max(b.z,-6)*.3)-this.cz)*k; this.zoom+=(cl(nz,0,1)-this.zoom)*k*.6; this.shake=Math.max(0,(this.shake||0)-dt); const s=this.shake*.35; const c=this.cam;
     c.position.set(this.cx*.93+(R()-.5)*s,5.9-this.zoom*.9+(R()-.5)*s,16.6-this.zoom*1.9+this.cz); c.lookAt(this.cx,1.05+this.zoom*.35,this.cz-.4); }

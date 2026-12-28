@@ -960,16 +960,26 @@ document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest(
 const jit = (a=.06) => 1 + (Math.random()*2-1)*a;
 // ---------- maç spikeri (takım maçı): aynı anda tek cümle; önem 0-4, önemsiz cümleler seyrek ----------
 // spiker konuşurken salon uğultusu kısa süre kısılır
-function ortKis(d){ try{ if(!ORT || !ORT.v) return; const p=ORT.g.gain, t=ac.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(ORT.v*.45, t, .08); p.setTargetAtTime(ORT.v, t+Math.max(.4,d-.5), .35); }catch(e){} }
-const SUNUCU=(()=>{ let acik=store('sunucu')!=='0', cal=null, son=-1e9, onem=0, z=0; const D={}, S={};
-  const sus=()=>{ clearTimeout(z); z=0; if(cal){ const c=cal; cal=null; try{ c.g.gain.setTargetAtTime(.0001, ac.currentTime, .04); c.s.stop(ac.currentTime+.2); }catch(e){} } };
-  const coz=(k,i)=>{ const a=k+i; if(D[a]) return D[a]; const bin=atob(TP_SUNUCU[k][i]), u=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) u[j]=bin.charCodeAt(j); return D[a]=new Promise((ok,no)=>{ const p=ac.decodeAudioData(u.buffer, ok, no); if(p && p.catch) p.catch(no); }); };
-  function de(k, o=1, gec=.1){
-    const L=window.TP_SUNUCU && TP_SUNUCU[k]; if(!acik || muted || !ac || !L || !L.length) return false;
-    const t=performance.now(), ara=t-son; if((cal || z) && o<=onem) return false; if(ara<(o===0?2000:o===1?1000:o===2?350:0)) return false; if(k==='kacan' && Math.random()<.35) return false;
-    sus(); let i=Math.floor(Math.random()*L.length); if(L.length>1 && i===S[k]) i=(i+1)%L.length; S[k]=i; onem=o; son=t; const hazir=coz(k,i);
-    const bu=z=setTimeout(()=>hazir.then(b=>{ if(z!==bu) return; z=0; if(!acik || muted) return; const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; g.gain.value=1.25; ortKis(b.duration); s.connect(g).connect(ac.destination); const c=cal={ s, g }; s.onended=()=>{ if(cal===c) cal=null; son=performance.now(); }; s.start(); }).catch(()=>{ z=0; }), (gec||.1)*1000);
-    return true; }
+function ortKis(d){ try{ if(!ORT || !ORT.v) return; const p=ORT.g.gain, t=ac.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(ORT.v*.78, t, .12); p.setTargetAtTime(ORT.v, t+Math.max(.4,d-.4), .4); }catch(e){} }
+// Spiker (28 Ara): kayıtlar public/spiker/*.mp3, liste sunucu.js (TP_SUNUCU: anahtar -> dosyalar). Her anahtarın cümleleri karışık sırayla
+// çalınır, liste bitmeden aynı cümle tekrar gelmez. 't:x' takım adlı kayıt ister (t.KARTAL.sayi); yoksa yedek anahtar çalınır.
+// Yorum ve takım adı cümleleri, o an başka bir cümle çalıyorsa bir sonrakine sıraya girer.
+const SUNUCU=(()=>{ let acik=store('sunucu')!=='0', cal=null, son=-1e9, onem=0, z=0, sira=null; const D=new Map(), T={}, SIRA=new Set(['esit','onde','fark','geridonus']);
+  const sus=()=>{ clearTimeout(z); z=0; sira=null; if(cal){ const c=cal; cal=null; try{ c.g.gain.setTargetAtTime(.0001, ac.currentTime, .04); c.s.stop(ac.currentTime+.2); }catch(e){} } };
+  const adNo=a=>String(a||'').toLocaleUpperCase('tr').replace(/Ş/g,'S').replace(/İ/g,'I').replace(/Ğ/g,'G').replace(/Ü/g,'U').replace(/Ö/g,'O').replace(/Ç/g,'C').replace(/[^A-Z0-9]/g,'');
+  const coz=f=>{ if(D.has(f)){ const v=D.get(f); D.delete(f); D.set(f,v); return v; } const v=fetch((window.TP_SUNUCU_YOL||'spiker/')+f).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(x=>new Promise((ok,no)=>{ const p=ac.decodeAudioData(x, ok, no); if(p && p.catch) p.catch(no); }));
+    v.catch(()=>D.delete(f)); D.set(f,v); while(D.size>36) D.delete(D.keys().next().value); return v; };
+  const sec=k=>{ const L=TP_SUNUCU[k]; let b=T[k]; if(!b || !b.length){ const son_=b&&b.son; b=T[k]=L.map((_,i)=>i).sort(()=>Math.random()-.5); if(b.length>1 && b[b.length-1]===son_) b.unshift(b.pop()); } const i=b.pop(); b.son=i; return L[i]; };
+  const anahtar=(k,ad,yedek)=>{ if(k.startsWith('t:')){ const n='t.'+adNo(ad)+'.'+k.slice(2); return TP_SUNUCU[n]&&TP_SUNUCU[n].length?n:yedek; } return k; };
+  function oyna(key,o,gec){ sus(); onem=o; son=performance.now(); const hazir=coz(sec(key));
+    const bu=z=setTimeout(()=>hazir.then(b=>{ if(z!==bu) return; z=0; if(!acik || muted) return; const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; g.gain.value=.9; ortKis(b.duration); s.connect(g).connect(ac.destination); const c=cal={ s, g };
+      s.onended=()=>{ if(cal!==c) return; cal=null; son=performance.now(); const q=sira; sira=null; if(q && son-q.t<5000 && acik && !muted) z=setTimeout(()=>{ z=0; if(!cal) oyna(q.key,q.o,.05); },220); }; s.start(); }).catch(()=>{ z=0; }), (gec||.1)*1000); }
+  function de(k, o=1, gec=.1, ad, yedek){
+    if(!acik || muted || !ac || !window.TP_SUNUCU) return false; const key=anahtar(k,ad,yedek); const L=key&&TP_SUNUCU[key]; if(!L || !L.length) return false;
+    const t=performance.now(), ara=t-son, sir=SIRA.has(k)||k.startsWith('t:');
+    if((cal || z) && o<=onem){ if(sir) sira={ key, o, t }; return false; }
+    if(ara<(o===0?2000:o===1?1000:o===2?350:0)) return false; if(k==='kacan' && Math.random()<.35) return false;
+    oyna(key,o,gec); return true; }
   return { de, sus, var:()=>!!window.TP_SUNUCU, acik:()=>acik, degis(){ acik=!acik; store('sunucu', acik?'1':'0'); if(!acik) sus(); return acik; } }; })();
 const sfx = {
   kacti(){ sesCal('kacti', .3, jit(.05)); },
