@@ -41,6 +41,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Android geri tuşu ve yana kaydırma bir önceki menüye döner. Oyun içi menüde ses ve titreşim ayarları ile oyunu bitirme (puan kalmaz uyarısıyla) vardır.
 
 ## Son işlemler (en yeni en üstte)
+- 2026-12-28: Kullanıcı "Top Potada ateşli anlatım ElevenLabs'te alınmıştı, sen yükle" dedi. Spiker yine **ElevenLabs'teki 22 Aralık ateşli İngilizce kayıtları** (d846c9a, 30 cümle; `tool/spiker/eleven_22ara.js` + `eleven_yerlestir.js` -> `public/sunucu.js`). Chatterbox sesi çıktı. `sek` için kayıt yok (sessiz). Android 1.2.6 kod 48, sw tp-v24, `yatay-3d`, mağazaya gönderilmedi. Lisans: bu kayıtlar ElevenLabs ücretsiz planında üretildi; ücretsiz plan ticari kullanıma izin vermiyor, mağaza sürümünden önce kullanıcıya hatırlat.
 - 2026-12-24/25: 5'li mod düzeltmeleri, logo, mağaza görselleri, spiker (`yatay-3d`, Android 1.2.5 kod 47, sw tp-v23, mağazaya gönderilmedi; testler 67/67).
   - Takım maçı (`tool/3d/src/match.js`): hızlı tepki ve kararlar, yumuşak hızlanma/dönüş, top çalmada atılma (ÇAL), pas kesme, yardım savunması. Kullanıcının takım arkadaşları `ARK=.5` güçte (`kg()`). Rakip seviyeye göre güçlenir (`match.sev` 0-3: Bronz basit, Gümüş perde, Altın hızlı hücum, Elmas pres/çift sıkıştırma); `kulup.js` lig kademesini `seviye` olarak verir.
   - Titreşim: Android `TPAndroid.vibrate` köprüsü (MainActivity, tam güç), en az 60 ms. Oyuncular hep erkek; kadın adları/saç tipleri çıktı, yabancı erkek adları eklendi (eski kayıtlar yüklenirken düzeltilir).
