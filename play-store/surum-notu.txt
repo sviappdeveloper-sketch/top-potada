@@ -1,5 +1,5 @@
-• Yeni 5'e 5 takım maçı: takımını kur, oyuncularını geliştir, transfer yap, takım liginde yüksel.
-• Oyuncular daha hızlı ve doğal; top çalma, pas kesme ve blok var.
-• Sen bir oyuncuyu yönetirken takım arkadaşların da mücadele ediyor; rakipler lig seviyesine göre taktik oynuyor.
-• Coşkulu maç spikeri (oyun menüsünden kapatılabilir).
-• Yeni logo, yatay ekran ve daha güçlü titreşim.
+• Maç spikeri artık Türkçe ve çok daha konuşkan: 400'den fazla coşkulu, ara ara komik cümle; bir maçta aynı cümleyi neredeyse hiç tekrarlamıyor.
+• Spiker skoru yorumluyor: eşitlik, liderlik değişimi, açılan fark, başa baş son dakikalar ve geri dönüşler.
+• Takım adlarını söylüyor ("Kartal öne geçti!").
+• Spiker sesi salonun sesine daha doğal karışıyor.
+• 5'e 5 takım maçı, top çalma, pas kesme ve blok.
