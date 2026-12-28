@@ -966,7 +966,7 @@ const SUNUCU=(()=>{ let acik=store('sunucu')!=='0', cal=null, son=-1e9, onem=0, 
   const coz=(k,i)=>{ const a=k+i; if(D[a]) return D[a]; const bin=atob(TP_SUNUCU[k][i]), u=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) u[j]=bin.charCodeAt(j); return D[a]=new Promise((ok,no)=>{ const p=ac.decodeAudioData(u.buffer, ok, no); if(p && p.catch) p.catch(no); }); };
   function de(k, o=1, gec=.1){
     const L=window.TP_SUNUCU && TP_SUNUCU[k]; if(!acik || muted || !ac || !L || !L.length) return false;
-    const t=performance.now(), ara=t-son; if((cal || z) && o<=onem) return false; if(ara<(o===0?9000:o===1?4000:o===2?1500:0)) return false; if(o===0 && Math.random()<.5) return false;
+    const t=performance.now(), ara=t-son; if((cal || z) && o<=onem) return false; if(ara<(o===0?2000:o===1?1000:o===2?350:0)) return false; if(k==='kacan' && Math.random()<.35) return false;
     sus(); let i=Math.floor(Math.random()*L.length); if(L.length>1 && i===S[k]) i=(i+1)%L.length; S[k]=i; onem=o; son=t; const hazir=coz(k,i);
     const bu=z=setTimeout(()=>hazir.then(b=>{ if(z!==bu) return; z=0; if(!acik || muted) return; const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; g.gain.value=1.25; ortKis(b.duration); s.connect(g).connect(ac.destination); const c=cal={ s, g }; s.onended=()=>{ if(cal===c) cal=null; son=performance.now(); }; s.start(); }).catch(()=>{ z=0; }), (gec||.1)*1000);
     return true; }

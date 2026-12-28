@@ -27,7 +27,7 @@ export class Match{
   // oyuncu değiştirme: sahadaki i, yedekteki j. Oyuncu topla meşgulse boşta kalınca değişir
   takas(t,i,j){ const o=this.T[t].oy; if(!(i>=0&&i<5&&j>=5&&j<o.length)) return false; this.tk=this.tk.filter(k=>k[0]!==t||k[1]!==i&&k[2]!==j); this.tk.push([t,i,j]); return true; }
   takasYap(t,i,j){ const o=this.T[t].oy,q=this.P[t*5+i]; [o[i],o[j]]=[o[j],o[i]]; this.giy(q,o[i]); this.io.degisti&&this.io.degisti(t,i,j); }
-  sun(k,o,g){ this.io.sun&&this.io.sun(k,o,g); }
+  sun(k,o,g){ this.sunT=0; this.io.sun&&this.io.sun(k,o,g); }
   bosta(q){ return q!==this.own&&!(this.pend&&(this.pend.q===q||this.pend.to===q))&&!(this.pass&&this.pass.to===q)&&this.shootT!==q&&!q.fly&&!q.air; }
   yorgunluk(dt){ for(const q of this.P) q.o.en=Math.max(0,q.o.en-Math.hypot(q.vx,q.vz)/6*dt*(.98-q.r.gc*.007)); for(const T of this.T) for(let j=5;j<T.oy.length;j++) T.oy[j].en=Math.min(100,T.oy[j].en+dt*.85); }
   // bilgisayar çeyrek aralarında yorulanı dinlendirir
@@ -85,7 +85,7 @@ export class Match{
     if(pl){ this.tz=(this.tz==null?9:this.tz)-dt; if(this.tz<=0){ this.tz=17+R()*14; this.io.sfx('tempo',.42); } } }
   // ---- kare ----
   update(dt,inp){ const b=this.ball,P=this.P,I=Array.isArray(inp)?inp:[inp,null]; if(!this.over){ this.yorgunluk(dt); if(this.tk.length) this.tk=this.tk.filter(k=>{ if(!this.bosta(P[k[0]*5+k[1]])) return true; this.takasYap(...k); return false; }); }
-    if(!this.over){ if(this.live&&!this.over){ this.clock-=dt; if(this.clock<=10&&this.clock+dt>10&&this.per>=4) this.sun('son10',3); if(!b.on||this.pass) this.shot-=dt; if(this.shot<=0&&this.own){ this.io.say('HÜCUM SÜRESİ',''); this.sun('sure',2); this.io.sfx('buzzer',.3); this.wait=1; this.live=false; this.next=1-this.pos; this.own.m.dr=0; }
+    if(!this.over){ if(this.live&&!this.over){ this.sunT=(this.sunT||0)+dt; if(this.sunT>1.6) this.sun('dolgu',0); this.clock-=dt; if(this.clock<=10&&this.clock+dt>10&&this.per>=4) this.sun('son10',3); if(!b.on||this.pass) this.shot-=dt; if(this.shot<=0&&this.own){ this.io.say('HÜCUM SÜRESİ',''); this.sun('sure',2); this.io.sfx('buzzer',.3); this.wait=1; this.live=false; this.next=1-this.pos; this.own.m.dr=0; }
         if(this.clock<=0&&(this.clock<-4||!(b.on&&!this.pass)&&!(this.shootT))){ this.clock=0; this.io.sfx('buzzer',.35); if(this.per>=4&&this.score[0]!==this.score[1]){ this.end(); } else { this.per++; this.clock=this.per>4?40:60; this.io.say(this.per>4?'UZATMA':this.per+'. ÇEYREK'); this.sun(this.per>4?'uzatma':'c'+this.per,3,1); for(let t=0;t<2;t++) if(!this.ins[t]) this.dinlendir(t); this.start(this.per%2?0:1,true); this.io.ceyrek&&this.io.ceyrek(this.per); setTimeout(()=>this.io.sfx('duduk',.4),900); } } }
       else if(!this.live){ this.wait-=dt; if(this.wait<=0){ const t=this.next,g=P[t*5],d=this.dirOf(t); for(const o of P){o.cel=0;o.sad=0;o.m.open=0;o.m.mood=.35;} this.live=true; this.shot=24; this.pos=t; b.scored=null; g.x=-d*13.2; g.z=1.6; g.vx=g.vz=0; g.busy=0; g.air=false; g.y=0; this.give(g); this.gecis=null; for(let k=0;k<2;k++) if(k!==t&&this.ins[k]) this.pickUser(k); this.shootT=null; } } }
     if(this.gecis){ this.gecis.T-=dt; if(this.gecis.T<=0||this.sh) this.gecis=null; } this.perdeCd=Math.max(0,(this.perdeCd||0)-dt);

@@ -296,7 +296,7 @@ def main():
                 s.click('#psu')
                 dene('Spiker kapanıyor', s.inner_text('#psu') == 'Spiker kapalı')
                 s.click('#psu')
-                dene('Spiker konuşuyor', s.evaluate("()=>{ const L=Object.keys(TP_SUNUCU); return ['basket','uc','smac','calma','blok','bitis'].every(k=>L.includes(k)) && !!__mac.match.io.sun; }"))
+                dene('Spiker konuşuyor', s.evaluate("()=>{ const L=Object.keys(TP_SUNUCU); return ['basket','uc','smac','calma','blok','bitis','dolgu'].every(k=>L.includes(k)&&TP_SUNUCU[k].length>=5) && !!__mac.match.io.sun; }"))
             else:
                 dene('Spiker düğmesi gizli (ses yok)', s.evaluate("()=>__mac.sh.getElementById('psu').hidden"))
             s.click('#pd')
