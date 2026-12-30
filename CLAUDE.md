@@ -13,6 +13,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Mağaza ve konsol adımlarını (AdMob, Play Console, App Store Connect, Firebase) mümkün olduğunca kendin yap.
 - Derlemeler ücretsiz yoldan, GitHub Actions ile yapılıyor. Codemagic dakikaları bitti.
 - **Bu dosyayı güncel tut:** Her oturumun sonunda yaptığın işi tarihiyle "Son işlemler" bölümünün en üstüne ekle, "Bekleyen işler" bölümünü güncelle, sonra commit'leyip push'la.
+- 2026-12-30: Kullanıcı "Taşı" dedi: iOS reklamları App Store'a bağlı AdMob uygulamasına (`ca-app-pub-5425620592844224~1109519107`, Top Potada: Basket Ligi) taşındı; yeni birimler geçiş "Mac arasi tam ekran iOS" `/7947095430`, ödüllü "Odullu ekstra top iOS" `/6365109971` (ödül 1 Reward). `ios/Config.xcconfig` güncellendi. Eski bağlanmamış `~9499014165` (/3715224501, /7179826790) artık kullanılmıyor. Apple'a gönderilmedi; 1.2.9 incelemede olduğu için bir sonraki iOS sürümüyle (kullanıcı onayıyla) gider.
 
 ## Uygulama durumu
 - Basketbol oyunu, Android'de WebView olarak çalışıyor. Sürümler (20 Ara): Android üretimde 1.0.31 (kod 33) yayında, **1.0.32 (kod 34)** üretim ve Alpha incelemesinde; iOS **1.0.8** (derleme 118) Apple incelemesinde.
