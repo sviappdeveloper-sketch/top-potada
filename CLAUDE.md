@@ -13,6 +13,7 @@ GitHub: `sviappdeveloper-sketch/top-potada`
 - Mağaza ve konsol adımlarını (AdMob, Play Console, App Store Connect, Firebase) mümkün olduğunca kendin yap.
 - Derlemeler ücretsiz yoldan, GitHub Actions ile yapılıyor. Codemagic dakikaları bitti.
 - **Bu dosyayı güncel tut:** Her oturumun sonunda yaptığın işi tarihiyle "Son işlemler" bölümünün en üstüne ekle, "Bekleyen işler" bölümünü güncelle, sonra commit'leyip push'la.
+- 2026-12-31 05:15: Kullanıcı onayıyla iOS **1.2.10 (derleme 121)** Apple incelemesine gönderildi (asc-gonder gonder=evet). Sonuç bekleniyor.
 - 2026-12-30 01:30: Kullanıcı "App Store'da yayında olanları da düzelt" dedi. 1.2.9 App Store'da yayında. iOS **1.2.10** hazırlanıyor: yeni AdMob kimlikleri (App Store'a bağlı kayıt ~1109519107), whatsNew "Reklam altyapısı güncellendi...". testflight.yml ile derleme; Apple'a gönderim kullanıcı onayıyla (asc-gonder gonder=evet).
 - 2026-12-30: Kullanıcı "Taşı" dedi: iOS reklamları App Store'a bağlı AdMob uygulamasına (`ca-app-pub-5425620592844224~1109519107`, Top Potada: Basket Ligi) taşındı; yeni birimler geçiş "Mac arasi tam ekran iOS" `/7947095430`, ödüllü "Odullu ekstra top iOS" `/6365109971` (ödül 1 Reward). `ios/Config.xcconfig` güncellendi. Eski bağlanmamış `~9499014165` (/3715224501, /7179826790) artık kullanılmıyor. Apple'a gönderilmedi; 1.2.9 incelemede olduğu için bir sonraki iOS sürümüyle (kullanıcı onayıyla) gider.
 
