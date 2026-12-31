@@ -84,6 +84,18 @@ public class MainActivity extends Activity {
   private InterstitialAd inter;
   private RewardedAd rewarded;
   private boolean interLoading, rewardLoading;
+  // Yüklenen reklam 1 saat geçerli; 55 dk'yı geçeni atıp yenisini yükleriz.
+  private static final long AD_MAX_AGE = 55L * 60 * 1000;
+  private long interAt, rewardAt;
+  // Başarısız yüklemede bekleme 30 sn'den başlar, her seferinde ikiye katlanır (en çok 10 dk).
+  private long interWait = 30000, rewardWait = 30000;
+  private static final long AD_WAIT_MAX = 10L * 60 * 1000;
+  // Yönetici hesabında reklam yüklenmez (oyun adsOff(true) der; tercih kalıcı).
+  private boolean adsMuted() { return getSharedPreferences("reklam", MODE_PRIVATE).getBoolean("kapali", false); }
+  private void setAdsMuted(boolean on) {
+    getSharedPreferences("reklam", MODE_PRIVATE).edit().putBoolean("kapali", on).apply();
+    if (on) { inter = null; rewarded = null; } else { loadInter(); loadRewarded(); }
+  }
 
   @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
   @Override protected void onCreate(Bundle saved) {
@@ -170,20 +182,20 @@ public class MainActivity extends Activity {
   }
 
   private void loadInter() {
-    if (!adsStarted.get() || inter != null || interLoading) return;
+    if (!adsStarted.get() || inter != null || interLoading || adsMuted()) return;
     interLoading = true;
     InterstitialAd.load(this, getString(R.string.ad_interstitial), new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
-      @Override public void onAdLoaded(InterstitialAd ad) { interLoading = false; inter = ad; }
-      @Override public void onAdFailedToLoad(LoadAdError e) { interLoading = false; inter = null; main.postDelayed(MainActivity.this::loadInter, 30000); }
+      @Override public void onAdLoaded(InterstitialAd ad) { interLoading = false; inter = ad; interAt = System.currentTimeMillis(); interWait = 30000; }
+      @Override public void onAdFailedToLoad(LoadAdError e) { interLoading = false; inter = null; main.postDelayed(MainActivity.this::loadInter, interWait); interWait = Math.min(AD_WAIT_MAX, interWait * 2); }
     });
   }
 
   private void loadRewarded() {
-    if (!adsStarted.get() || rewarded != null || rewardLoading) return;
+    if (!adsStarted.get() || rewarded != null || rewardLoading || adsMuted()) return;
     rewardLoading = true;
     RewardedAd.load(this, getString(R.string.ad_rewarded), new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
-      @Override public void onAdLoaded(RewardedAd ad) { rewardLoading = false; rewarded = ad; }
-      @Override public void onAdFailedToLoad(LoadAdError e) { rewardLoading = false; rewarded = null; main.postDelayed(MainActivity.this::loadRewarded, 30000); }
+      @Override public void onAdLoaded(RewardedAd ad) { rewardLoading = false; rewarded = ad; rewardAt = System.currentTimeMillis(); rewardWait = 30000; }
+      @Override public void onAdFailedToLoad(LoadAdError e) { rewardLoading = false; rewarded = null; main.postDelayed(MainActivity.this::loadRewarded, rewardWait); rewardWait = Math.min(AD_WAIT_MAX, rewardWait * 2); }
     });
   }
 
@@ -193,6 +205,7 @@ public class MainActivity extends Activity {
   }
 
   private void showInterstitial() {
+    if (inter != null && System.currentTimeMillis() - interAt > AD_MAX_AGE) inter = null;
     final InterstitialAd ad = inter;
     if (ad == null) { adDone("inter", false); loadInter(); return; }
     inter = null;
@@ -204,6 +217,7 @@ public class MainActivity extends Activity {
   }
 
   private void showRewarded() {
+    if (rewarded != null && System.currentTimeMillis() - rewardAt > AD_MAX_AGE) rewarded = null;
     final RewardedAd ad = rewarded;
     if (ad == null) { adDone("reward", false); loadRewarded(); return; }
     rewarded = null;
@@ -306,6 +320,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void googleSignOut() { main.post(MainActivity.this::googleSignOut); }
     @JavascriptInterface public void showInterstitial() { main.post(MainActivity.this::showInterstitial); }
     @JavascriptInterface public void showRewarded() { main.post(MainActivity.this::showRewarded); }
+    @JavascriptInterface public void adsOff(final boolean on) { main.post(() -> setAdsMuted(on)); }
     // Odayı paylaş: telefonun paylaşım menüsü (WhatsApp, SMS, e-posta...)
     @JavascriptInterface public void share(final String text) { main.post(() -> shareText(text)); }
     // Play Games kayıtlı oyunlar: oyun, ilerlemeyi oyuncunun Play Games hesabına yedekler

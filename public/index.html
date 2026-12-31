@@ -2380,7 +2380,7 @@ async function checkAdmin(u){
       on = ADMIN_HASHES.includes(hex);
     }
   }catch(err){}
-  IS_ADMIN = on;
+  IS_ADMIN = on; adsNative();
 }
 // crypto.subtle olmayan ortamlar için küçük SHA-256 (yalnızca yönetici kontrolü)
 function sha256Hex(str){
@@ -2400,16 +2400,29 @@ function sha256Hex(str){
 (function waitAdmin(){ if(window.TP && TP.onAuth) TP.onAuth(checkAdmin); else setTimeout(waitAdmin, 50); })();
 function adsOn(){ return !IS_ADMIN && !!(window.TPAndroid && typeof window.TPAndroid.showInterstitial==='function'); }
 window.__tpAd = (kind, ok)=>{ const f=ADS.cb; ADS.cb=null; if(f) setTimeout(()=>f(!!ok)); };
+// Geçiş reklamı: biten her maç / level / turnuvadan sonra, son reklamdan (ya da açılıştan) en az 3 dk geçtiyse.
+const AD_GAP = 180000;
 function adGate(go){
-  if(!adsOn() || ADS.games<3 || Date.now()-ADS.last<120000){ go(); return; }
+  if(!adsOn() || ADS.games<1 || Date.now()-ADS.last<AD_GAP){ go(); return; }
   ADS.games=0; ADS.last=Date.now(); ADS.cb=()=>go();
   try{ window.TPAndroid.showInterstitial(); }catch(e){ ADS.cb=null; go(); }
 }
-function showRewarded(onReward){
+function showRewarded(onReward, onFail){
   if(!adsOn()) return;
-  ADS.cb = ok=>{ if(ok){ ADS.last=Date.now(); onReward(); } else toastAll('Reklam şu an hazır değil, biraz sonra tekrar dene.'); };
-  try{ window.TPAndroid.showRewarded(); }catch(e){ ADS.cb=null; }
+  ADS.cb = ok=>{ if(ok){ ADS.last=Date.now(); onReward(); } else { toastAll('Reklam şu an hazır değil, biraz sonra tekrar dene.'); if(onFail) onFail(); } };
+  try{ window.TPAndroid.showRewarded(); }catch(e){ ADS.cb=null; if(onFail) onFail(); }
 }
+// Sonuç ekranında isteğe bağlı ödüllü reklam teklifi (bir kez kullanılır): kaybedince can geri, kazanınca BP 2 kat.
+function adOffer(label, give){
+  if(!adsOn()) return;
+  const h=document.getElementById('rHint'); if(!h) return;
+  const b=document.createElement('button'); b.className='adoffer'; b.textContent='▶ '+label;
+  b.onclick=e=>{ e.stopPropagation(); if(b.disabled) return; b.disabled=true; b.style.opacity='.5';
+    showRewarded(()=>{ b.remove(); give(); }, ()=>{ b.disabled=false; b.style.opacity=''; }); };
+  h.appendChild(b);
+}
+// Yönetici hesabında telefon reklam yüklemesin (boşa istek olmasın).
+function adsNative(){ try{ if(window.TPAndroid && typeof window.TPAndroid.adsOff==='function') window.TPAndroid.adsOff(!!IS_ADMIN); }catch(e){} }
 function showOnly(id){ ['ovPlayer','ovSplash','ovMenu','ovRules','ovStart','ovTurn','ovRound','ovMulti','ovLobby','ovCount','ovTours','ovTour','ovStand','ovLevels','ovSolo','ovCpu','ovStats','ovLeague','ovAccount','ovTeam','ovKulup'].forEach(o=>document.getElementById(o).classList.toggle('hidden', o!==id)); }
 function goMenu(){
   if(MODE!=='level' && THEME) setTheme(null), SKY={ ...SKY_DEF };
@@ -4149,6 +4162,7 @@ function levelResults(){
     el('rHint').innerHTML = `1 can gitti · kalan can: ${num(ECO.lives)}<button id="btnAdBall" class="adoffer">▶ Reklam izle, ${lv.oneBall ? '5 saniye fazlayla' : `${lvShots(lv)+1} topla`} tekrar dene</button>`;
     el('btnAdBall').onclick = ()=> showRewarded(()=>{ LV_BONUS=1; el('ovRound').classList.add('hidden'); startLevel(idx); });
   }
+  if(k>=2){ const lvBp = k===3 ? BP_3STAR : BP_2STAR; adOffer(`Reklam izle, +${lvBp} BP daha kazan`, ()=>earn(null, lvBp, 0, 'reklam ödülü · BP 2 kat')); }
   el('rMenu').style.display='block'; el('rMenu').textContent='Level haritası';
   const next = k>=1 && idx<LV_N-1;
   const newCity = next && Math.floor((idx+1)/5)!==Math.floor(idx/5);
@@ -4382,6 +4396,11 @@ function cpuMatchDone(){
   el('rRows').innerHTML = `<div class="${res==='w'?'win':''}"><span><span class="dot" style="background:${me.color}"></span>Sen</span><b>${fmt(sc)}<small>${me.baskets} sayı</small></b></div>`+
     `<div class="${res==='l'?'win':''}"><span><span class="dot" style="background:${cm.oc||DEF_JERSEY}"></span>${esc(cm.oppName)}</span><b>${fmt(os)}<small>${num(cm.ob)} sayı</small></b></div>`;
   el('rHint').textContent=''; el('rMenu').style.display='none';
+  if(cm.kind==='online' || cm.kind==='league' || cm.kind==='tour'){
+    const winBp = cm.kind==='league' ? lgWinBp(cpuLgT) : BP_WIN;
+    if(res==='w') adOffer(`Reklam izle, +${winBp} BP daha kazan`, ()=>earn(null, winBp, 0, 'reklam ödülü · BP 2 kat'));
+    else if(res==='l') adOffer('Reklam izle, giden canını geri al', ()=>earn(null, 0, 1, 'reklam ödülü · can geri geldi'));
+  }
   el('btnNext').style.display=''; el('btnNext').textContent = cm.nextLabel || 'Devam';
   el('ovRound').classList.remove('hidden');
 }
